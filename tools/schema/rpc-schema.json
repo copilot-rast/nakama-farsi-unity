@@ -17,39 +17,39 @@
   "sources": [
     {
       "name": "nakama-farsi",
-      "commit": "87fd74a8"
+      "commit": "c2e2d1b5"
     },
     {
       "name": "pp",
-      "commit": "c04f42255"
+      "commit": "1ee511df1"
     },
     {
       "name": "combatrace",
-      "commit": "084039e0"
+      "commit": "cbcfbd1e"
     },
     {
       "name": "rakhtkan",
-      "commit": "339ac440e"
+      "commit": "23a7a5e39"
     },
     {
       "name": "soltan",
-      "commit": "dd6ab87c"
+      "commit": "b2c464b9"
     },
     {
       "name": "finteen",
-      "commit": "347992bf"
+      "commit": "bf6d008d"
     },
     {
       "name": "viralvanguard",
-      "commit": "278c6e59"
+      "commit": "f9a30d56"
     },
     {
       "name": "machineirani",
-      "commit": "3a55ebdb"
+      "commit": "87649dc8"
     },
     {
       "name": "mench",
-      "commit": "f6d47f81"
+      "commit": "1fb42e1b"
     }
   ],
   "rpcs": [
@@ -2987,7 +2987,15 @@
       },
       "errors": [],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
@@ -3026,7 +3034,15 @@
         "PASSWORD_RESET_DISABLED"
       ],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
@@ -3068,7 +3084,15 @@
         "PASSWORD_RESET_DISABLED"
       ],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
@@ -3543,7 +3567,15 @@
       },
       "errors": [],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
@@ -3929,7 +3961,15 @@
         "PASSWORD_RESET_FAILED"
       ],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
@@ -3969,7 +4009,15 @@
         "PASSWORD_RESET_DISABLED"
       ],
       "projects": [
-        "nakama-farsi"
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
       ]
     },
     {
