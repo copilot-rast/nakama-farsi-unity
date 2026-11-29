@@ -52,6 +52,8 @@ namespace NakamaFarsi.Sdk
             Rpc.ErrorSeen = () => _ = RefreshErrorCatalogIfStaleAsync();
             Rpcs = new NakamaFarsiRpcs(this);
             Phone = new PhoneLogin(this);
+            Email = new EmailLogin(this);
+            Session.Catalog = Errors;
             Payments = new PaymentClient(this);
             Chat = new ChatClient(this);
             Notifications = new NotificationClient(this);
@@ -79,6 +81,8 @@ namespace NakamaFarsi.Sdk
         public NakamaFarsiRpcs Rpcs { get; }
 
         public PhoneLogin Phone { get; }
+
+        public EmailLogin Email { get; }
 
         public PaymentClient Payments { get; }
 
@@ -127,6 +131,18 @@ namespace NakamaFarsi.Sdk
             AfterLogin();
             return session;
         }
+
+        public async Task<ISession> LoginWithGoogleAsync(string idToken, bool create = true, string username = null, CancellationToken ct = default)
+        {
+            var session = await Session.AuthenticateGoogleAsync(idToken, username, create, ct).ConfigureAwait(false);
+            AfterLogin();
+            return session;
+        }
+
+        public Task LinkGoogleAsync(string idToken, CancellationToken ct = default) => Session.LinkGoogleAsync(idToken, ct);
+
+        public void LoginWithGoogle(string idToken, Action<ApiResult<ISession>> onComplete) =>
+            Deliver(LoginWithGoogleAsync(idToken), onComplete);
 
         public string DeviceId
         {

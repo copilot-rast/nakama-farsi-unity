@@ -31,6 +31,8 @@ namespace NakamaFarsi.Sdk
 
         public ISession Current { get; private set; }
 
+        public ErrorCatalog Catalog { get; set; }
+
         public bool IsLoggedIn => Current != null && (!Current.HasRefreshExpired(_clock.UtcNow.UtcDateTime) || !Current.HasExpired(_clock.UtcNow.UtcDateTime));
 
         public string UserId => Current?.UserId;
@@ -63,6 +65,33 @@ namespace NakamaFarsi.Sdk
             var session = await Guard(() => _client.AuthenticateCustomAsync(customId, username, create, null, null, ct)).ConfigureAwait(false);
             Set(session);
             return session;
+        }
+
+        public async Task<ISession> AuthenticateGoogleAsync(string idToken, string username = null, bool create = true, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(idToken))
+            {
+                throw new ApiException(ApiError.Invalid("idToken", "Google ID token is empty"));
+            }
+
+            var session = await Guard(() => _client.AuthenticateGoogleAsync(idToken.Trim(), username, create, null, null, ct)).ConfigureAwait(false);
+            Set(session);
+            return session;
+        }
+
+        public async Task LinkGoogleAsync(string idToken, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(idToken))
+            {
+                throw new ApiException(ApiError.Invalid("idToken", "Google ID token is empty"));
+            }
+
+            var session = await EnsureAsync(ct).ConfigureAwait(false);
+            await Guard(async () =>
+            {
+                await _client.LinkGoogleAsync(session, idToken.Trim(), null, ct).ConfigureAwait(false);
+                return session;
+            }).ConfigureAwait(false);
         }
 
         public ISession Adopt(string token, string refreshToken = null)
@@ -220,7 +249,7 @@ namespace NakamaFarsi.Sdk
             }
         }
 
-        private static async Task<ISession> Guard(Func<Task<ISession>> call)
+        private async Task<ISession> Guard(Func<Task<ISession>> call)
         {
             try
             {
@@ -228,7 +257,7 @@ namespace NakamaFarsi.Sdk
             }
             catch (ApiResponseException e)
             {
-                throw new ApiException(ErrorParser.Parse(e.Message, e.StatusCode, null, null), e);
+                throw new ApiException(ErrorParser.Parse(e.Message, e.StatusCode, Catalog, Catalog == null ? null : _options.Language), e);
             }
             catch (TaskCanceledException e)
             {

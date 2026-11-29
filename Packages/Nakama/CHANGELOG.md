@@ -3,6 +3,15 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.10] - 2026-11-29
+### Added
+- Farsi layer: Google sign-in. `NakamaFarsiClient.LoginWithGoogleAsync(idToken)` / `LoginWithGoogle(idToken, onComplete)`, `LinkGoogleAsync(idToken)`, `SessionManager.AuthenticateGoogleAsync`, `SessionManager.LinkGoogleAsync`. Server errors keep their code (`GOOGLE_NOT_CONFIGURED`, `GOOGLE_AUDIENCE_MISMATCH`, `GOOGLE_TOKEN_INVALID`, `GOOGLE_UNAVAILABLE`, `EMAIL_IN_USE`, `LOGIN_METHOD_DISABLED`) and take the Persian text from the error catalog.
+- Farsi layer: `client.Email` (`EmailLogin`): `LoginAsync`, `LoginMethodsAsync` (which buttons to show, Google client IDs), `RequestPasswordResetAsync` / `ConfirmPasswordResetAsync`, `RequestVerifyCodeAsync` / `ConfirmVerifyCodeAsync` before sign-in, `StatusAsync`, `SendVerificationAsync`, `ConfirmVerificationAsync` with a session. Pre-login calls go to `/v2/login/...` with the server key. `IHttpSend` / `HttpClientSend`.
+- Wrappers regenerated (350 RPCs): `base_login_methods`, `base_email_status`, `base_email_verify_send`, `base_email_verify_confirm`, `base_password_reset_request`, `base_password_reset_confirm` (nakama-farsi branch `auth-login`).
+
+### Changed
+- `SessionManager` errors from email, device and custom sign-in now use the error catalog text when it is loaded (`SessionManager.Catalog`, set by `NakamaFarsiClient`).
+
 ## [3.23.0-nf.9] - 2026-11-25
 Contains 3.23.0-nf.8. The store fix below was prepared as nf.7 on branch `store-config-errors` and ships as nf.9; there is no nf.7 release.
 

@@ -36,6 +36,34 @@ var result = await client.Phone.VerifyAsync(sent.Phone, code);
 
 پیشرفت بازیکن مهمان روی همان شماره می‌ماند. اگر `result.NeedsProfile` درست بود، نام نمایشی بازیکن را بپرسید.
 
+روش‌های فعال را قبل از ورود بخوانید و فقط دکمهٔ همان‌ها را نشان دهید:
+
+```csharp
+var methods = await client.Email.LoginMethodsAsync();
+bool google = methods.IsEnabled("google");
+```
+
+ورود با گوگل (توکن شناسهٔ گوگل را از پلاگین Google Sign-In بگیرید؛ شناسهٔ کلاینت وب در `methods.GoogleWebClientId` است):
+
+```csharp
+await client.LoginWithGoogleAsync(idToken);
+await client.LinkGoogleAsync(idToken);
+```
+
+اگر خطای `EMAIL_IN_USE` آمد، این ایمیل حساب رمزدار دارد. بازیکن اول با رمز وارد شود و بعد `LinkGoogleAsync` را صدا بزنید.
+
+ایمیل و رمز، فراموشی رمز و تأیید ایمیل:
+
+```csharp
+await client.Email.LoginAsync(email, password, create: true);
+await client.Email.RequestPasswordResetAsync(email);
+await client.Email.ConfirmPasswordResetAsync(email, code, newPassword);
+await client.Email.SendVerificationAsync();
+await client.Email.ConfirmVerificationAsync(code);
+```
+
+جواب درخواست کد برای هر ایمیلی یکی است، چه حساب داشته باشد چه نه. اگر ورود خطای `EMAIL_NOT_VERIFIED` داد، `RequestVerifyCodeAsync(email)` و `ConfirmVerifyCodeAsync(email, code)` را بدون نشست صدا بزنید و دوباره وارد شوید.
+
 ## ۴. صدا زدن سرور
 
 برای هر RPC سرور یک تابع آماده هست:

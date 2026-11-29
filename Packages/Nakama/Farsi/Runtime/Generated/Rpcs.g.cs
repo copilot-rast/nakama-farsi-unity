@@ -128,6 +128,9 @@ namespace NakamaFarsi.Sdk.Generated
         public const string BaseCommFavorites = "base_comm_favorites";
         public const string BaseCommPacks = "base_comm_packs";
         public const string BaseCountries = "base_countries";
+        public const string BaseEmailStatus = "base_email_status";
+        public const string BaseEmailVerifyConfirm = "base_email_verify_confirm";
+        public const string BaseEmailVerifySend = "base_email_verify_send";
         public const string BaseFriendRules = "base_friend_rules";
         public const string BaseFriendSuggestions = "base_friend_suggestions";
         public const string BaseFriendsAdd = "base_friends_add";
@@ -135,11 +138,14 @@ namespace NakamaFarsi.Sdk.Generated
         public const string BaseFriendsList = "base_friends_list";
         public const string BaseFriendsRemove = "base_friends_remove";
         public const string BaseLanguages = "base_languages";
+        public const string BaseLoginMethods = "base_login_methods";
         public const string BaseMyActivity = "base_my_activity";
         public const string BaseMyCode = "base_my_code";
         public const string BaseMyReports = "base_my_reports";
         public const string BaseMyStatus = "base_my_status";
         public const string BaseMyTags = "base_my_tags";
+        public const string BasePasswordResetConfirm = "base_password_reset_confirm";
+        public const string BasePasswordResetRequest = "base_password_reset_request";
         public const string BasePlayerCodes = "base_player_codes";
         public const string BaseRemoteConfig = "base_remote_config";
         public const string BaseReportMessage = "base_report_message";
@@ -788,6 +794,29 @@ namespace NakamaFarsi.Sdk.Generated
             return RpcInvoke.CallAsync<BaseCountriesResponse>(_c, RpcIds.BaseCountries, request, ReadCall, ct);
         }
 
+        public Task<BaseEmailStatusResponse> EmailStatusAsync(BaseEmailStatusRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BaseEmailStatusRequest();
+            return RpcInvoke.CallAsync<BaseEmailStatusResponse>(_c, RpcIds.BaseEmailStatus, request, ReadCall, ct);
+        }
+
+        public Task<BaseEmailVerifyConfirmResponse> EmailVerifyConfirmAsync(BaseEmailVerifyConfirmRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BaseEmailVerifyConfirmRequest();
+            return RpcInvoke.CallAsync<BaseEmailVerifyConfirmResponse>(_c, RpcIds.BaseEmailVerifyConfirm, request, WriteCall, ct);
+        }
+
+        public Task<BaseEmailVerifySendResponse> EmailVerifySendAsync(BaseEmailVerifySendRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BaseEmailVerifySendRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<BaseEmailVerifySendResponse>(_c, RpcIds.BaseEmailVerifySend, request, WriteCall, ct);
+        }
+
         public Task<BaseFriendRulesResponse> FriendRulesAsync(BaseFriendRulesRequest request = null, CancellationToken ct = default)
         {
             request = request ?? new BaseFriendRulesRequest();
@@ -845,6 +874,12 @@ namespace NakamaFarsi.Sdk.Generated
             return RpcInvoke.CallAsync<BaseLanguagesResponse>(_c, RpcIds.BaseLanguages, request, ReadCall, ct);
         }
 
+        public Task<BaseLoginMethodsResponse> LoginMethodsAsync(BaseLoginMethodsRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BaseLoginMethodsRequest();
+            return RpcInvoke.CallAsync<BaseLoginMethodsResponse>(_c, RpcIds.BaseLoginMethods, request, WriteCall, ct);
+        }
+
         public Task<BaseMyActivityResponse> MyActivityAsync(BaseMyActivityRequest request = null, CancellationToken ct = default)
         {
             request = request ?? new BaseMyActivityRequest();
@@ -893,6 +928,23 @@ namespace NakamaFarsi.Sdk.Generated
             }
 
             return RpcInvoke.CallAsync<BaseMyTagsResponse>(_c, RpcIds.BaseMyTags, request, ReadCall, ct);
+        }
+
+        public Task<BasePasswordResetConfirmResponse> PasswordResetConfirmAsync(BasePasswordResetConfirmRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BasePasswordResetConfirmRequest();
+            return RpcInvoke.CallAsync<BasePasswordResetConfirmResponse>(_c, RpcIds.BasePasswordResetConfirm, request, WriteCall, ct);
+        }
+
+        public Task<BasePasswordResetRequestResponse> PasswordResetRequestAsync(BasePasswordResetRequestRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new BasePasswordResetRequestRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<BasePasswordResetRequestResponse>(_c, RpcIds.BasePasswordResetRequest, request, WriteCall, ct);
         }
 
         public Task<BasePlayerCodesResponse> PlayerCodesAsync(BasePlayerCodesRequest request = null, CancellationToken ct = default)
@@ -6295,6 +6347,82 @@ namespace NakamaFarsi.Sdk.Generated
         public IDictionary<string, JToken> Extra { get; set; }
     }
 
+    public sealed class BaseEmailStatusRequest
+    {
+    }
+
+    public sealed class BaseEmailStatusResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("unverifiedLogin")]
+        public JToken UnverifiedLogin { get; set; }
+
+        [JsonProperty("verified")]
+        public bool? Verified { get; set; }
+
+        [JsonProperty("verifyEnabled")]
+        public JToken VerifyEnabled { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class BaseEmailVerifyConfirmRequest
+    {
+        [JsonProperty("code")]
+        public string Code { get; set; }
+    }
+
+    public sealed class BaseEmailVerifyConfirmResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("verified")]
+        public bool? Verified { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class BaseEmailVerifySendRequest
+    {
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+    }
+
+    public sealed class BaseEmailVerifySendResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("codeLength")]
+        public JToken CodeLength { get; set; }
+
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("expiresIn")]
+        public JToken ExpiresIn { get; set; }
+
+        [JsonProperty("resendAfter")]
+        public JToken ResendAfter { get; set; }
+
+        [JsonProperty("sent")]
+        public bool? Sent { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
     public sealed class BaseFriendRulesRequest
     {
         [JsonProperty("lang")]
@@ -6583,6 +6711,46 @@ namespace NakamaFarsi.Sdk.Generated
         }
     }
 
+    public sealed class BaseLoginMethodsRequest
+    {
+    }
+
+    public sealed class BaseLoginMethodsResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("email")]
+        public EmailData Email { get; set; }
+
+        [JsonProperty("google")]
+        public JObject Google { get; set; }
+
+        [JsonProperty("methods")]
+        public JObject Methods { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class EmailData
+        {
+            [JsonProperty("codeLength")]
+            public JToken CodeLength { get; set; }
+
+            [JsonProperty("reset")]
+            public bool? Reset { get; set; }
+
+            [JsonProperty("unverifiedLogin")]
+            public JToken UnverifiedLogin { get; set; }
+
+            [JsonProperty("verify")]
+            public bool? Verify { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
     public sealed class BaseMyActivityRequest
     {
         [JsonProperty("before")]
@@ -6857,6 +7025,63 @@ namespace NakamaFarsi.Sdk.Generated
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
         }
+    }
+
+    public sealed class BasePasswordResetConfirmRequest
+    {
+        [JsonProperty("code")]
+        public string Code { get; set; }
+
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("password")]
+        public string Password { get; set; }
+    }
+
+    public sealed class BasePasswordResetConfirmResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("loggedOut")]
+        public bool? LoggedOut { get; set; }
+
+        [JsonProperty("ok")]
+        public bool? Ok { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class BasePasswordResetRequestRequest
+    {
+        [JsonProperty("email")]
+        public string Email { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+    }
+
+    public sealed class BasePasswordResetRequestResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("codeLength")]
+        public JToken CodeLength { get; set; }
+
+        [JsonProperty("expiresIn")]
+        public JToken ExpiresIn { get; set; }
+
+        [JsonProperty("resendAfter")]
+        public JToken ResendAfter { get; set; }
+
+        [JsonProperty("sent")]
+        public bool? Sent { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
     }
 
     public sealed class BasePlayerCodesRequest

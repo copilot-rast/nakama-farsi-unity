@@ -17,39 +17,39 @@
   "sources": [
     {
       "name": "nakama-farsi",
-      "commit": "03c4e1c0"
+      "commit": "87fd74a8"
     },
     {
       "name": "pp",
-      "commit": "4b87bb50e"
+      "commit": "c04f42255"
     },
     {
       "name": "combatrace",
-      "commit": "525441cd"
+      "commit": "084039e0"
     },
     {
       "name": "rakhtkan",
-      "commit": "b95920a0e"
+      "commit": "339ac440e"
     },
     {
       "name": "soltan",
-      "commit": "eb8c7945"
+      "commit": "dd6ab87c"
     },
     {
       "name": "finteen",
-      "commit": "df41d90a"
+      "commit": "347992bf"
     },
     {
       "name": "viralvanguard",
-      "commit": "6da8ff1b"
+      "commit": "278c6e59"
     },
     {
       "name": "machineirani",
-      "commit": "384b6684"
+      "commit": "3a55ebdb"
     },
     {
       "name": "mench",
-      "commit": "2d937bc1"
+      "commit": "f6d47f81"
     }
   ],
   "rpcs": [
@@ -2961,6 +2961,117 @@
       ]
     },
     {
+      "id": "base_email_status",
+      "module": "base",
+      "handler": "rpcEmailStatus",
+      "source": "integrations/base/emailcodes.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {},
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "unverifiedLogin": {},
+          "verified": {
+            "type": "boolean"
+          },
+          "verifyEnabled": {}
+        },
+        "type": "object"
+      },
+      "errors": [],
+      "projects": [
+        "nakama-farsi"
+      ]
+    },
+    {
+      "id": "base_email_verify_confirm",
+      "module": "base",
+      "handler": "rpcEmailVerifyConfirm",
+      "source": "integrations/base/emailcodes.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "EMAIL_CODE_INVALID",
+        "EMAIL_CODE_NOT_FOUND",
+        "EMAIL_NOT_SET",
+        "EMAIL_VERIFY_DISABLED",
+        "LOGIN_METHOD_DISABLED",
+        "PASSWORD_RESET_DISABLED"
+      ],
+      "projects": [
+        "nakama-farsi"
+      ]
+    },
+    {
+      "id": "base_email_verify_send",
+      "module": "base",
+      "handler": "rpcEmailVerifySend",
+      "source": "integrations/base/emailcodes.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "lang": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "codeLength": {},
+          "email": {
+            "type": "string"
+          },
+          "expiresIn": {},
+          "resendAfter": {},
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "EMAIL_ALREADY_VERIFIED",
+        "EMAIL_NOT_SET",
+        "EMAIL_UNAVAILABLE",
+        "EMAIL_VERIFY_DISABLED",
+        "LOGIN_METHOD_DISABLED",
+        "PASSWORD_RESET_DISABLED"
+      ],
+      "projects": [
+        "nakama-farsi"
+      ]
+    },
+    {
       "id": "base_friend_rules",
       "module": "base",
       "handler": "rpcFriendRules",
@@ -3389,6 +3500,53 @@
       ]
     },
     {
+      "id": "base_login_methods",
+      "module": "base",
+      "handler": "rpcLoginMethods",
+      "source": "integrations/base/login.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {},
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "email": {
+            "properties": {
+              "codeLength": {},
+              "reset": {
+                "type": "boolean"
+              },
+              "unverifiedLogin": {},
+              "verify": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "google": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "methods": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [],
+      "projects": [
+        "nakama-farsi"
+      ]
+    },
+    {
       "id": "base_my_activity",
       "module": "base",
       "handler": "rpcMyActivity",
@@ -3729,6 +3887,89 @@
         "rakhtkan",
         "soltan",
         "viralvanguard"
+      ]
+    },
+    {
+      "id": "base_password_reset_confirm",
+      "module": "base",
+      "handler": "rpcPasswordResetConfirm",
+      "source": "integrations/base/emailcodes.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "loggedOut": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "EMAIL_VERIFY_DISABLED",
+        "LOGIN_METHOD_DISABLED",
+        "PASSWORD_RESET_DISABLED",
+        "PASSWORD_RESET_FAILED"
+      ],
+      "projects": [
+        "nakama-farsi"
+      ]
+    },
+    {
+      "id": "base_password_reset_request",
+      "module": "base",
+      "handler": "rpcPasswordResetRequest",
+      "source": "integrations/base/emailcodes.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "codeLength": {},
+          "expiresIn": {},
+          "resendAfter": {},
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "EMAIL_UNAVAILABLE",
+        "EMAIL_VERIFY_DISABLED",
+        "LOGIN_METHOD_DISABLED",
+        "PASSWORD_RESET_DISABLED"
+      ],
+      "projects": [
+        "nakama-farsi"
       ]
     },
     {
@@ -24726,6 +24967,7 @@
       },
       "errors": [
         "INVALID_PHONE",
+        "LOGIN_METHOD_DISABLED",
         "OTP_DISABLED",
         "OTP_SEND_FAILED",
         "OTP_UNAVAILABLE",
@@ -24799,6 +25041,7 @@
         "ACCOUNT_DISABLED",
         "ACCOUNT_HAS_PHONE",
         "INVALID_PHONE",
+        "LOGIN_METHOD_DISABLED",
         "OTP_DISABLED",
         "OTP_EXPIRED",
         "OTP_INVALID_CODE",

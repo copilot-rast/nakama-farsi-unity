@@ -57,6 +57,21 @@ if (result.NeedsProfile) { /* ask for a display name, then base_account_update *
 
 The player signs in with the device first. `VerifyAsync` links the number to that guest account (progress stays) or signs in to the account that already has the number, then swaps to a refreshable session. The one-time login key is never stored.
 
+## Google and email login
+
+```csharp
+var methods = await client.Email.LoginMethodsAsync();   // IsEnabled("google"), GoogleWebClientId, PasswordReset
+await client.LoginWithGoogleAsync(idToken);              // Google ID token from your Google Sign-In plugin
+await client.LinkGoogleAsync(idToken);                   // add Google to the signed-in account
+await client.Email.LoginAsync(email, password, create: true);
+await client.Email.RequestPasswordResetAsync(email);     // same answer for every email
+await client.Email.ConfirmPasswordResetAsync(email, code, newPassword);
+await client.Email.SendVerificationAsync();              // signed in
+await client.Email.ConfirmVerificationAsync(code);
+```
+
+`LoginMethodsAsync`, the password reset and `RequestVerifyCodeAsync` / `ConfirmVerifyCodeAsync` need no session; they call `/v2/login/...` with the server key. Errors keep the server code: `GOOGLE_NOT_CONFIGURED` (no client ID set in the console), `GOOGLE_AUDIENCE_MISMATCH`, `GOOGLE_TOKEN_INVALID`, `EMAIL_IN_USE` (sign in with the password, then link Google), `EMAIL_NOT_VERIFIED`, `LOGIN_METHOD_DISABLED`, `EMAIL_CODE_INVALID`, `EMAIL_CODE_EXPIRED`, `EMAIL_TOO_SOON`.
+
 ## Payments
 
 ```csharp

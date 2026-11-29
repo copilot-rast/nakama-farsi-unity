@@ -1676,6 +1676,12 @@
       "economy"
     ]
   },
+  "DAILY_BELOW_HOURLY": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
   "DAY_OUTSIDE_CYCLE": {
     "status": 400,
     "modules": [
@@ -1851,10 +1857,64 @@
       "inventoryx"
     ]
   },
+  "EMAIL_ALREADY_VERIFIED": {
+    "status": 409,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_CODE_EXPIRED": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_CODE_INVALID": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_CODE_NOT_FOUND": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_CODE_TOO_MANY_ATTEMPTS": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_INVALID": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_NOT_SET": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
   "EMAIL_TAKEN": {
     "status": 409,
     "modules": [
       "publication"
+    ]
+  },
+  "EMAIL_UNAVAILABLE": {
+    "status": 503,
+    "modules": [
+      "base"
+    ]
+  },
+  "EMAIL_VERIFY_DISABLED": {
+    "status": 403,
+    "modules": [
+      "base"
     ]
   },
   "END_IN_PAST": {
@@ -2099,6 +2159,18 @@
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "GOOGLE_CLIENT_ID_DUPLICATE": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "GOOGLE_CLIENT_ID_INVALID": {
+    "status": 400,
+    "modules": [
+      "base"
     ]
   },
   "GROUP_NOT_FOUND": {
@@ -2799,6 +2871,12 @@
     "status": 400,
     "modules": [
       "pp"
+    ]
+  },
+  "INVALID_MODULE": {
+    "status": 400,
+    "modules": [
+      "base"
     ]
   },
   "INVALID_MOD_ACTION": {
@@ -3741,6 +3819,19 @@
       "base"
     ]
   },
+  "LOGIN_METHODS_EMPTY": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "LOGIN_METHOD_DISABLED": {
+    "status": 403,
+    "modules": [
+      "base",
+      "publication"
+    ]
+  },
   "LOT_NOT_FOUND": {
     "status": 404,
     "modules": [
@@ -4338,7 +4429,14 @@
   "PASSWORD_RESET_DISABLED": {
     "status": 403,
     "modules": [
-      "account"
+      "account",
+      "base"
+    ]
+  },
+  "PASSWORD_RESET_FAILED": {
+    "status": 409,
+    "modules": [
+      "base"
     ]
   },
   "PAYLOAD_REQUIRED": {
@@ -5588,6 +5686,12 @@
       "economy"
     ]
   },
+  "SERVER_KEY_INVALID": {
+    "status": 401,
+    "modules": [
+      "base"
+    ]
+  },
   "SERVER_ONLY": {
     "status": 403,
     "modules": [
@@ -6477,6 +6581,12 @@
       "prediction"
     ]
   },
+  "TEMPLATE_NEEDS_CODE": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
   "TEXT_REQUIRED": {
     "status": 400,
     "modules": [
@@ -6708,6 +6818,12 @@
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "TOO_MANY_MODULES": {
+    "status": 400,
+    "modules": [
+      "base"
     ]
   },
   "TOO_MANY_NOTES": {
