@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (points of interest)
+
+Points of interest in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > POI Sync. The toolbar now picks All, Cars, Helicopters, Weapons, Story or POI.
+- `POIs.POICard` is the `poi` family (the server schema says so). Its identity card and treasure cards (`AssetData.Cards.AssetCard`) belong to it too: the server pull says so, and before the first push any card under `Assets/Common/Config/POI` counts as POI. Scene ids, discovery, chapter and treasures are edited in the console; fields the console does not know pass through unchanged.
+- When `Assets/Common/Config/POI` is not an Asset Sync folder, the window says so and has a button that adds it.
+- New `CarSyncFamilies.POI`, `CarSyncPlan.POIFolder`. Test `POICardsAndTheirIdentityCardsAreThePOIFamilyAndNeedThePOIFolder`.
+
 ## Unreleased (story)
 
 Chapters, levels and missions in the same garage sync. Nothing was removed.

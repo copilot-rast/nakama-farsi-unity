@@ -102,6 +102,21 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void POICardsAndTheirIdentityCardsAreThePOIFamilyAndNeedThePOIFolder()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "POIs.POICard", Short = "POICard", Family = "poi" });
+
+            CarSyncPlan.FamilyOf("guid1", "POIs.POICard", CarSyncPlan.POIFolder + "/GasStation", schema, Pull()).Should().Be(CarSyncFamilies.POI);
+            CarSyncPlan.FamilyOf("guid2", "AssetData.Cards.AssetCard", CarSyncPlan.POIFolder + "/HeliPad", schema, Pull()).Should().Be(CarSyncFamilies.POI);
+            CarSyncPlan.FamilyOf("guid3", "AssetData.Cards.AssetCard", "Assets/Common/Config/POIExtra", schema, Pull()).Should().Be(CarSyncFamilies.All);
+            CarSyncPlan.TitleOf(CarSyncFamilies.POI).Should().Be("POI Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.POI).Should().Be("POI");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.POI, new[] { "Assets/Common/Config/Mission" }).Should().Be(CarSyncPlan.POIFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.POI, new[] { "Assets/Common/Config/POI/" }).Should().BeNull();
+        }
+
+        [Fact]
         public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
         {
             var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);

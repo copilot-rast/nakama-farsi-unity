@@ -211,22 +211,30 @@ namespace PolicePatrol.Sdk.Editor
                 }
             }
 
+            var path = (folder ?? string.Empty).Replace('\\', '/').TrimEnd('/');
+            if (path == POIFolder || path.StartsWith(POIFolder + "/", StringComparison.Ordinal))
+            {
+                return CarSyncFamilies.POI;
+            }
+
             return CarSyncFamilies.All;
         }
 
         public const string WeaponFolder = "Assets/Modules/GameData/Guns/Data";
         public const string ChapterFolder = "Assets/Common/Config/Chapter Card";
         public const string MissionFolder = "Assets/Common/Config/Mission";
+        public const string POIFolder = "Assets/Common/Config/POI";
 
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
             family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync"
-            : family == CarSyncFamilies.Story ? "Story › the chapter, level or mission › Sync" : "Car, Helicopter, Weapon or Story › the item › Sync";
+            : family == CarSyncFamilies.Story ? "Story › the chapter, level or mission › Sync"
+            : family == CarSyncFamilies.POI ? "Points of interest › the place › Sync" : "Car, Helicopter, Weapon, Story or Points of interest › the item › Sync";
 
         public static string NounOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : "garage";
+            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : "garage";
 
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
@@ -240,6 +248,11 @@ namespace PolicePatrol.Sdk.Editor
             {
                 need.Add(ChapterFolder);
                 need.Add(MissionFolder);
+            }
+
+            if (family == CarSyncFamilies.POI || family == CarSyncFamilies.All)
+            {
+                need.Add(POIFolder);
             }
 
             var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0).ToList();
