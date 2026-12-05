@@ -126,6 +126,11 @@ namespace UnityEditor
         public static GUIStyle wordWrappedLabel => new GUIStyle();
     }
 
+    public static class EditorGUI
+    {
+        public static int indentLevel { get; set; }
+    }
+
     public static class EditorGUILayout
     {
         public static string TextField(string label, string text, params GUILayoutOption[] options) => text;
@@ -147,6 +152,8 @@ namespace UnityEditor
         public static void HelpBox(string message, MessageType type) { }
 
         public static bool Foldout(bool foldout, string content) => foldout;
+
+        public static bool Foldout(bool foldout, string content, bool toggleOnLabelClick) => foldout;
 
         public static void Space() { }
 

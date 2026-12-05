@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (branch `cars-sync`)
+
+New editor window Tools > PolicePatrol > Car Sync for the console car editor (server `/v2/pp/garage/editor`). Nothing else changed.
+
+- Check server reads the garage schema, the pending pull, open conflicts and the Unity hash of every car card, and scans the Asset Sync folders.
+- Pull writes only the fields the console changed (`fields`), skips fields with an open conflict (`hold`) and fields owned by Unity, creates console-made cards (id-less cards get the server id as their GUID), deletes cards deleted in the console after a confirm, then acks each card with the data now in Unity.
+- Push sends car cards whose canonical hash differs from the server's Unity hash; cards with newer server data wait for a pull. The result lists conflicts (pick the winner in the console) and console-owned fields the server kept.
+- Pure logic in `CarSyncPlan` (owners with parent fallback, field merge, push plan, meta GUID patch), tests `CarSyncTests`, and `CarSyncServerTests` against a live server when `PP_GARAGE_IT_URL` and `PP_GARAGE_IT_API_KEY` are set.
+
 ## 0.9.3 — 2026-11-25 (package `com.nakamafarsi.unity` 3.23.0-nf.9)
 
 - `PaymentPoller.IsRetryable` stops at once on `STORE_CONFIGURATION_REJECTED`, `METHOD_UNAVAILABLE` (new `PaymentErrorCodes.MethodUnavailable`) and `STORE_MODE_CHANGED`, also when the server still answers 503; `STORE_UNAVAILABLE` stays retryable.

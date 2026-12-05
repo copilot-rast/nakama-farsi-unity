@@ -2,6 +2,12 @@ using System;
 
 namespace UnityEditor
 {
+    public enum ImportAssetOptions
+    {
+        Default = 0,
+        ForceUpdate = 1,
+    }
+
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class MenuItem : Attribute
     {
@@ -50,6 +56,8 @@ namespace UnityEditor
         public static string MoveAsset(string oldPath, string newPath) => string.Empty;
 
         public static bool DeleteAsset(string path) => true;
+
+        public static void ImportAsset(string path, ImportAssetOptions options) { }
 
         public static string[] GetAllAssetPaths() => new string[0];
     }

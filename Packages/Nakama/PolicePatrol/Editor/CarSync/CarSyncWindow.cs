@@ -1,0 +1,272 @@
+using System;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+
+namespace PolicePatrol.Sdk.Editor
+{
+    public sealed class CarSyncWindow : EditorWindow
+    {
+        private const int Rows = 200;
+
+        private AssetSyncSettings _settings;
+        private CarSyncSession _session;
+        private string _message;
+        private MessageType _messageType;
+        private bool _busy;
+        private bool _dryRun;
+        private bool _deletes = true;
+        private bool _openPull = true;
+        private bool _openConflicts = true;
+        private bool _openPush = true;
+        private bool _openOwners;
+        private Vector2 _scroll;
+
+        [MenuItem("Tools/PolicePatrol/Car Sync")]
+        public static void Open() => GetWindow<CarSyncWindow>("Car Sync");
+
+        private void OnEnable()
+        {
+            _settings = AssetSyncSettings.Load();
+        }
+
+        private void OnGUI()
+        {
+            _scroll = EditorGUILayout.BeginScrollView(_scroll);
+            EditorGUILayout.HelpBox("Cars, parts and slots are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
+            EditorGUILayout.LabelField("Server", string.IsNullOrWhiteSpace(_settings.ServerUrl) ? "not set" : _settings.ServerUrl);
+            GUI.enabled = !_busy;
+            DrawActions();
+            GUI.enabled = true;
+            if (!string.IsNullOrEmpty(_message))
+            {
+                EditorGUILayout.HelpBox(_message, _messageType);
+            }
+
+            if (_session != null)
+            {
+                DrawPull();
+                DrawConflicts();
+                DrawPush();
+                DrawOwners();
+            }
+
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawActions()
+        {
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Check server"))
+            {
+                Run(async () =>
+                {
+                    _session = await CarSyncRunner.CheckAsync(_settings);
+                    return Summary(_session);
+                });
+            }
+
+            if (GUILayout.Button("Open Asset Sync settings"))
+            {
+                AssetSyncWindow.Open();
+            }
+
+            EditorGUILayout.EndHorizontal();
+            if (_session == null)
+            {
+                return;
+            }
+
+            EditorGUILayout.BeginHorizontal();
+            GUI.enabled = !_busy && (_session.Pull.Items.Count > 0 || _session.Pull.Deletes.Count > 0);
+            if (GUILayout.Button("Pull " + _session.Pull.Items.Count + " card(s)"))
+            {
+                var ask = _deletes && _session.Pull.Deletes.Count > 0
+                    ? EditorUtility.DisplayDialog("Car Sync", "Pull also deletes " + _session.Pull.Deletes.Count + " card(s) that were deleted in the console:\n" + string.Join("\n", _session.Pull.Deletes.Take(15).Select(d => d.Folder + "/" + d.Name)), "Pull and delete", "Cancel")
+                    : true;
+                if (ask)
+                {
+                    Run(async () =>
+                    {
+                        var text = await CarSyncRunner.PullAsync(_settings, _session, _deletes);
+                        _session = await CarSyncRunner.CheckAsync(_settings);
+                        return text;
+                    });
+                }
+            }
+
+            GUI.enabled = !_busy && _session.Plan.Push.Count > 0;
+            if (GUILayout.Button((_dryRun ? "Dry run " : "Push ") + _session.Plan.Push.Count + " card(s)"))
+            {
+                Run(async () =>
+                {
+                    var text = await CarSyncRunner.PushAsync(_settings, _session, _dryRun);
+                    if (!_dryRun)
+                    {
+                        _session = await CarSyncRunner.CheckAsync(_settings);
+                    }
+
+                    return text;
+                });
+            }
+
+            GUI.enabled = !_busy;
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.BeginHorizontal();
+            _dryRun = EditorGUILayout.ToggleLeft("Dry run (check without saving)", _dryRun);
+            _deletes = EditorGUILayout.ToggleLeft("Apply console deletes", _deletes);
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private void DrawPull()
+        {
+            _openPull = EditorGUILayout.Foldout(_openPull, $"Newer on server ({_session.Pull.Items.Count}){(_session.Pull.More ? " and more" : string.Empty)}", true);
+            if (!_openPull)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            foreach (var item in _session.Pull.Items.Take(Rows))
+            {
+                var tag = item.Create ? (item.WaitingUnity ? "new, needs model" : "new") : string.Join(", ", item.Fields.Take(8)) + (item.Fields.Count > 8 ? " …" : string.Empty);
+                var hold = item.Hold.Count > 0 ? "  [conflict: " + string.Join(", ", item.Hold) + "]" : string.Empty;
+                EditorGUILayout.LabelField(_session.ShortOf(item.Type) + "  " + (item.Name ?? item.AssetId), tag + hold);
+            }
+
+            foreach (var d in _session.Pull.Deletes.Take(Rows))
+            {
+                EditorGUILayout.LabelField(_session.ShortOf(d.Type) + "  " + (d.Name ?? d.AssetId), "deleted in the console");
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private void DrawConflicts()
+        {
+            _openConflicts = EditorGUILayout.Foldout(_openConflicts, $"Changed on both sides ({_session.Pull.Conflicts.Count})", true);
+            if (!_openConflicts)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            if (_session.Pull.Conflicts.Count == 0)
+            {
+                EditorGUILayout.LabelField("No conflicts.");
+            }
+
+            foreach (var c in _session.Pull.Conflicts.Take(Rows))
+            {
+                EditorGUILayout.LabelField((c.Name ?? c.AssetId) + "." + c.Field, "console " + Short(c.Console) + "  ·  unity " + Short(c.Unity));
+            }
+
+            if (_session.Pull.Conflicts.Count > 0)
+            {
+                EditorGUILayout.HelpBox("Pick the winner of each field in the console: Game › Game assets › Car › the car › Sync. Pull skips these fields until then.", MessageType.Warning);
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private void DrawPush()
+        {
+            _openPush = EditorGUILayout.Foldout(_openPush, $"Changed here ({_session.Plan.Push.Count})", true);
+            if (!_openPush)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            foreach (var local in _session.Plan.Push.Take(Rows))
+            {
+                EditorGUILayout.LabelField(_session.ShortOf(local.Type) + "  " + local.Name, local.AssetId);
+            }
+
+            if (_session.Plan.PullFirst.Count > 0)
+            {
+                EditorGUILayout.HelpBox(_session.Plan.PullFirst.Count + " changed card(s) also have newer data on the server. Pull first, then push.", MessageType.Info);
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private void DrawOwners()
+        {
+            var owners = _session.Pull.Owners ?? _session.Schema.Owners;
+            _openOwners = EditorGUILayout.Foldout(_openOwners, $"Field owners (default: {_session.Pull.DefaultOwner ?? _session.Schema.DefaultOwner}, {owners.Count} custom)", true);
+            if (!_openOwners)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            EditorGUILayout.LabelField("console: only the console changes it; Push keeps the server value.");
+            EditorGUILayout.LabelField("unity: only Unity changes it; Pull keeps the value here.");
+            EditorGUILayout.LabelField("both: either side; when both change it, the admin picks.");
+            foreach (var pair in owners.OrderBy(p => p.Key).Take(Rows))
+            {
+                EditorGUILayout.LabelField(pair.Key, pair.Value);
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private async void Run(Func<Task<string>> work)
+        {
+            _settings = AssetSyncSettings.Load();
+            var problem = _settings.Problem;
+            if (problem != null)
+            {
+                Show(problem, MessageType.Warning);
+                return;
+            }
+
+            _busy = true;
+            Show("Working…", MessageType.None);
+            try
+            {
+                Show(await work(), MessageType.Info);
+            }
+            catch (AssetSyncException error)
+            {
+                Show(error.Message, MessageType.Error);
+            }
+            catch (HttpRequestException error)
+            {
+                Show("Could not reach the server: " + error.Message, MessageType.Error);
+            }
+            catch (TaskCanceledException)
+            {
+                Show("The server did not answer in time.", MessageType.Error);
+            }
+            catch (InvalidOperationException error)
+            {
+                Show(error.Message, MessageType.Error);
+            }
+            finally
+            {
+                _busy = false;
+                Repaint();
+            }
+        }
+
+        private void Show(string message, MessageType type)
+        {
+            _message = message;
+            _messageType = type;
+            Repaint();
+        }
+
+        private static string Short(Newtonsoft.Json.Linq.JToken value)
+        {
+            var text = value == null ? "—" : value.ToString(Newtonsoft.Json.Formatting.None);
+            return text.Length > 40 ? text.Substring(0, 40) + "…" : text;
+        }
+
+        private static string Summary(CarSyncSession session) =>
+            $"{session.Locals.Count} car card(s) here. Newer on server: {session.Pull.Items.Count}. Deleted in the console: {session.Pull.Deletes.Count}. Conflicts: {session.Pull.Conflicts.Count}. Changed here: {session.Plan.Push.Count}. Same: {session.Plan.Same.Count}.";
+    }
+}

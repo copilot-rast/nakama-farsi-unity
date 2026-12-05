@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+namespace PolicePatrol.Sdk.Editor
+{
+    public sealed class CarSyncMerge
+    {
+        public CarSyncMerge(JObject data, IReadOnlyList<string> applied, IReadOnlyList<string> held, IReadOnlyList<string> kept)
+        {
+            Data = data;
+            Applied = applied;
+            Held = held;
+            Kept = kept;
+        }
+
+        public JObject Data { get; }
+
+        public IReadOnlyList<string> Applied { get; }
+
+        public IReadOnlyList<string> Held { get; }
+
+        public IReadOnlyList<string> Kept { get; }
+    }
+
+    public sealed class CarSyncPushPlan
+    {
+        public CarSyncPushPlan(IReadOnlyList<CarSyncLocal> push, IReadOnlyList<CarSyncLocal> pullFirst, IReadOnlyList<CarSyncLocal> same)
+        {
+            Push = push;
+            PullFirst = pullFirst;
+            Same = same;
+        }
+
+        public IReadOnlyList<CarSyncLocal> Push { get; }
+
+        public IReadOnlyList<CarSyncLocal> PullFirst { get; }
+
+        public IReadOnlyList<CarSyncLocal> Same { get; }
+    }
+
+    public static class CarSyncPlan
+    {
+        public static string OwnerOf(IDictionary<string, string> owners, string defaultOwner, string shortName, string path)
+        {
+            var fallback = string.IsNullOrEmpty(defaultOwner) ? CarSyncOwners.Both : defaultOwner;
+            if (owners == null || string.IsNullOrEmpty(path))
+            {
+                return fallback;
+            }
+
+            var key = path;
+            while (true)
+            {
+                if (owners.TryGetValue(shortName + "." + key, out var owner) && !string.IsNullOrEmpty(owner))
+                {
+                    return owner;
+                }
+
+                var dot = key.LastIndexOf('.');
+                if (dot <= 0)
+                {
+                    return fallback;
+                }
+
+                key = key.Substring(0, dot);
+            }
+        }
+
+        public static Dictionary<string, string> ShortNames(CarSyncSchema schema) =>
+            (schema?.Types ?? new List<CarSyncType>()).Where(t => !string.IsNullOrEmpty(t.Type)).GroupBy(t => t.Type).ToDictionary(g => g.Key, g => g.First().Short ?? g.Key);
+
+        public static JToken Get(JObject doc, string path)
+        {
+            JToken cur = doc;
+            foreach (var part in path.Split('.'))
+            {
+                if (!(cur is JObject obj) || !obj.TryGetValue(part, out cur))
+                {
+                    return null;
+                }
+            }
+
+            return cur;
+        }
+
+        public static void Set(JObject doc, string path, JToken value)
+        {
+            var parts = path.Split('.');
+            var cur = doc;
+            for (var i = 0; i < parts.Length - 1; i++)
+            {
+                if (!(cur[parts[i]] is JObject next))
+                {
+                    if (value == null)
+                    {
+                        return;
+                    }
+
+                    next = new JObject();
+                    cur[parts[i]] = next;
+                }
+
+                cur = next;
+            }
+
+            var last = parts[parts.Length - 1];
+            if (value == null)
+            {
+                cur.Remove(last);
+            }
+            else
+            {
+                cur[last] = value.DeepClone();
+            }
+        }
+
+        public static bool Covers(IEnumerable<string> fields, string path) =>
+            fields != null && fields.Any(f => f == path || path.StartsWith(f + ".", StringComparison.Ordinal) || f.StartsWith(path + ".", StringComparison.Ordinal));
+
+        public static CarSyncMerge Merge(JObject local, CarSyncPullItem item, Func<string, string> owner)
+        {
+            if (item.Create || local == null)
+            {
+                var all = (JObject)(item.Data ?? new JObject()).DeepClone();
+                return new CarSyncMerge(all, all.Properties().Select(p => p.Name).ToList(), new List<string>(), new List<string>());
+            }
+
+            var data = (JObject)local.DeepClone();
+            var applied = new List<string>();
+            var held = new List<string>();
+            var kept = new List<string>();
+            foreach (var field in (item.Fields ?? new List<string>()).Distinct())
+            {
+                if (Covers(item.Hold, field))
+                {
+                    held.Add(field);
+                    continue;
+                }
+
+                if (owner != null && owner(field) == CarSyncOwners.Unity)
+                {
+                    kept.Add(field);
+                    continue;
+                }
+
+                Set(data, field, item.Data == null ? null : Get(item.Data, field));
+                applied.Add(field);
+            }
+
+            return new CarSyncMerge(data, applied, held, kept);
+        }
+
+        public static CarSyncPushPlan PlanPush(IEnumerable<CarSyncLocal> locals, CarSyncPull pull, CarSyncSchema schema)
+        {
+            var types = new HashSet<string>((schema?.Types ?? new List<CarSyncType>()).Select(t => t.Type));
+            var waiting = new HashSet<string>((pull?.Items ?? new List<CarSyncPullItem>()).Select(i => i.AssetId));
+            var known = pull?.Unity ?? new Dictionary<string, string>();
+            var push = new List<CarSyncLocal>();
+            var first = new List<CarSyncLocal>();
+            var same = new List<CarSyncLocal>();
+            foreach (var local in locals ?? Enumerable.Empty<CarSyncLocal>())
+            {
+                if (!types.Contains(local.Type))
+                {
+                    continue;
+                }
+
+                if (known.TryGetValue(local.AssetId, out var hash) && hash == local.Hash)
+                {
+                    same.Add(local);
+                    continue;
+                }
+
+                if (waiting.Contains(local.AssetId))
+                {
+                    first.Add(local);
+                    continue;
+                }
+
+                push.Add(local);
+            }
+
+            return new CarSyncPushPlan(push, first, same);
+        }
+
+        public static JObject PushItem(CarSyncLocal local) => new JObject
+        {
+            ["assetId"] = local.AssetId,
+            ["sourceGuid"] = local.Guid,
+            ["type"] = local.Type,
+            ["folder"] = local.Folder,
+            ["name"] = local.Name,
+            ["data"] = local.Data,
+        };
+
+        public static string AssetPath(CarSyncPullItem item)
+        {
+            var folder = (item.Folder ?? string.Empty).Trim().TrimEnd('/');
+            var name = string.Join("_", (item.Name ?? item.AssetId ?? "Asset").Trim().Split(System.IO.Path.GetInvalidFileNameChars()));
+            return (folder.Length == 0 ? "Assets" : folder) + "/" + name + ".asset";
+        }
+
+        public static bool IsUnityGuid(string id) =>
+            id != null && id.Length == 32 && id.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+
+        public static string WithGuid(string meta, string guid)
+        {
+            var lines = (meta ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].StartsWith("guid:", StringComparison.Ordinal))
+                {
+                    lines[i] = "guid: " + guid;
+                    return string.Join("\n", lines);
+                }
+            }
+
+            return meta;
+        }
+    }
+}

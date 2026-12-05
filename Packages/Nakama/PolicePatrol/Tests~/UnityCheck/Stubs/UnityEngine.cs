@@ -96,6 +96,8 @@ namespace UnityEngine
     public class ScriptableObject : Object
     {
         public static T CreateInstance<T>() where T : ScriptableObject => throw new NotSupportedException();
+
+        public static ScriptableObject CreateInstance(System.Type type) => throw new NotSupportedException();
     }
 
     public class AsyncOperation
