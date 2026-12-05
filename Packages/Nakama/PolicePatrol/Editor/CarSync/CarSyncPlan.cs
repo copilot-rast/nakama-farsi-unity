@@ -215,22 +215,35 @@ namespace PolicePatrol.Sdk.Editor
         }
 
         public const string WeaponFolder = "Assets/Modules/GameData/Guns/Data";
+        public const string ChapterFolder = "Assets/Common/Config/Chapter Card";
+        public const string MissionFolder = "Assets/Common/Config/Mission";
 
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync" : "Car, Helicopter or Weapon › the item › Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync"
+            : family == CarSyncFamilies.Story ? "Story › the chapter, level or mission › Sync" : "Car, Helicopter, Weapon or Story › the item › Sync";
+
+        public static string NounOf(string family) =>
+            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : "garage";
 
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
-            if (family != CarSyncFamilies.Weapon && family != CarSyncFamilies.All)
+            var need = new List<string>();
+            if (family == CarSyncFamilies.Weapon || family == CarSyncFamilies.All)
             {
-                return null;
+                need.Add(WeaponFolder);
             }
 
-            var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0);
-            return list.Any(f => WeaponFolder == f || WeaponFolder.StartsWith(f + "/", StringComparison.Ordinal)) ? null : WeaponFolder;
+            if (family == CarSyncFamilies.Story || family == CarSyncFamilies.All)
+            {
+                need.Add(ChapterFolder);
+                need.Add(MissionFolder);
+            }
+
+            var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0).ToList();
+            return need.FirstOrDefault(n => !list.Any(f => n == f || n.StartsWith(f + "/", StringComparison.Ordinal)));
         }
 
         public static bool InFamily(string filter, string family) =>

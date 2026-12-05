@@ -16,6 +16,7 @@ namespace PolicePatrol.Sdk.Editor
         public const string Car = "car";
         public const string Helicopter = "helicopter";
         public const string Weapon = "weapon";
+        public const string Story = "story";
     }
 
     public sealed class CarSyncSchema

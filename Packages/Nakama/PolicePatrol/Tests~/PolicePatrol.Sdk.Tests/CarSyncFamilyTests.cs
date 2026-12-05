@@ -82,6 +82,26 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void StoryCardsAreTheirOwnFamilyAndNeedTheChapterAndMissionFolders()
+        {
+            var schema = Schema();
+            foreach (var type in new[] { "Chapters.ChapterCard", "Levels.LevelCard", "Missions.MissionCard", "Missions.MissionVehicleSettingsCard", "Missions.MissionHelicopterSettingsCard" })
+            {
+                schema.Types.Add(new CarSyncType { Type = type, Short = type.Split('.').Last(), Family = "story" });
+            }
+
+            CarSyncPlan.FamilyOf("chapter-close-beta-01", "Chapters.ChapterCard", CarSyncPlan.ChapterFolder, schema, Pull()).Should().Be(CarSyncFamilies.Story);
+            CarSyncPlan.FamilyOf("guid1", "Missions.MissionVehicleSettingsCard", CarSyncPlan.MissionFolder + "/Main", schema, Pull()).Should().Be(CarSyncFamilies.Story);
+            CarSyncPlan.TitleOf(CarSyncFamilies.Story).Should().Be("Story Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.Story).Should().Be("story");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/Chapter Card" }).Should().Be(CarSyncPlan.MissionFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/Mission" }).Should().Be(CarSyncPlan.ChapterFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Modules/GameData/Guns" }).Should().BeNull();
+        }
+
+        [Fact]
         public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
         {
             var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);

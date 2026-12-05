@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (story)
+
+Chapters, levels and missions in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Story Sync. The toolbar now picks All, Cars, Helicopters, Weapons or Story.
+- `Chapters.ChapterCard`, `Levels.LevelCard`, `Missions.MissionCard`, `Missions.MissionVehicleSettingsCard` and `Missions.MissionHelicopterSettingsCard` are the `story` family (the server schema says so). Rewards, star rules, mission modes and alarms are edited in the console and pulled like any other field; fields the console does not know (`levelObjects`, `MissionObjects`, `Targets`) pass through unchanged.
+- Story cards live in `Assets/Common/Config/Chapter Card` and `Assets/Common/Config/Mission`. When one of them is not an Asset Sync folder, the window says so and has a button that adds it.
+- New `CarSyncFamilies.Story`, `CarSyncPlan.ChapterFolder`, `MissionFolder`, `NounOf`; `MissingFolder` now checks every folder a family needs. Test `StoryCardsAreTheirOwnFamilyAndNeedTheChapterAndMissionFolders`.
+
 ## Unreleased (weapons)
 
 Weapons in the same garage sync. Nothing was removed.

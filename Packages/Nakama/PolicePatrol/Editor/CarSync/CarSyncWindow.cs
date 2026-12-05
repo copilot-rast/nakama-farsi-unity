@@ -10,8 +10,8 @@ namespace PolicePatrol.Sdk.Editor
     public sealed class CarSyncWindow : EditorWindow
     {
         private const int Rows = 200;
-        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon };
-        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons" };
+        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story };
+        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story" };
 
         [SerializeField]
         private string _family = CarSyncFamilies.Car;
@@ -37,6 +37,9 @@ namespace PolicePatrol.Sdk.Editor
 
         [MenuItem("Tools/PolicePatrol/Weapon Sync")]
         public static void OpenWeapons() => OpenFor(CarSyncFamilies.Weapon);
+
+        [MenuItem("Tools/PolicePatrol/Story Sync")]
+        public static void OpenStory() => OpenFor(CarSyncFamilies.Story);
 
         public static CarSyncWindow OpenFor(string family)
         {
@@ -68,7 +71,7 @@ namespace PolicePatrol.Sdk.Editor
         private void OnGUI()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
-            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
+            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots, and the story (chapters, levels, missions) are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
             EditorGUILayout.LabelField("Server", string.IsNullOrWhiteSpace(_settings.ServerUrl) ? "not set" : _settings.ServerUrl);
             GUI.enabled = !_busy;
             var picked = GUILayout.Toolbar(Math.Max(0, Array.IndexOf(Families, _family)), FamilyLabels);
@@ -81,7 +84,7 @@ namespace PolicePatrol.Sdk.Editor
             var missing = CarSyncPlan.MissingFolder(_family, _settings.Folders);
             if (missing != null)
             {
-                EditorGUILayout.HelpBox("Weapon cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
+                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
                 if (GUILayout.Button("Add " + missing + " to the sync folders"))
                 {
                     _settings.Folders.Add(missing);
@@ -319,6 +322,6 @@ namespace PolicePatrol.Sdk.Editor
         }
 
         private static string Summary(CarSyncSession session) =>
-            $"{session.Locals.Count} {(session.Family == CarSyncFamilies.Helicopter ? "helicopter" : session.Family == CarSyncFamilies.Car ? "car" : session.Family == CarSyncFamilies.Weapon ? "weapon" : "garage")} card(s) here. Newer on server: {session.Pull.Items.Count}. Deleted in the console: {session.Pull.Deletes.Count}. Conflicts: {session.Pull.Conflicts.Count}. Changed here: {session.Plan.Push.Count}. Same: {session.Plan.Same.Count}.";
+            $"{session.Locals.Count} {CarSyncPlan.NounOf(session.Family)} card(s) here. Newer on server: {session.Pull.Items.Count}. Deleted in the console: {session.Pull.Deletes.Count}. Conflicts: {session.Pull.Conflicts.Count}. Changed here: {session.Plan.Push.Count}. Same: {session.Plan.Same.Count}.";
     }
 }
