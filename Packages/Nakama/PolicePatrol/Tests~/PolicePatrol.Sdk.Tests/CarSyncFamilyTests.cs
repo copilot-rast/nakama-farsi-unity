@@ -67,6 +67,21 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void WeaponCardsAreTheirOwnFamilyAndNeedTheGunsFolder()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "GameData.GunCard", Short = "GunCard", IdField = "id", Family = "weapon" });
+            schema.Types.Add(new CarSyncType { Type = "Modules.GamePlay.Shooting.Weapons.Configs.GunConfig", Short = "GunConfig", Family = "weapon" });
+            CarSyncPlan.FamilyOf("gun-handgun-p226", "GameData.GunCard", "Assets/Modules/GameData/Guns/Data", schema, Pull()).Should().Be(CarSyncFamilies.Weapon);
+            CarSyncPlan.FamilyOf("cfg", "Modules.GamePlay.Shooting.Weapons.Configs.GunConfig", "Assets/Modules/GameData/Guns/Data/Configs", schema, Pull()).Should().Be(CarSyncFamilies.Weapon);
+            CarSyncPlan.TitleOf(CarSyncFamilies.Weapon).Should().Be("Weapon Sync");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/Data" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Car, new[] { "Assets/Common/Config" }).Should().BeNull();
+        }
+
+        [Fact]
         public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
         {
             var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);

@@ -214,11 +214,24 @@ namespace PolicePatrol.Sdk.Editor
             return CarSyncFamilies.All;
         }
 
+        public const string WeaponFolder = "Assets/Modules/GameData/Guns/Data";
+
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : "Car or Helicopter › the vehicle › Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync" : "Car, Helicopter or Weapon › the item › Sync";
+
+        public static string MissingFolder(string family, IEnumerable<string> folders)
+        {
+            if (family != CarSyncFamilies.Weapon && family != CarSyncFamilies.All)
+            {
+                return null;
+            }
+
+            var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0);
+            return list.Any(f => WeaponFolder == f || WeaponFolder.StartsWith(f + "/", StringComparison.Ordinal)) ? null : WeaponFolder;
+        }
 
         public static bool InFamily(string filter, string family) =>
             string.IsNullOrEmpty(filter) || filter == family;

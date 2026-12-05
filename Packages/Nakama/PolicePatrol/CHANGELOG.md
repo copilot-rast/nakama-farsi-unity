@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (weapons)
+
+Weapons in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Weapon Sync. The toolbar now picks All, Cars, Helicopters or Weapons.
+- `GameData.GunCard` and its `GunConfig` are the `weapon` family (the server schema says so). The upgrade ladders (`steps` of each stat) are edited in the console and pulled like any other field.
+- Weapon cards live in `Assets/Modules/GameData/Guns/Data`. When that folder is not an Asset Sync folder, the window says so and has a button that adds it.
+- A weapon made in the console stays off on the server until a push from Unity sends its `config.Visual`.
+- New `CarSyncFamilies.Weapon`, `CarSyncPlan.WeaponFolder`, `CarSyncPlan.MissingFolder`; test `WeaponCardsAreTheirOwnFamilyAndNeedTheGunsFolder`.
+
 ## Unreleased (branch `heli-sync`)
 
 Helicopters in the same garage sync. Nothing was removed.
