@@ -10,8 +10,8 @@ namespace PolicePatrol.Sdk.Editor
     public sealed class CarSyncWindow : EditorWindow
     {
         private const int Rows = 200;
-        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI };
-        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI" };
+        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI, CarSyncFamilies.Dialogue };
+        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI", "Dialogues" };
 
         [SerializeField]
         private string _family = CarSyncFamilies.Car;
@@ -44,6 +44,9 @@ namespace PolicePatrol.Sdk.Editor
         [MenuItem("Tools/PolicePatrol/POI Sync")]
         public static void OpenPOI() => OpenFor(CarSyncFamilies.POI);
 
+        [MenuItem("Tools/PolicePatrol/Dialogue Sync")]
+        public static void OpenDialogues() => OpenFor(CarSyncFamilies.Dialogue);
+
         public static CarSyncWindow OpenFor(string family)
         {
             var window = GetWindow<CarSyncWindow>(CarSyncPlan.TitleOf(family));
@@ -74,7 +77,7 @@ namespace PolicePatrol.Sdk.Editor
         private void OnGUI()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
-            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots, the story (chapters, levels, missions) and points of interest are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
+            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots, the story (chapters, levels, missions) points of interest and dialogues are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
             EditorGUILayout.LabelField("Server", string.IsNullOrWhiteSpace(_settings.ServerUrl) ? "not set" : _settings.ServerUrl);
             GUI.enabled = !_busy;
             var picked = GUILayout.Toolbar(Math.Max(0, Array.IndexOf(Families, _family)), FamilyLabels);
@@ -87,7 +90,7 @@ namespace PolicePatrol.Sdk.Editor
             var missing = CarSyncPlan.MissingFolder(_family, _settings.Folders);
             if (missing != null)
             {
-                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.POIFolder ? "POI" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
+                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.POIFolder ? "POI" : missing == CarSyncPlan.DialogueFolder ? "Dialogue" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
                 if (GUILayout.Button("Add " + missing + " to the sync folders"))
                 {
                     _settings.Folders.Add(missing);

@@ -117,6 +117,19 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void DialogueCardsAreTheirOwnFamilyAndNeedTheDialogueFolder()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "Missions.MissionDialogueCard", Short = "MissionDialogueCard", Family = "dialogue" });
+
+            CarSyncPlan.FamilyOf("guid1", "Missions.MissionDialogueCard", CarSyncPlan.DialogueFolder + "/GameIntro", schema, Pull()).Should().Be(CarSyncFamilies.Dialogue);
+            CarSyncPlan.TitleOf(CarSyncFamilies.Dialogue).Should().Be("Dialogue Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.Dialogue).Should().Be("dialogue");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Dialogue, new[] { "Assets/Common/Config/POI" }).Should().Be(CarSyncPlan.DialogueFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Dialogue, new[] { "Assets/Common/Config" }).Should().BeNull();
+        }
+
+        [Fact]
         public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
         {
             var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);

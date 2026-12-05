@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (dialogues)
+
+Mission dialogues in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Dialogue Sync. The toolbar now picks All, Cars, Helicopters, Weapons, Story, POI or Dialogues.
+- `Missions.MissionDialogueCard` is the `dialogue` family (the server schema says so). Lines (speaker, text, order, duration), type, timing, trigger point, repeat, POI type and weather are edited in the console. Audio clips and pictures stay Unity references: the console shows their names and keeps them as they are.
+- `MissionCard.Dialogues` is now a list of dialogue cards in the console; a mission may still hold a Unity reference the server resolves by guid.
+- Dialogue cards live in `Assets/Common/Config/Dialogue Card`. When that folder is not an Asset Sync folder, the window says so and has a button that adds it.
+- New `CarSyncFamilies.Dialogue`, `CarSyncPlan.DialogueFolder`. Test `DialogueCardsAreTheirOwnFamilyAndNeedTheDialogueFolder`.
+
 ## Unreleased (points of interest)
 
 Points of interest in the same garage sync. Nothing was removed.
