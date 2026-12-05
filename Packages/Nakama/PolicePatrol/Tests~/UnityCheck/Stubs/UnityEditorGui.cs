@@ -70,6 +70,8 @@ namespace UnityEngine
 
         public static bool Toggle(bool value, string text, params GUILayoutOption[] options) => value;
 
+        public static int Toolbar(int selected, string[] texts, params GUILayoutOption[] options) => selected;
+
         public static void Label(string text, params GUILayoutOption[] options) { }
 
         public static void Label(Texture image, params GUILayoutOption[] options) { }
@@ -115,6 +117,8 @@ namespace UnityEditor
     public class EditorWindow : ScriptableObject
     {
         public static T GetWindow<T>(string title) where T : EditorWindow => null;
+
+        public GUIContent titleContent { get; set; }
 
         public void Repaint() { }
     }

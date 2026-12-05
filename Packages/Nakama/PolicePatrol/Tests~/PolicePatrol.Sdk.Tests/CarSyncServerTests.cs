@@ -79,5 +79,41 @@ namespace PolicePatrol.Sdk.Tests
             var cleanup = await Call<CarSyncPushAnswer>(HttpMethod.Post, "/push", new JObject { ["items"] = new JArray(), ["deletes"] = new JArray(perf) });
             cleanup.Should().NotBeNull();
         }
+
+        [CarSyncServerFact]
+        public async Task HelicopterCardsCarryTheirFamilyThroughPushAndPull()
+        {
+            const string perfType = "Modules.GamePlay.Actor.Vehicles.Helicopter.Scripts.HelicopterPerformance";
+            var k = Guid.NewGuid().ToString("N").Substring(0, 10);
+            var perf = Guid.NewGuid().ToString("N");
+            var schema = await Call<CarSyncSchema>(HttpMethod.Get, "/schema");
+            schema.Types.Single(t => t.Short == "HelicopterCard").Family.Should().Be(CarSyncFamilies.Helicopter);
+            schema.Types.Single(t => t.Short == "HelicopterCard").IdField.Should().Be("id");
+            schema.Types.Single(t => t.Short == "HelicopterPerformance").Family.Should().Be(CarSyncFamilies.Helicopter);
+            schema.Types.Single(t => t.Short == "VehicleCard").Family.Should().Be(CarSyncFamilies.Car);
+
+            var local = new CarSyncLocal(perf, perf, perfType, "Assets/Common/Config/Helicopter", "HelicopterPerformance_" + k, new JObject { ["forwardSpeedKmh"] = 150, ["acceleration"] = 9 }, null);
+            var first = await Call<CarSyncPushAnswer>(HttpMethod.Post, "/push", new JObject { ["items"] = new JArray(CarSyncPlan.PushItem(local)) });
+            first.Results.Single().AssetId.Should().Be(perf);
+            try
+            {
+                var pull = await Call<CarSyncPull>(HttpMethod.Get, "/pull");
+                pull.Unity.Should().ContainKey(perf);
+                CarSyncPlan.FamilyOf(perf, perfType, local.Folder, schema, pull).Should().Be(CarSyncFamilies.Helicopter);
+                var changed = new CarSyncLocal(perf, perf, perfType, local.Folder, local.Name, new JObject { ["forwardSpeedKmh"] = 160, ["acceleration"] = 9 }, "x");
+                var cars = CarSyncPlan.PlanPush(new[] { changed }.Where(l => CarSyncPlan.InFamily(CarSyncFamilies.Car, CarSyncPlan.FamilyOf(l.AssetId, l.Type, l.Folder, schema, pull))), CarSyncPlan.ForFamily(pull, schema, CarSyncFamilies.Car), schema);
+                cars.Push.Should().BeEmpty();
+                var helis = CarSyncPlan.PlanPush(new[] { changed }.Where(l => CarSyncPlan.InFamily(CarSyncFamilies.Helicopter, CarSyncPlan.FamilyOf(l.AssetId, l.Type, l.Folder, schema, pull))), CarSyncPlan.ForFamily(pull, schema, CarSyncFamilies.Helicopter), schema);
+                helis.Push.Should().ContainSingle();
+                var dry = await Call<CarSyncPushAnswer>(HttpMethod.Post, "/push", new JObject { ["items"] = new JArray(helis.Push.Select(CarSyncPlan.PushItem)), ["dryRun"] = true });
+                dry.Results.Single().AssetId.Should().Be(perf);
+                var after = await Call<CarSyncPull>(HttpMethod.Get, "/pull");
+                after.Unity[perf].Should().Be(pull.Unity[perf]);
+            }
+            finally
+            {
+                await Call<CarSyncPushAnswer>(HttpMethod.Post, "/push", new JObject { ["items"] = new JArray(), ["deletes"] = new JArray(perf) });
+            }
+        }
     }
 }

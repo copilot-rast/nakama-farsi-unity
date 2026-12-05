@@ -10,6 +10,13 @@ namespace PolicePatrol.Sdk.Editor
         public const string Both = "both";
     }
 
+    public static class CarSyncFamilies
+    {
+        public const string All = "";
+        public const string Car = "car";
+        public const string Helicopter = "helicopter";
+    }
+
     public sealed class CarSyncSchema
     {
         public List<CarSyncType> Types { get; set; } = new List<CarSyncType>();
@@ -30,6 +37,8 @@ namespace PolicePatrol.Sdk.Editor
         public string IdField { get; set; }
 
         public bool ReadOnly { get; set; }
+
+        public string Family { get; set; }
     }
 
     public sealed class CarSyncPull
@@ -45,6 +54,8 @@ namespace PolicePatrol.Sdk.Editor
         public string DefaultOwner { get; set; } = CarSyncOwners.Both;
 
         public Dictionary<string, string> Unity { get; set; } = new Dictionary<string, string>();
+
+        public Dictionary<string, string> Families { get; set; } = new Dictionary<string, string>();
 
         public bool More { get; set; }
     }
@@ -76,6 +87,8 @@ namespace PolicePatrol.Sdk.Editor
         public string Origin { get; set; }
 
         public bool WaitingUnity { get; set; }
+
+        public string Family { get; set; }
     }
 
     public sealed class CarSyncDelete
@@ -89,6 +102,8 @@ namespace PolicePatrol.Sdk.Editor
         public string Folder { get; set; }
 
         public string Name { get; set; }
+
+        public string Family { get; set; }
     }
 
     public sealed class CarSyncConflict
@@ -116,6 +131,8 @@ namespace PolicePatrol.Sdk.Editor
         public string UnityActor { get; set; }
 
         public string Status { get; set; }
+
+        public string Family { get; set; }
     }
 
     public sealed class CarSyncPushResult

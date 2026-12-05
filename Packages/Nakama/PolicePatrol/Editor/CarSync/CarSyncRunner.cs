@@ -12,8 +12,9 @@ namespace PolicePatrol.Sdk.Editor
 {
     public sealed class CarSyncSession
     {
-        public CarSyncSession(CarSyncSchema schema, CarSyncPull pull, AssetScanResult scan, IReadOnlyList<CarSyncLocal> locals, CarSyncPushPlan plan)
+        public CarSyncSession(CarSyncSchema schema, CarSyncPull pull, AssetScanResult scan, IReadOnlyList<CarSyncLocal> locals, CarSyncPushPlan plan, string family = CarSyncFamilies.All)
         {
+            Family = family ?? CarSyncFamilies.All;
             Schema = schema;
             Pull = pull;
             Scan = scan;
@@ -21,6 +22,8 @@ namespace PolicePatrol.Sdk.Editor
             Plan = plan;
             Shorts = CarSyncPlan.ShortNames(schema);
         }
+
+        public string Family { get; }
 
         public CarSyncSchema Schema { get; }
 
@@ -46,16 +49,18 @@ namespace PolicePatrol.Sdk.Editor
     {
         public const int AckBatch = 200;
 
-        public static async Task<CarSyncSession> CheckAsync(AssetSyncSettings settings)
+        public static async Task<CarSyncSession> CheckAsync(AssetSyncSettings settings, string family = CarSyncFamilies.All)
         {
             var api = new CarSyncApi(settings);
             var schema = await api.SchemaAsync() ?? new CarSyncSchema();
-            var pull = await api.PullAsync() ?? new CarSyncPull();
+            var all = await api.PullAsync() ?? new CarSyncPull();
             var scan = AssetScanner.Scan(settings);
             var types = new HashSet<string>(schema.Types.Select(t => t.Type));
             var locals = scan.Assets.Where(a => a.Info != null && types.Contains(a.Info.Type))
-                .Select(a => new CarSyncLocal(a.AssetId, a.Guid, a.Info.Type, a.Info.Folder, a.Info.Name, a.Data, a.Info.Hash)).ToList();
-            return new CarSyncSession(schema, pull, scan, locals, CarSyncPlan.PlanPush(locals, pull, schema));
+                .Select(a => new CarSyncLocal(a.AssetId, a.Guid, a.Info.Type, a.Info.Folder, a.Info.Name, a.Data, a.Info.Hash))
+                .Where(l => CarSyncPlan.InFamily(family, CarSyncPlan.FamilyOf(l.AssetId, l.Type, l.Folder, schema, all))).ToList();
+            var pull = CarSyncPlan.ForFamily(all, schema, family);
+            return new CarSyncSession(schema, pull, scan, locals, CarSyncPlan.PlanPush(locals, pull, schema), family);
         }
 
         public static async Task<string> PullAsync(AssetSyncSettings settings, CarSyncSession session, bool applyDeletes)
@@ -86,7 +91,7 @@ namespace PolicePatrol.Sdk.Editor
                         continue;
                     }
 
-                    Undo.RecordObject(local.Asset, "Car Sync pull");
+                    Undo.RecordObject(local.Asset, "Garage Sync pull");
                     warnings.AddRange(AssetObjectJson.Apply(merge.Data, local.Asset, options).Warnings.Select(w => item.AssetId + "." + w));
                     EditorUtility.SetDirty(local.Asset);
                     touched.Add((item, local));
@@ -138,7 +143,7 @@ namespace PolicePatrol.Sdk.Editor
             var text = $"Pulled {applied} card(s), created {created}, deleted {removed}. Server confirmed {answer.Acked.Count}.";
             if (held > 0)
             {
-                text += $"\n{held} field(s) wait for a conflict choice in the console (Car › Sync).";
+                text += $"\n{held} field(s) wait for a conflict choice in the console ({CarSyncPlan.ConsolePath(session.Family)}).";
             }
 
             if (kept > 0)
@@ -172,7 +177,7 @@ namespace PolicePatrol.Sdk.Editor
             for (var start = 0; start < items.Count; start += AssetPaths.MaxSyncItems)
             {
                 var batch = items.Skip(start).Take(AssetPaths.MaxSyncItems).ToList();
-                EditorUtility.DisplayProgressBar("Car Sync", "Pushing " + (start + batch.Count) + " of " + items.Count, (float)start / Math.Max(1, items.Count));
+                EditorUtility.DisplayProgressBar("Garage Sync", "Pushing " + (start + batch.Count) + " of " + items.Count, (float)start / Math.Max(1, items.Count));
                 try
                 {
                     var answer = await api.PushAsync(new JArray(batch), dryRun);
@@ -194,7 +199,7 @@ namespace PolicePatrol.Sdk.Editor
 
             if (conflicts.Count > 0)
             {
-                text += "\nBoth sides changed these fields; pick the winner in the console (Car › Sync):\n" + string.Join("\n", conflicts.Take(20).Select(r => r.AssetId + ": " + string.Join(", ", r.Conflicts)));
+                text += "\nBoth sides changed these fields; pick the winner in the console (" + CarSyncPlan.ConsolePath(session.Family) + "):\n" + string.Join("\n", conflicts.Take(20).Select(r => r.AssetId + ": " + string.Join(", ", r.Conflicts)));
             }
 
             if (skipped.Count > 0)

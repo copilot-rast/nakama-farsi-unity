@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (branch `heli-sync`)
+
+Helicopters in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Helicopter Sync. Car Sync and Helicopter Sync open the same window; a toolbar picks All, Cars or Helicopters, and Check, Pull and Push only touch that family.
+- The family of a card comes from the server pull (`families`), then the schema type (`family`), then the folder (`Helicopter_<id>` / `Vehicle_<id>`). New `CarSyncFamilies`, `CarSyncPlan.FamilyOf`, `InFamily`, `ForFamily`, `TitleOf`, `ConsolePath`.
+- A helicopter made in the console stays off on the server until a push from Unity sends its `settings.visualPrefab`.
+- Tests `CarSyncFamilyTests`, and `CarSyncServerTests.HelicopterCardsCarryTheirFamilyThroughPushAndPull` against a live server.
+
 ## Unreleased (branch `cars-sync`)
 
 New editor window Tools > PolicePatrol > Car Sync for the console car editor (server `/v2/pp/garage/editor`). Nothing else changed.

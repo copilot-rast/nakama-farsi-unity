@@ -185,6 +185,68 @@ namespace PolicePatrol.Sdk.Editor
             return new CarSyncPushPlan(push, first, same);
         }
 
+        public static string FamilyOf(string assetId, string type, string folder, CarSyncSchema schema, CarSyncPull pull)
+        {
+            if (assetId != null && pull?.Families != null && pull.Families.TryGetValue(assetId, out var known) && !string.IsNullOrEmpty(known))
+            {
+                return known;
+            }
+
+            var byType = (schema?.Types ?? new List<CarSyncType>()).FirstOrDefault(t => t.Type == type && !string.IsNullOrEmpty(t.Family));
+            if (byType != null)
+            {
+                return byType.Family;
+            }
+
+            foreach (var part in (folder ?? string.Empty).Replace('\\', '/').Split('/').Reverse())
+            {
+                if (part.StartsWith("Helicopter_", StringComparison.Ordinal))
+                {
+                    return CarSyncFamilies.Helicopter;
+                }
+
+                if (part.StartsWith("Vehicle_", StringComparison.Ordinal))
+                {
+                    return CarSyncFamilies.Car;
+                }
+            }
+
+            return CarSyncFamilies.All;
+        }
+
+        public static string TitleOf(string family) =>
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : "Garage Sync";
+
+        public static string ConsolePath(string family) =>
+            family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : "Car or Helicopter › the vehicle › Sync";
+
+        public static bool InFamily(string filter, string family) =>
+            string.IsNullOrEmpty(filter) || filter == family;
+
+        public static CarSyncPull ForFamily(CarSyncPull pull, CarSyncSchema schema, string filter)
+        {
+            pull = pull ?? new CarSyncPull();
+            if (string.IsNullOrEmpty(filter))
+            {
+                return pull;
+            }
+
+            string Fam(string given, string assetId, string type, string folder) =>
+                string.IsNullOrEmpty(given) ? FamilyOf(assetId, type, folder, schema, pull) : given;
+
+            return new CarSyncPull
+            {
+                Items = pull.Items.Where(i => Fam(i.Family, i.AssetId, i.Type, i.Folder) == filter).ToList(),
+                Deletes = pull.Deletes.Where(d => Fam(d.Family, d.AssetId, d.Type, d.Folder) == filter).ToList(),
+                Conflicts = pull.Conflicts.Where(c => Fam(c.Family, c.AssetId, c.Type, null) == filter).ToList(),
+                Owners = pull.Owners,
+                DefaultOwner = pull.DefaultOwner,
+                Unity = pull.Unity,
+                Families = pull.Families,
+                More = pull.More,
+            };
+        }
+
         public static JObject PushItem(CarSyncLocal local) => new JObject
         {
             ["assetId"] = local.AssetId,

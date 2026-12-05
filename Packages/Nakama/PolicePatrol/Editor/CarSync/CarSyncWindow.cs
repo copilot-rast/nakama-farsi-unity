@@ -10,6 +10,11 @@ namespace PolicePatrol.Sdk.Editor
     public sealed class CarSyncWindow : EditorWindow
     {
         private const int Rows = 200;
+        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter };
+        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters" };
+
+        [SerializeField]
+        private string _family = CarSyncFamilies.Car;
 
         private AssetSyncSettings _settings;
         private CarSyncSession _session;
@@ -25,18 +30,51 @@ namespace PolicePatrol.Sdk.Editor
         private Vector2 _scroll;
 
         [MenuItem("Tools/PolicePatrol/Car Sync")]
-        public static void Open() => GetWindow<CarSyncWindow>("Car Sync");
+        public static void Open() => OpenFor(CarSyncFamilies.Car);
+
+        [MenuItem("Tools/PolicePatrol/Helicopter Sync")]
+        public static void OpenHelicopters() => OpenFor(CarSyncFamilies.Helicopter);
+
+        public static CarSyncWindow OpenFor(string family)
+        {
+            var window = GetWindow<CarSyncWindow>(CarSyncPlan.TitleOf(family));
+            window.SetFamily(family);
+            return window;
+        }
 
         private void OnEnable()
         {
             _settings = AssetSyncSettings.Load();
+            titleContent = new GUIContent(CarSyncPlan.TitleOf(_family));
+        }
+
+        private void SetFamily(string family)
+        {
+            family = family ?? CarSyncFamilies.All;
+            if (_family != family)
+            {
+                _session = null;
+                _message = null;
+            }
+
+            _family = family;
+            titleContent = new GUIContent(CarSyncPlan.TitleOf(family));
+            Repaint();
         }
 
         private void OnGUI()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
-            EditorGUILayout.HelpBox("Cars, parts and slots are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
+            EditorGUILayout.HelpBox("Cars, helicopters, their parts and slots are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
             EditorGUILayout.LabelField("Server", string.IsNullOrWhiteSpace(_settings.ServerUrl) ? "not set" : _settings.ServerUrl);
+            GUI.enabled = !_busy;
+            var picked = GUILayout.Toolbar(Math.Max(0, Array.IndexOf(Families, _family)), FamilyLabels);
+            GUI.enabled = true;
+            if (Families[picked] != _family)
+            {
+                SetFamily(Families[picked]);
+            }
+
             GUI.enabled = !_busy;
             DrawActions();
             GUI.enabled = true;
@@ -63,7 +101,7 @@ namespace PolicePatrol.Sdk.Editor
             {
                 Run(async () =>
                 {
-                    _session = await CarSyncRunner.CheckAsync(_settings);
+                    _session = await CarSyncRunner.CheckAsync(_settings, _family);
                     return Summary(_session);
                 });
             }
@@ -84,14 +122,14 @@ namespace PolicePatrol.Sdk.Editor
             if (GUILayout.Button("Pull " + _session.Pull.Items.Count + " card(s)"))
             {
                 var ask = _deletes && _session.Pull.Deletes.Count > 0
-                    ? EditorUtility.DisplayDialog("Car Sync", "Pull also deletes " + _session.Pull.Deletes.Count + " card(s) that were deleted in the console:\n" + string.Join("\n", _session.Pull.Deletes.Take(15).Select(d => d.Folder + "/" + d.Name)), "Pull and delete", "Cancel")
+                    ? EditorUtility.DisplayDialog(CarSyncPlan.TitleOf(_family), "Pull also deletes " + _session.Pull.Deletes.Count + " card(s) that were deleted in the console:\n" + string.Join("\n", _session.Pull.Deletes.Take(15).Select(d => d.Folder + "/" + d.Name)), "Pull and delete", "Cancel")
                     : true;
                 if (ask)
                 {
                     Run(async () =>
                     {
                         var text = await CarSyncRunner.PullAsync(_settings, _session, _deletes);
-                        _session = await CarSyncRunner.CheckAsync(_settings);
+                        _session = await CarSyncRunner.CheckAsync(_settings, _family);
                         return text;
                     });
                 }
@@ -105,7 +143,7 @@ namespace PolicePatrol.Sdk.Editor
                     var text = await CarSyncRunner.PushAsync(_settings, _session, _dryRun);
                     if (!_dryRun)
                     {
-                        _session = await CarSyncRunner.CheckAsync(_settings);
+                        _session = await CarSyncRunner.CheckAsync(_settings, _family);
                     }
 
                     return text;
@@ -165,7 +203,7 @@ namespace PolicePatrol.Sdk.Editor
 
             if (_session.Pull.Conflicts.Count > 0)
             {
-                EditorGUILayout.HelpBox("Pick the winner of each field in the console: Game › Game assets › Car › the car › Sync. Pull skips these fields until then.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Pick the winner of each field in the console: Game › Game assets › " + CarSyncPlan.ConsolePath(_family) + ". Pull skips these fields until then.", MessageType.Warning);
             }
 
             EditorGUI.indentLevel--;
@@ -267,6 +305,6 @@ namespace PolicePatrol.Sdk.Editor
         }
 
         private static string Summary(CarSyncSession session) =>
-            $"{session.Locals.Count} car card(s) here. Newer on server: {session.Pull.Items.Count}. Deleted in the console: {session.Pull.Deletes.Count}. Conflicts: {session.Pull.Conflicts.Count}. Changed here: {session.Plan.Push.Count}. Same: {session.Plan.Same.Count}.";
+            $"{session.Locals.Count} {(session.Family == CarSyncFamilies.Helicopter ? "helicopter" : session.Family == CarSyncFamilies.Car ? "car" : "garage")} card(s) here. Newer on server: {session.Pull.Items.Count}. Deleted in the console: {session.Pull.Deletes.Count}. Conflicts: {session.Pull.Conflicts.Count}. Changed here: {session.Plan.Push.Count}. Same: {session.Plan.Same.Count}.";
     }
 }

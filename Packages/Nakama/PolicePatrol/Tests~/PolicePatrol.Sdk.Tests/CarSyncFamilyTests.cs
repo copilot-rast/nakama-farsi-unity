@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using PolicePatrol.Sdk.Editor;
+using Xunit;
+
+namespace PolicePatrol.Sdk.Tests
+{
+    public class CarSyncFamilyTests
+    {
+        private const string PullJson = @"{
+  ""items"": [
+    { ""assetId"": ""Hilux"", ""type"": ""GameData.VehicleCard"", ""folder"": ""Assets/Common/Config/Vehicle Card"", ""name"": ""VehicleCard_Hilux"", ""version"": 2, ""data"": { ""coin"": 1 }, ""fields"": [""coin""], ""family"": ""car"" },
+    { ""assetId"": ""AS-350"", ""type"": ""GameData.HelicopterCard"", ""folder"": ""Assets/Common/Config/Helicopter/Cards"", ""name"": ""HelicopterCard_AS-350"", ""version"": 3, ""data"": { ""coin"": 2 }, ""fields"": [""coin""], ""family"": ""helicopter"" },
+    { ""assetId"": ""part-h"", ""type"": ""AssetData.Cards.AssetCard"", ""folder"": ""Assets/Common/Config/Asset/Helicopter_AS-350/Speed"", ""name"": ""AS-350_Speed_1"", ""version"": 1, ""data"": {}, ""fields"": [""title""] },
+    { ""assetId"": ""part-c"", ""type"": ""AssetData.Cards.AssetCard"", ""folder"": ""Assets/Common/Config/Asset/Vehicle_Hilux/Engine"", ""name"": ""Hilux_Engine_1"", ""version"": 1, ""data"": {}, ""fields"": [""title""] }
+  ],
+  ""deletes"": [ { ""assetId"": ""old-h"", ""type"": ""AssetData.Cards.AssetCollectionCard"", ""folder"": ""Assets/Common/Config/AssetCollection/Helicopter_H130"", ""name"": ""Old"", ""family"": ""helicopter"" } ],
+  ""conflicts"": [
+    { ""id"": 9, ""assetId"": ""AS-350"", ""type"": ""GameData.HelicopterCard"", ""field"": ""coin"", ""console"": 2, ""unity"": 3, ""status"": ""open"", ""family"": ""helicopter"" },
+    { ""id"": 10, ""assetId"": ""Hilux"", ""type"": ""GameData.VehicleCard"", ""field"": ""coin"", ""console"": 1, ""unity"": 4, ""status"": ""open"" }
+  ],
+  ""families"": { ""Hilux"": ""car"", ""AS-350"": ""helicopter"", ""perf-shared"": ""helicopter"" },
+  ""unity"": {},
+  ""more"": false
+}";
+
+        private static CarSyncPull Pull() => JsonConvert.DeserializeObject<CarSyncPull>(PullJson, SdkJson.Settings);
+
+        private static CarSyncSchema Schema() => new CarSyncSchema
+        {
+            Types = new List<CarSyncType>
+            {
+                new CarSyncType { Type = "GameData.VehicleCard", Short = "VehicleCard", IdField = "Id", Family = "car" },
+                new CarSyncType { Type = "GameData.HelicopterCard", Short = "HelicopterCard", IdField = "id", Family = "helicopter" },
+                new CarSyncType { Type = "Modules.GamePlay.Actor.Vehicles.Helicopter.Scripts.HelicopterPerformance", Short = "HelicopterPerformance", Family = "helicopter" },
+                new CarSyncType { Type = "AssetData.Cards.AssetCard", Short = "AssetCard", IdField = "id" },
+                new CarSyncType { Type = "AssetData.Cards.AssetCollectionCard", Short = "AssetCollectionCard", IdField = "id" },
+            },
+        };
+
+        [Fact]
+        public void TheFamilyFieldsRead()
+        {
+            var pull = Pull();
+            pull.Items[1].Family.Should().Be(CarSyncFamilies.Helicopter);
+            pull.Deletes.Single().Family.Should().Be(CarSyncFamilies.Helicopter);
+            pull.Conflicts[0].Family.Should().Be(CarSyncFamilies.Helicopter);
+            pull.Families["perf-shared"].Should().Be(CarSyncFamilies.Helicopter);
+            var schema = JsonConvert.DeserializeObject<CarSyncSchema>(@"{ ""types"": [ { ""type"": ""GameData.HelicopterCard"", ""short"": ""HelicopterCard"", ""idField"": ""id"", ""family"": ""helicopter"" } ] }", SdkJson.Settings);
+            schema.Types.Single().Family.Should().Be(CarSyncFamilies.Helicopter);
+        }
+
+        [Fact]
+        public void TheFamilyComesFromTheServerThenTheTypeThenTheFolder()
+        {
+            var schema = Schema();
+            var pull = Pull();
+            CarSyncPlan.FamilyOf("perf-shared", "AssetData.Cards.AssetCard", "Assets/Elsewhere", schema, pull).Should().Be(CarSyncFamilies.Helicopter);
+            CarSyncPlan.FamilyOf("new-perf", "Modules.GamePlay.Actor.Vehicles.Helicopter.Scripts.HelicopterPerformance", "Assets/X", schema, pull).Should().Be(CarSyncFamilies.Helicopter);
+            CarSyncPlan.FamilyOf("p1", "AssetData.Cards.AssetCard", "Assets/Common/Config/Asset/Helicopter_H130/Speed", schema, pull).Should().Be(CarSyncFamilies.Helicopter);
+            CarSyncPlan.FamilyOf("p2", "AssetData.Cards.AssetCollectionCard", "Assets/Common/Config/AssetCollection/Vehicle_LandCruiser2007(Pickup)", schema, pull).Should().Be(CarSyncFamilies.Car);
+            CarSyncPlan.FamilyOf("p3", "AssetData.Cards.AssetCard", "Assets\\Common\\Config\\Asset\\Vehicle_Cerato", schema, pull).Should().Be(CarSyncFamilies.Car);
+            CarSyncPlan.FamilyOf("p4", "AssetData.Cards.AssetCard", "Assets/Common/Config/Asset/Shared", schema, pull).Should().Be(CarSyncFamilies.All);
+        }
+
+        [Fact]
+        public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
+        {
+            var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);
+            heli.Items.Select(i => i.AssetId).Should().Equal("AS-350", "part-h");
+            heli.Deletes.Select(d => d.AssetId).Should().Equal("old-h");
+            heli.Conflicts.Select(c => c.Id).Should().Equal(9L);
+            var cars = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Car);
+            cars.Items.Select(i => i.AssetId).Should().Equal("Hilux", "part-c");
+            cars.Deletes.Should().BeEmpty();
+            cars.Conflicts.Select(c => c.Id).Should().Equal(10L);
+            CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.All).Items.Should().HaveCount(4);
+        }
+
+        [Fact]
+        public void PushInTheHelicopterViewSendsOnlyHelicopterCards()
+        {
+            var schema = Schema();
+            var all = Pull();
+            var locals = new[]
+            {
+                new CarSyncLocal("AS-350", "g1", "GameData.HelicopterCard", "Assets/Common/Config/Helicopter/Cards", "HelicopterCard_AS-350", new JObject { ["coin"] = 5 }, "x1"),
+                new CarSyncLocal("H130", "g2", "GameData.HelicopterCard", "Assets/Common/Config/Helicopter/Cards", "HelicopterCard_H130", new JObject { ["coin"] = 6 }, "x2"),
+                new CarSyncLocal("Cerato", "g3", "GameData.VehicleCard", "Assets/Common/Config/Vehicle Card", "VehicleCard_Cerato", new JObject { ["coin"] = 7 }, "x3"),
+            }.Where(l => CarSyncPlan.InFamily(CarSyncFamilies.Helicopter, CarSyncPlan.FamilyOf(l.AssetId, l.Type, l.Folder, schema, all))).ToList();
+            var plan = CarSyncPlan.PlanPush(locals, CarSyncPlan.ForFamily(all, schema, CarSyncFamilies.Helicopter), schema);
+            plan.Push.Select(l => l.AssetId).Should().Equal("H130");
+            plan.PullFirst.Select(l => l.AssetId).Should().Equal("AS-350");
+        }
+
+        [Fact]
+        public void TheWindowTitleFollowsTheFamily()
+        {
+            CarSyncPlan.TitleOf(CarSyncFamilies.Car).Should().Be("Car Sync");
+            CarSyncPlan.TitleOf(CarSyncFamilies.Helicopter).Should().Be("Helicopter Sync");
+            CarSyncPlan.TitleOf(CarSyncFamilies.All).Should().Be("Garage Sync");
+            CarSyncPlan.ConsolePath(CarSyncFamilies.Helicopter).Should().StartWith("Helicopter");
+        }
+    }
+}

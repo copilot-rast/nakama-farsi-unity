@@ -27,7 +27,7 @@ Guide sections 1–8: `AuthProvider` (device login, logout, phone OTP / recovery
 `CurrencyProvider`, `MetaProvider`, `InventoryProvider`, `StageProvider`, `LedgerProvider`, `FairPlayProvider`,
 `StatsProvider`, `ShopProvider`, `PaymentProvider`, `ProductIAP`, `PolicePatrolStore` (Bazaar / Myket / test store),
 `PolicePatrolSprites`, `IShopProductCard`, `PolicePatrolStats`, `IStatCard`, `IGoalCard`, `PolicePatrolAssets`,
-`PolicePatrolAssetRegistry`, `PolicePatrolContent`, the store installers and the editor windows (Asset Sync, Car Sync, Shop Cards,
+`PolicePatrolAssetRegistry`, `PolicePatrolContent`, the store installers and the editor windows (Asset Sync, Car Sync, Helicopter Sync, Shop Cards,
 Stat Cards, Content Publish) with API keys from «ابزار توسعه › کلیدهای API».
 
 New: `PolicePatrolAnalytics` (design / progression / resource / business / error events, context, dimensions). During a stage the server fills the stage, car and car class of each event, so `SetMission` / `SetVehicle` are only needed outside a stage (0.9.2).
