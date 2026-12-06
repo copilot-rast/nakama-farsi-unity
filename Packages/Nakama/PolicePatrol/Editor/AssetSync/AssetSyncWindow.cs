@@ -102,6 +102,36 @@ namespace PolicePatrol.Sdk.Editor
                 }
             }
 
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.LabelField("Folders to skip", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("Cards inside these folders are never pushed. A plain name such as Test skips every folder with that name; a path such as Assets/Common/Config/Freeride/Test flock mission skips only that folder.", MessageType.None);
+            foreach (var folder in _settings.SkippedFolders.ToList())
+            {
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.LabelField(folder);
+                if (GUILayout.Button("Remove", GUILayout.Width(70)))
+                {
+                    _settings.SkippedFolders.Remove(folder);
+                }
+
+                EditorGUILayout.EndHorizontal();
+            }
+
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Skip selected folder"))
+            {
+                var path = Selection.activeObject != null ? AssetDatabase.GetAssetPath(Selection.activeObject) : null;
+                if (path != null && AssetDatabase.IsValidFolder(path) && !_settings.SkippedFolders.Contains(path))
+                {
+                    _settings.SkippedFolders.Add(path);
+                }
+                else
+                {
+                    Show("Select a folder in the Project window first.", MessageType.Info);
+                }
+            }
+
             if (GUILayout.Button("Save settings"))
             {
                 SaveSettings();

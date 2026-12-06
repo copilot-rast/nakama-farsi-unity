@@ -3,6 +3,7 @@ using System.Linq;
 using FluentAssertions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PolicePatrol.Sdk.Assets;
 using PolicePatrol.Sdk.Editor;
 using Xunit;
 
@@ -98,7 +99,7 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/Mission" }).Should().Be(CarSyncPlan.ChapterFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
-            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Modules/GameData/Guns" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns" }).Should().BeNull();
         }
 
         [Fact]
@@ -143,6 +144,35 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { CarSyncPlan.WeatherFolder }).Should().Be(CarSyncPlan.TrafficFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { CarSyncPlan.WeatherFolder, CarSyncPlan.TrafficFolder }).Should().Be(CarSyncPlan.CutSceneFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { "Assets/Common/Config" }).Should().BeNull();
+        }
+
+        [Fact]
+        public void AICardsAreTheirOwnFamilyAndNeedTheirFolders()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "VehicleAI.VehicleConfig", Short = "VehicleConfig", Family = "ai" });
+            schema.Types.Add(new CarSyncType { Type = "FreeRide.FreeRideMissionConfig", Short = "FreeRideMissionConfig", Family = "ai" });
+
+            CarSyncPlan.FamilyOf("guid1", "VehicleAI.VehicleConfig", CarSyncPlan.AICarFolder, schema, Pull()).Should().Be(CarSyncFamilies.AI);
+            CarSyncPlan.FamilyOf("guid2", "FreeRide.FreeRideMissionConfig", CarSyncPlan.FreeRideFolder, schema, Pull()).Should().Be(CarSyncFamilies.AI);
+            CarSyncPlan.TitleOf(CarSyncFamilies.AI).Should().Be("AI Car Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.AI).Should().Be("AI car");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { CarSyncPlan.AICarFolder, CarSyncPlan.AIRoleFolder }).Should().Be(CarSyncPlan.DriveFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { "Assets/Common" }).Should().BeNull();
+        }
+
+        [Fact]
+        public void SkippedFoldersMatchANameOrAPath()
+        {
+            var skip = new[] { "Test", "Assets/Common/Config/Freeride/Test flock mission" };
+
+            AssetPaths.IsSkipped("Assets/Common/Config/Freeride/Test flock mission/VehicleConfig_A.asset", skip).Should().BeTrue();
+            AssetPaths.IsSkipped("Assets/Common/Config/Mission/Test/MissionCard.asset", skip).Should().BeTrue();
+            AssetPaths.IsSkipped("Assets/Common/Config/Freeride/FreeRideMissionConfig.asset", skip).Should().BeFalse();
+            AssetPaths.IsSkipped("Assets/Common/Config/Tester Access/Tester.asset", skip).Should().BeFalse();
+            AssetPaths.IsSkipped("Assets/Test.asset", skip).Should().BeFalse();
+            AssetPaths.IsSkipped("Assets/Common/Config/Freeride/Test flock mission 2/A.asset", skip).Should().BeFalse();
+            AssetPaths.IsSkipped("Assets/A/Test/B.asset", null).Should().BeFalse();
         }
 
         [Fact]

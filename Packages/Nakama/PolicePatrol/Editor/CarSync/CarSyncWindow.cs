@@ -10,8 +10,8 @@ namespace PolicePatrol.Sdk.Editor
     public sealed class CarSyncWindow : EditorWindow
     {
         private const int Rows = 200;
-        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI, CarSyncFamilies.Dialogue, CarSyncFamilies.Environment };
-        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI", "Dialogues", "Environment" };
+        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI, CarSyncFamilies.Dialogue, CarSyncFamilies.Environment, CarSyncFamilies.AI };
+        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI", "Dialogues", "Environment", "AI cars" };
 
         [SerializeField]
         private string _family = CarSyncFamilies.Car;
@@ -50,6 +50,9 @@ namespace PolicePatrol.Sdk.Editor
         [MenuItem("Tools/PolicePatrol/Environment Sync")]
         public static void OpenEnvironment() => OpenFor(CarSyncFamilies.Environment);
 
+        [MenuItem("Tools/PolicePatrol/AI Car Sync")]
+        public static void OpenAI() => OpenFor(CarSyncFamilies.AI);
+
         public static CarSyncWindow OpenFor(string family)
         {
             var window = GetWindow<CarSyncWindow>(CarSyncPlan.TitleOf(family));
@@ -80,7 +83,7 @@ namespace PolicePatrol.Sdk.Editor
         private void OnGUI()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
-            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots, the story (chapters, levels, missions) points of interest, dialogues, weather, traffic and cutscenes are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
+            EditorGUILayout.HelpBox("Cars, helicopters, weapons, their parts and slots, the story (chapters, levels, missions) points of interest, dialogues, weather, traffic, cutscenes and AI cars are edited in the console too. Pull takes the console changes into the cards here; Push sends your changes. Server, API key and folders come from Tools > PolicePatrol > Asset Sync.", MessageType.None);
             EditorGUILayout.LabelField("Server", string.IsNullOrWhiteSpace(_settings.ServerUrl) ? "not set" : _settings.ServerUrl);
             GUI.enabled = !_busy;
             var picked = GUILayout.Toolbar(Math.Max(0, Array.IndexOf(Families, _family)), FamilyLabels);
@@ -93,7 +96,7 @@ namespace PolicePatrol.Sdk.Editor
             var missing = CarSyncPlan.MissingFolder(_family, _settings.Folders);
             if (missing != null)
             {
-                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.POIFolder ? "POI" : missing == CarSyncPlan.DialogueFolder ? "Dialogue" : missing == CarSyncPlan.WeatherFolder ? "Weather" : missing == CarSyncPlan.TrafficFolder ? "Traffic" : missing == CarSyncPlan.CutSceneFolder ? "Cutscene" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
+                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.POIFolder ? "POI" : missing == CarSyncPlan.DialogueFolder ? "Dialogue" : missing == CarSyncPlan.WeatherFolder ? "Weather" : missing == CarSyncPlan.TrafficFolder ? "Traffic" : missing == CarSyncPlan.CutSceneFolder ? "Cutscene" : missing == CarSyncPlan.AICarFolder ? "AI car" : missing == CarSyncPlan.AIRoleFolder ? "AI role" : missing == CarSyncPlan.DriveFolder ? "Drive settings" : missing == CarSyncPlan.FreeRideFolder ? "Free ride" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
                 if (GUILayout.Button("Add " + missing + " to the sync folders"))
                 {
                     _settings.Folders.Add(missing);

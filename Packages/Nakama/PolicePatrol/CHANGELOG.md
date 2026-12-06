@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (AI cars and free ride)
+
+AI cars, their roles, drive settings and free ride in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > AI Car Sync. The toolbar adds AI cars.
+- `VehicleAI.VehicleConfig`, `VehicleAI.Cards.VehicleAIConfig`, `AISettingsSO`, `FreeRide.FreeRideMissionConfig` and `FreeRide.FreeRideMissionRepository` are the `ai` family. Speed, body, mission behaviour, getaway, role, roads, spawn and path, drive tuning curves, free ride offers and levels are edited in the console.
+- Crew `CharacterCard`s, the map icon preset and the shooting behaviour stay Unity file links.
+- `MissionEntitySettingsCard.Targets` is edited in the console; a target of type VehicleConfig links an AI car.
+- The cards live in `Assets/Common/Config/Vehicle Config`, `Vehicle AI Config`, `Assets/Common/Settings/Driving Setting` and `Assets/Common/Config/Freeride`; the window offers to add a missing folder.
+- New Asset Sync setting "Folders to skip" (`SkippedFolders`, default `Test` and `Test flock mission`): a plain name skips every folder with that name, a path skips only that folder. Test cards are never pushed.
+- New `CarSyncFamilies.AI`, `CarSyncPlan.AICarFolder`, `AIRoleFolder`, `DriveFolder`, `FreeRideFolder`, `AssetPaths.IsSkipped`. Tests `AICardsAreTheirOwnFamilyAndNeedTheirFolders`, `SkippedFoldersMatchANameOrAPath`.
+
 ## Unreleased (weather, traffic and cutscenes)
 
 Weather, traffic and cutscene cards in the same garage sync. Nothing was removed.

@@ -31,7 +31,7 @@ namespace PolicePatrol.Sdk.Editor
                         EditorUtility.DisplayProgressBar("Asset Sync", "Reading " + path, (float)i / Math.Max(1, guids.Length));
                     }
 
-                    if (!path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
+                    if (!path.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) || AssetPaths.IsSkipped(path, settings.SkippedFolders))
                     {
                         continue;
                     }

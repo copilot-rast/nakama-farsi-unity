@@ -33,6 +33,8 @@ namespace PolicePatrol.Sdk.Editor
 
         public List<string> ExcludedTypes { get; set; } = new List<string>();
 
+        public List<string> SkippedFolders { get; set; } = new List<string> { "Test", "Test flock mission" };
+
         public string ContentKey { get; set; } = "game-content";
 
         [JsonIgnore]

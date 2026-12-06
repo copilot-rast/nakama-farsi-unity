@@ -39,5 +39,27 @@ namespace PolicePatrol.Sdk.Assets
 
             return Folder(directory);
         }
+
+        public static bool IsSkipped(string assetPath, IEnumerable<string> skipped)
+        {
+            var path = (assetPath ?? string.Empty).Replace('\\', '/').Trim();
+            var slash = path.LastIndexOf('/');
+            var folders = slash < 0 ? Array.Empty<string>() : path.Substring(0, slash).Split('/');
+            foreach (var raw in skipped ?? Enumerable.Empty<string>())
+            {
+                var entry = (raw ?? string.Empty).Replace('\\', '/').Trim().Trim('/');
+                if (entry.Length == 0)
+                {
+                    continue;
+                }
+
+                if (entry.Contains("/") ? path.StartsWith(entry + "/", StringComparison.Ordinal) : folders.Contains(entry, StringComparer.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }
