@@ -11,8 +11,10 @@ namespace PolicePatrol.Sdk.Editor
             IReadOnlyList<ScannedAsset> invalidIds,
             IReadOnlyList<string> emptyIds,
             IReadOnlyList<string> unreadable,
-            EditorReferences references)
+            EditorReferences references,
+            IReadOnlyList<string> addressWarnings = null)
         {
+            AddressWarnings = addressWarnings ?? new List<string>();
             Assets = assets;
             Duplicates = duplicates;
             InvalidIds = invalidIds;
@@ -32,6 +34,8 @@ namespace PolicePatrol.Sdk.Editor
         public IReadOnlyList<string> Unreadable { get; }
 
         public EditorReferences References { get; }
+
+        public IReadOnlyList<string> AddressWarnings { get; }
 
         public bool CanSync => Duplicates.Count == 0 && InvalidIds.Count == 0 && EmptyIds.Count == 0;
 

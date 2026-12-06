@@ -91,6 +91,7 @@ namespace PolicePatrol.Sdk.Editor
                         continue;
                     }
 
+                    AssetScanner.Addressables(options).Context = item.AssetId;
                     Undo.RecordObject(local.Asset, "Garage Sync pull");
                     warnings.AddRange(AssetObjectJson.Apply(merge.Data, local.Asset, options).Warnings.Select(w => item.AssetId + "." + w));
                     EditorUtility.SetDirty(local.Asset);
@@ -102,6 +103,9 @@ namespace PolicePatrol.Sdk.Editor
             {
                 AssetDatabase.SaveAssets();
             }
+
+            warnings.AddRange(AssetScanner.Addressables(options).Warnings.Distinct());
+            AssetScanner.Addressables(options).Warnings.Clear();
 
             var acks = new JArray(touched.Select(t => new JObject
             {

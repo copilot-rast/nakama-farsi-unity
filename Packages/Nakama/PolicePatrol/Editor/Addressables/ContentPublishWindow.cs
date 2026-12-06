@@ -13,6 +13,7 @@ namespace PolicePatrol.Sdk.Editor
         private ContentTarget _target;
         private string _note = string.Empty;
         private bool _activate = true;
+        private const string PreviewsPref = "PolicePatrol.Content.Previews";
         private string _message;
         private MessageType _messageType;
         private bool _busy;
@@ -40,6 +41,7 @@ namespace PolicePatrol.Sdk.Editor
             EditorGUILayout.HelpBox("Put {version} in the key (for example game-content-{version}) to give every app version its own content. Old app versions then keep working after you publish a new one.", MessageType.None);
             _note = EditorGUILayout.TextField("Release note", _note);
             _activate = EditorGUILayout.Toggle(new GUIContent("Make live after upload", "Off: the pack is uploaded and left ready; a key with only content:write can do this. Someone with content:publish makes it live in the panel."), _activate);
+            EditorPrefs.SetBool(PreviewsPref, EditorGUILayout.Toggle(new GUIContent("Previews for the panel", "On: copies of audio (mp3, ogg, wav) and pictures (png, jpg) go into the pack next to the address list, so the panel can play and show them. The game never downloads them."), EditorPrefs.GetBool(PreviewsPref, true)));
 
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("1. Set up"))
@@ -56,12 +58,13 @@ namespace PolicePatrol.Sdk.Editor
                 Run(async () =>
                 {
                     var folder = ContentBuilder.Build();
+                    var addresses = ContentBuilder.WriteAddressList(folder, EditorPrefs.GetBool(PreviewsPref, true));
                     var files = ContentBuilder.Describe(folder);
                     var plan = await ContentApi.PlanAsync(_settings, null, files, _activate);
                     var zip = ContentBuilder.Zip(folder, new HashSet<string>(plan.Missing));
                     var activate = _activate;
                     _target = await ContentApi.PublishAsync(_settings, plan, zip, _note, activate);
-                    return (activate ? "Published" : "Uploaded (not live)") + $" pack {_target.VersionName}: uploaded {plan.Missing.Count} changed files, kept {plan.ReusedCount} unchanged ({plan.ReusedBytes / 1024f / 1024f:0.0} MB not sent). {_target.FileCount} files, {_target.TotalBytes / 1024f / 1024f:0.0} MB at {_target.Url}";
+                    return (activate ? "Published" : "Uploaded (not live)") + $" pack {_target.VersionName}: uploaded {plan.Missing.Count} changed files, kept {plan.ReusedCount} unchanged ({plan.ReusedBytes / 1024f / 1024f:0.0} MB not sent). {_target.FileCount} files, {_target.TotalBytes / 1024f / 1024f:0.0} MB, {addresses} addresses at {_target.Url}";
                 });
             }
 

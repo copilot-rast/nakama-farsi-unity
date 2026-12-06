@@ -63,8 +63,10 @@ namespace PolicePatrol.Sdk.Editor
 
                 var references = new EditorReferences(assets);
                 var options = Options(references);
+                var addressables = Addressables(options);
                 foreach (var asset in assets)
                 {
+                    addressables.Context = asset.Path;
                     var data = AssetObjectJson.Write(asset.Asset, options);
                     asset.Describe(data, new LocalAssetInfo(
                         asset.AssetId,
@@ -77,7 +79,7 @@ namespace PolicePatrol.Sdk.Editor
 
                 var duplicates = AssetPaths.Duplicates(assets.Select(asset => new KeyValuePair<string, string>(asset.AssetId, asset.Path)));
                 var invalid = assets.Where(asset => !AssetPaths.IsValidId(asset.AssetId)).ToList();
-                return new AssetScanResult(assets, duplicates, invalid, emptyIds, unreadable, references);
+                return new AssetScanResult(assets, duplicates, invalid, emptyIds, unreadable, references, addressables.Warnings.Distinct().ToList());
             }
             finally
             {
@@ -89,8 +91,16 @@ namespace PolicePatrol.Sdk.Editor
         {
             var options = new AssetJsonOptions { References = references };
             options.Converters.Add(new UnityAssetConverters());
+            options.Converters.Add(new AddressableReferenceConverter { AddressOf = AddressableLookup.AddressOf, GuidOf = AddressableLookup.GuidOf });
             return options;
         }
+
+        public static string AddressWarningText(IReadOnlyList<string> warnings) =>
+            warnings.Count + " Addressables reference(s) point to files that are not Addressable. Push still sends their GUID, but the panel cannot show or play them:\n"
+            + string.Join("\n", warnings.Take(15).Select(w => "• " + w)) + (warnings.Count > 15 ? "\n…" : string.Empty);
+
+        public static AddressableReferenceConverter Addressables(AssetJsonOptions options) =>
+            options.Converters.OfType<AddressableReferenceConverter>().FirstOrDefault() ?? new AddressableReferenceConverter();
 
         private static bool TryIdField(object asset, IEnumerable<string> names, out string value)
         {

@@ -39,12 +39,24 @@ namespace UnityEditor.AddressableAssets.Settings
 
         public string address { get; set; }
 
+        public string guid => string.Empty;
+
+        public string AssetPath => string.Empty;
+
+        public Type MainAssetType => null;
+
+        public HashSet<string> labels => new HashSet<string>();
+
         public bool SetLabel(string label, bool enable, bool force = false, bool postEvent = true) => true;
     }
 
     public class AddressableAssetGroup : UnityEngine.ScriptableObject
     {
         public string Name => string.Empty;
+
+        public ICollection<AddressableAssetEntry> entries => new List<AddressableAssetEntry>();
+
+        public void GatherAllAssets(List<AddressableAssetEntry> results, bool includeSelf, bool recurseAll, bool includeSubObjects, Func<AddressableAssetEntry, bool> entryFilter = null) { }
 
         public TSchema GetSchema<TSchema>() where TSchema : AddressableAssetGroupSchema => null;
 
@@ -100,6 +112,8 @@ namespace UnityEditor.AddressableAssets.Settings.GroupSchemas
         public ProfileValueReference LoadPath => new ProfileValueReference();
 
         public BundlePackingMode BundleMode { get; set; }
+
+        public bool IncludeInBuild { get; set; } = true;
     }
 
     public class ContentUpdateGroupSchema : AddressableAssetGroupSchema

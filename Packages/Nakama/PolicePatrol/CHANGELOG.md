@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.4 — 2026-12-06 (package `com.nakamafarsi.unity` 3.23.0-nf.11)
+
+Addressables references in Asset Sync, and an address list in every content pack. This version also carries every "Unreleased" section below. Nothing was removed.
+
+- Asset Sync, Car Sync and every family window send Addressables reference fields (any `AssetReference` subclass) as `{"address", "guid", "type"}`. `address` comes from the Addressables settings (empty when the file is not Addressable), `type` is the `T` of `AssetReferenceT<T>` (`AudioClip`, `Texture2D`). An empty reference is `null`.
+- The scan warns, in Asset Sync and in the family window, for every reference whose file is not Addressable, like the shop card scanner does.
+- Pull sets `m_AssetGUID` from `guid`. When `address` is set and an Addressables entry has it, that entry's GUID wins, so a missing or stale GUID is fixed from the address. An address that no entry has keeps the GUID and adds a warning. A new GUID clears the sub-object name.
+- Old payloads still apply: `{"m_AssetGUID": …}` (the shape older versions sent for these fields) and `null`.
+- The game's own `PolicePatrolAssets.LoadAndApply` reads the same shape and uses the GUID.
+- Content Publish writes `addresses.json` at the root of every pack: `{version, items:[{address, guid, type, labels, assetPath, size, preview}]}` for every entry of the groups that build to the remote path. With "Previews for the panel" on (the default), copies of `.mp3 .ogg .wav .png .jpg .jpeg` files go to `preview/<guid>.<ext>`. The catalog does not list these files, so the game never downloads them. The result line shows the address count.
+- New `AddressableReferenceConverter` (runtime), `AddressableLookup` and `AddressableLookupResolver` (editor), `ContentBuilder.WriteAddressList`, `AssetScanResult.AddressWarnings`. Tests `AddressableReferenceTests`.
+- Needs a server from 2026-12-06 (pp `nakama` branch) to keep the address list; older servers store `addresses.json` and the previews as plain files.
+
 ## Unreleased (AI car cameras)
 
 The settings and cameras of the AI cars now sync with AI Car Sync. Nothing was removed.

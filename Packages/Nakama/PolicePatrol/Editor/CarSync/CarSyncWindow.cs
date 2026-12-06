@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -123,6 +124,13 @@ namespace PolicePatrol.Sdk.Editor
 
             if (_session != null)
             {
+                var paths = new HashSet<string>(_session.Locals.Select(l => _session.Scan.Find(l.AssetId)?.Path).Where(p => p != null));
+                var addressWarnings = _session.Scan.AddressWarnings.Where(w => paths.Any(p => w.StartsWith(p + ":", StringComparison.Ordinal))).ToList();
+                if (addressWarnings.Count > 0)
+                {
+                    EditorGUILayout.HelpBox(AssetScanner.AddressWarningText(addressWarnings), MessageType.Warning);
+                }
+
                 DrawPull();
                 DrawConflicts();
                 DrawPush();

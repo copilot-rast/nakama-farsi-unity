@@ -3,6 +3,10 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.11] - 2026-12-06
+### Added
+- Police Patrol layer 0.9.4: Asset Sync sends every Addressables `AssetReference` field (`AssetReference`, `AssetReferenceT<T>`, `AssetReferenceTexture2D` and the rest) as `{address, guid, type}` and sets the GUID back on pull. Content Publish writes an address list (`addresses.json`) and, by default, preview copies of audio and pictures into every pack, so the panel can pick, play and show them. Details in `PolicePatrol/CHANGELOG.md`.
+
 ## [3.23.0-nf.10] - 2026-11-29
 ### Added
 - Farsi layer: Google sign-in. `NakamaFarsiClient.LoginWithGoogleAsync(idToken)` / `LoginWithGoogle(idToken, onComplete)`, `LinkGoogleAsync(idToken)`, `SessionManager.AuthenticateGoogleAsync`, `SessionManager.LinkGoogleAsync`. Server errors keep their code (`GOOGLE_NOT_CONFIGURED`, `GOOGLE_AUDIENCE_MISMATCH`, `GOOGLE_TOKEN_INVALID`, `GOOGLE_UNAVAILABLE`, `EMAIL_IN_USE`, `LOGIN_METHOD_DISABLED`) and take the Persian text from the error catalog.

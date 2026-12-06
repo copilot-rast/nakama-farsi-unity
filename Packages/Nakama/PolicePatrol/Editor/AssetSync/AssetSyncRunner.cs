@@ -102,6 +102,7 @@ namespace PolicePatrol.Sdk.Editor
                             continue;
                         }
 
+                        AssetScanner.Addressables(options).Context = remote.AssetId;
                         Undo.RecordObject(local.Asset, "Pull asset data");
                         warnings.AddRange(AssetObjectJson.Apply(remote.Data, local.Asset, options).Warnings.Select(w => remote.AssetId + "." + w));
                         EditorUtility.SetDirty(local.Asset);
@@ -116,6 +117,8 @@ namespace PolicePatrol.Sdk.Editor
                 AssetDatabase.SaveAssets();
                 state.Save();
             }
+
+            warnings.AddRange(AssetScanner.Addressables(options).Warnings.Distinct());
 
             return $"Pulled {applied} asset(s)." + (warnings.Count == 0 ? string.Empty : "\nKept the current value where the server data did not fit:\n" + string.Join("\n", warnings.Take(30)));
         }

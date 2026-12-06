@@ -53,6 +53,7 @@ namespace PolicePatrol.Sdk.Unity
         {
             var options = new AssetJsonOptions { References = new RegistryReferences(registry) };
             options.Converters.Add(new UnityAssetConverters());
+            options.Converters.Add(new AddressableReferenceConverter());
             return options;
         }
 

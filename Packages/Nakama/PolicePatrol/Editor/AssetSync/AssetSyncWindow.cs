@@ -223,6 +223,11 @@ namespace PolicePatrol.Sdk.Editor
             {
                 EditorGUILayout.HelpBox("Skipped (missing script):\n" + string.Join("\n", scan.Unreadable.Take(20).Select(path => "• " + path)), MessageType.Warning);
             }
+
+            if (scan.AddressWarnings.Count > 0)
+            {
+                EditorGUILayout.HelpBox(AssetScanner.AddressWarningText(scan.AddressWarnings), MessageType.Warning);
+            }
         }
 
         private void DrawDiff()

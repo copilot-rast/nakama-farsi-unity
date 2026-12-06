@@ -18,6 +18,8 @@ namespace UnityEditor
 
     public static class AssetDatabase
     {
+        public static Type GetMainAssetTypeAtPath(string assetPath) => null;
+
         public static T LoadAssetAtPath<T>(string assetPath) where T : UnityEngine.Object => null;
 
         public static string[] FindAssets(string filter) => new string[0];
