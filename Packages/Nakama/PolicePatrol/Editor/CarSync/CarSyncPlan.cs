@@ -233,6 +233,9 @@ namespace PolicePatrol.Sdk.Editor
         public const string AIRoleFolder = "Assets/Common/Config/Vehicle AI Config";
         public const string DriveFolder = "Assets/Common/Settings/Driving Setting";
         public const string FreeRideFolder = "Assets/Common/Config/Freeride";
+        public const string EffectsFolder = "Assets/Common/Settings/Effects";
+        public const string AudioFolder = "Assets/Common/Config/Audio";
+        public const string DamageFolder = "Assets/Common/Config/DamageFactors";
         public const string GunLookFolder = "Assets/Common/Config/GunVisual";
         public const string GunSoundFolder = "Assets/Common/Config/GunSFX";
         public const string GunAimingFolder = "Assets/Common/Config/GunAiming";
@@ -240,7 +243,7 @@ namespace PolicePatrol.Sdk.Editor
         public const string AimConfigFolder = "Assets/Modules/GamePlay/Shooting/Aiming";
 
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.AI ? "AI Car Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.AI ? "AI Car Sync" : family == CarSyncFamilies.Effects ? "Effects Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
             family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync"
@@ -248,10 +251,10 @@ namespace PolicePatrol.Sdk.Editor
             : family == CarSyncFamilies.POI ? "Points of interest › the place › Sync"
             : family == CarSyncFamilies.Dialogue ? "Dialogues › the dialogue › Sync"
             : family == CarSyncFamilies.Environment ? "Weather and traffic › the card › Sync"
-            : family == CarSyncFamilies.AI ? "AI cars › the card › Sync" : "Car, Helicopter, Weapon, Story, Points of interest, Dialogues, Weather and traffic or AI cars › the item › Sync";
+            : family == CarSyncFamilies.AI ? "AI cars › the card › Sync" : family == CarSyncFamilies.Effects ? "Effects and sound › the card › Sync" : "Car, Helicopter, Weapon, Story, Points of interest, Dialogues, Weather and traffic, AI cars or Effects and sound › the item › Sync";
 
         public static string NounOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Environment ? "environment" : family == CarSyncFamilies.AI ? "AI car" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
+            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Environment ? "environment" : family == CarSyncFamilies.AI ? "AI car" : family == CarSyncFamilies.Effects ? "effect" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
 
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
@@ -292,6 +295,13 @@ namespace PolicePatrol.Sdk.Editor
                 need.Add(WeatherFolder);
                 need.Add(TrafficFolder);
                 need.Add(CutSceneFolder);
+            }
+
+            if (family == CarSyncFamilies.Effects || family == CarSyncFamilies.All)
+            {
+                need.Add(EffectsFolder);
+                need.Add(AudioFolder);
+                need.Add(DamageFolder);
             }
 
             if (family == CarSyncFamilies.AI || family == CarSyncFamilies.All)

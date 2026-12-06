@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (effects and sound)
+
+Effects, effect sounds, game music, crash damage and crash stability in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Effects Sync. The toolbar adds Effects.
+- `EffectConfig`, `EffectAudioConfig`, `ScrapeEffectConfigSO`, `CollisionEffectConfigSO`, `VehicleDamageEffectConfigSO`, `GameMusicConfig`, `CollisionDamageConfig` and `VehicleStabilityConfig` are the `effects` family, edited under Game assets > Effects and sound.
+- The cards live in `Assets/Common/Settings/Effects`, `Assets/Common/Config/Audio` and `Assets/Common/Config/DamageFactors`; the window offers to add a missing folder.
+- New `CarSyncFamilies.Effects`, `CarSyncPlan.EffectsFolder`, `AudioFolder`, `DamageFolder`.
+
 ## Unreleased (gun look, sound, shooting and aiming)
 
 Weapon Sync now also carries the gun look and sound cards, the shooting behaviours and the aim configs. Nothing was removed.
