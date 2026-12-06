@@ -58,7 +58,7 @@ namespace PolicePatrol.Sdk.Unity
 
             if (type == typeof(LayerMask))
             {
-                return (LayerMask)token.Value<int>();
+                return (LayerMask)AssetLayerBits.Read(token);
             }
 
             if (!(token is JObject json))
