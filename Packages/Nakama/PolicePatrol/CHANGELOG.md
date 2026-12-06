@@ -9,6 +9,7 @@ Weather, traffic and cutscene cards in the same garage sync. Nothing was removed
 - Cutscene prefabs and `[SerializeReference]` lists stay in Unity; the applier already skips them and keeps fields missing from the JSON.
 - `MissionCard.Traffic`, `MissionCard.weather` and `MissionCard.CutScenes` are now card links in the console.
 - The cards live in `Assets/Common/Config/Weather Card`, `Traffic Card` and `CutScene Card`. When one is not an Asset Sync folder, the window says so and has a button that adds it.
+- The weather table (`WeatherCard`, Resources/WeatherConfig) and `WeatherEffectCard` are in the same family and folder: the console edits the season × time cells, shares and looks; effect prefabs stay in Unity.
 - New `CarSyncFamilies.Environment`, `CarSyncPlan.WeatherFolder`, `TrafficFolder`, `CutSceneFolder`. Test `EnvironmentCardsAreTheirOwnFamilyAndNeedTheirFolders`.
 
 ## Unreleased (dialogues)
