@@ -1,12 +1,22 @@
 # Changelog
 
+## Unreleased (gun look, sound, shooting and aiming)
+
+Weapon Sync now also carries the gun look and sound cards, the shooting behaviours and the aim configs. Nothing was removed.
+
+- `GunVisualConfig` and `GunAudioConfig` are linked from a `GunConfig` and edited on the weapon's Look and Sound tabs in the console.
+- `AIShootingBehaviour`, `AutoShootingBehaviour`, `ManualShootingBehaviour`, `AiAimConfig`, `AutoAimConfig` and `ManualAimConfig` are edited under Weapon > Shooting and aiming. An AI role's shooting behaviour is now a card link.
+- Weapon Sync asks for `Assets/Common/Config/GunVisual`, `GunSFX`, `GunAiming`, `Assets/Common/Settings/Gun Settings` and `Assets/Modules/GamePlay/Shooting/Aiming`; the window offers to add a missing folder.
+- The old `MissAiming` range inside the two AI shooting behaviour files is kept as it is. Unity reads it as the default until the file is saved again.
+- New `CarSyncPlan.GunLookFolder`, `GunSoundFolder`, `GunAimingFolder`, `GunSettingsFolder`, `AimConfigFolder`.
+
 ## Unreleased (AI cars and free ride)
 
 AI cars, their roles, drive settings and free ride in the same garage sync. Nothing was removed.
 
 - New menu Tools > PolicePatrol > AI Car Sync. The toolbar adds AI cars.
 - `VehicleAI.VehicleConfig`, `VehicleAI.Cards.VehicleAIConfig`, `AISettingsSO`, `FreeRide.FreeRideMissionConfig` and `FreeRide.FreeRideMissionRepository` are the `ai` family. Speed, body, mission behaviour, getaway, role, roads, spawn and path, drive tuning curves, free ride offers and levels are edited in the console.
-- Crew `CharacterCard`s, the map icon preset and the shooting behaviour stay Unity file links.
+- Crew `CharacterCard`s and the map icon preset stay Unity file links.
 - `MissionEntitySettingsCard.Targets` is edited in the console; a target of type VehicleConfig links an AI car.
 - The cards live in `Assets/Common/Config/Vehicle Config`, `Vehicle AI Config`, `Assets/Common/Settings/Driving Setting` and `Assets/Common/Config/Freeride`; the window offers to add a missing folder.
 - New Asset Sync setting "Folders to skip" (`SkippedFolders`, default `Test` and `Test flock mission`): a plain name skips every folder with that name, a path skips only that folder. Test cards are never pushed.

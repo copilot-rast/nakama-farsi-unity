@@ -233,6 +233,11 @@ namespace PolicePatrol.Sdk.Editor
         public const string AIRoleFolder = "Assets/Common/Config/Vehicle AI Config";
         public const string DriveFolder = "Assets/Common/Settings/Driving Setting";
         public const string FreeRideFolder = "Assets/Common/Config/Freeride";
+        public const string GunLookFolder = "Assets/Common/Config/GunVisual";
+        public const string GunSoundFolder = "Assets/Common/Config/GunSFX";
+        public const string GunAimingFolder = "Assets/Common/Config/GunAiming";
+        public const string GunSettingsFolder = "Assets/Common/Settings/Gun Settings";
+        public const string AimConfigFolder = "Assets/Modules/GamePlay/Shooting/Aiming";
 
         public static string TitleOf(string family) =>
             family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.AI ? "AI Car Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
@@ -259,6 +264,11 @@ namespace PolicePatrol.Sdk.Editor
             if (family == CarSyncFamilies.Weapon || family == CarSyncFamilies.All)
             {
                 need.Add(WeaponFolder);
+                need.Add(GunLookFolder);
+                need.Add(GunSoundFolder);
+                need.Add(GunAimingFolder);
+                need.Add(GunSettingsFolder);
+                need.Add(AimConfigFolder);
             }
 
             if (family == CarSyncFamilies.Story || family == CarSyncFamilies.All)

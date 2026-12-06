@@ -77,8 +77,10 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.FamilyOf("cfg", "Modules.GamePlay.Shooting.Weapons.Configs.GunConfig", "Assets/Modules/GameData/Guns/Data/Configs", schema, Pull()).Should().Be(CarSyncFamilies.Weapon);
             CarSyncPlan.TitleOf(CarSyncFamilies.Weapon).Should().Be("Weapon Sync");
             CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
-            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/" }).Should().BeNull();
-            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/Data" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/" }).Should().Be(CarSyncPlan.GunLookFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/Data", "Assets/Common/Config" }).Should().Be(CarSyncPlan.GunSettingsFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns/Data", "Assets/Common/Config", "Assets/Common/Settings/Gun Settings" }).Should().Be(CarSyncPlan.AimConfigFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Weapon, new[] { "Assets/Modules/GameData/Guns", "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GamePlay/Shooting/Aiming" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.Car, new[] { "Assets/Common/Config" }).Should().BeNull();
         }
 
@@ -99,7 +101,8 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/Mission" }).Should().Be(CarSyncPlan.ChapterFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
-            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns" }).Should().Be(CarSyncPlan.AimConfigFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming" }).Should().BeNull();
         }
 
         [Fact]
