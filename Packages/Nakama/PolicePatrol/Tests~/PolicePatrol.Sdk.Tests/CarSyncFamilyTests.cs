@@ -103,7 +103,8 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns" }).Should().Be(CarSyncPlan.AimConfigFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming" }).Should().Be(CarSyncPlan.UICardFolder);
-            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming", "Assets/UI/Cards" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming", "Assets/UI/Cards" }).Should().Be(CarSyncPlan.StreamingFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming", "Assets/UI/Cards", "Assets/Modules/World", "Assets/Modules/GamePlay/CameraSystem", "Assets/Scripts/UI/References" }).Should().BeNull();
         }
 
         [Fact]
@@ -166,6 +167,11 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.FamilyOf("guid3", "CollisionDamageConfig", CarSyncPlan.DamageFolder + "/Resources", new CarSyncSchema { Types = new List<CarSyncType> { new CarSyncType { Type = "CollisionDamageConfig", Family = CarSyncFamilies.Effects } } }, Pull()).Should().Be(CarSyncFamilies.Effects);
             CarSyncPlan.TitleOf(CarSyncFamilies.Effects).Should().Be("Effects Sync");
             CarSyncPlan.TitleOf(CarSyncFamilies.UI).Should().Be("UI Sync");
+            CarSyncPlan.TitleOf(CarSyncFamilies.Core).Should().Be("Core Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.Core).Should().Be("game settings card");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Core, new[] { "Assets/Common/Config", "Assets/Modules/World" }).Should().Be(CarSyncPlan.FollowCameraFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Core, new[] { "Assets/Common/Config", "Assets/Modules", "Assets/Scripts/UI/References" }).Should().BeNull();
+            CarSyncPlan.CoreFolders.Should().HaveCount(11);
             CarSyncPlan.NounOf(CarSyncFamilies.UI).Should().Be("UI card");
             CarSyncPlan.MissingFolder(CarSyncFamilies.UI, new[] { CarSyncPlan.UIFolder, CarSyncPlan.MapIconFolder }).Should().Be(CarSyncPlan.UICardFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.UI, new[] { "Assets/Common/Config", "Assets/UI" }).Should().BeNull();

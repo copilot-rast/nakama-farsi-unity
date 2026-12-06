@@ -239,6 +239,16 @@ namespace PolicePatrol.Sdk.Editor
         public const string UIFolder = "Assets/Common/Config/UI Toolkit";
         public const string MapIconFolder = "Assets/Common/Config/MapIconPreset";
         public const string UICardFolder = "Assets/UI/Cards";
+        public const string StreamingFolder = "Assets/Modules/World/World Streaming/Config";
+        public const string FollowCameraFolder = "Assets/Modules/GamePlay/CameraSystem/Config";
+        public const string ShopBridgeFolder = "Assets/Scripts/UI/References/GalleryShopBridge/Data";
+        public const string GunGalleryFolder = "Assets/Scripts/UI/References/GunGallery/Data";
+        public static readonly string[] CoreFolders =
+        {
+            "Assets/Common/Config/Database/Resources", "Assets/Common/Config/Statistics/Resources", "Assets/Common/Config/Tester Access", StreamingFolder,
+            "Assets/Common/Config/Back Up", FollowCameraFolder, CutSceneFolder + "/Resources", "Assets/Common/Config/CarGalleryGarage", ShopBridgeFolder, GunGalleryFolder,
+            "Assets/Common/Config/InstituteQuiz"
+        };
         public const string GunLookFolder = "Assets/Common/Config/GunVisual";
         public const string GunSoundFolder = "Assets/Common/Config/GunSFX";
         public const string GunAimingFolder = "Assets/Common/Config/GunAiming";
@@ -246,7 +256,7 @@ namespace PolicePatrol.Sdk.Editor
         public const string AimConfigFolder = "Assets/Modules/GamePlay/Shooting/Aiming";
 
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.AI ? "AI Car Sync" : family == CarSyncFamilies.Effects ? "Effects Sync" : family == CarSyncFamilies.UI ? "UI Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.AI ? "AI Car Sync" : family == CarSyncFamilies.Effects ? "Effects Sync" : family == CarSyncFamilies.UI ? "UI Sync" : family == CarSyncFamilies.Core ? "Core Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
             family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync"
@@ -254,10 +264,10 @@ namespace PolicePatrol.Sdk.Editor
             : family == CarSyncFamilies.POI ? "Points of interest › the place › Sync"
             : family == CarSyncFamilies.Dialogue ? "Dialogues › the dialogue › Sync"
             : family == CarSyncFamilies.Environment ? "Weather and traffic › the card › Sync"
-            : family == CarSyncFamilies.AI ? "AI cars › the card › Sync" : family == CarSyncFamilies.Effects ? "Effects and sound › the card › Sync" : family == CarSyncFamilies.UI ? "User interface › the card › Sync" : "Car, Helicopter, Weapon, Story, Points of interest, Dialogues, Weather and traffic, AI cars, Effects and sound or User interface › the item › Sync";
+            : family == CarSyncFamilies.AI ? "AI cars › the card › Sync" : family == CarSyncFamilies.Effects ? "Effects and sound › the card › Sync" : family == CarSyncFamilies.UI ? "User interface › the card › Sync" : family == CarSyncFamilies.Core ? "Game settings › the card › Sync" : "Car, Helicopter, Weapon, Story, Points of interest, Dialogues, Weather and traffic, AI cars, Effects and sound, User interface or Game settings › the item › Sync";
 
         public static string NounOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Environment ? "environment" : family == CarSyncFamilies.AI ? "AI car" : family == CarSyncFamilies.Effects ? "effect" : family == CarSyncFamilies.UI ? "UI card" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
+            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Environment ? "environment" : family == CarSyncFamilies.AI ? "AI car" : family == CarSyncFamilies.Effects ? "effect" : family == CarSyncFamilies.UI ? "UI card" : family == CarSyncFamilies.Core ? "game settings card" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
 
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
@@ -320,6 +330,11 @@ namespace PolicePatrol.Sdk.Editor
                 need.Add(AIRoleFolder);
                 need.Add(DriveFolder);
                 need.Add(FreeRideFolder);
+            }
+
+            if (family == CarSyncFamilies.Core || family == CarSyncFamilies.All)
+            {
+                need.AddRange(CoreFolders);
             }
 
             var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0).ToList();

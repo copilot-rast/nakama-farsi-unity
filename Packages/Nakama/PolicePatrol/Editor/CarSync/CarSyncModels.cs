@@ -23,6 +23,7 @@ namespace PolicePatrol.Sdk.Editor
         public const string AI = "ai";
         public const string Effects = "effects";
         public const string UI = "ui";
+        public const string Core = "core";
     }
 
     public sealed class CarSyncSchema

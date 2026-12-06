@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (game settings)
+
+The one-of-a-kind game configs move into the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Core Sync. The toolbar adds Game settings.
+- `GameDatabaseCard`, `StatisticsDesign`, `TesterDeviceConfig`, `PointConfig` (world streaming), `BackupConfig`, `FollowStateData`, `GeneralCutSceneCatalog`, `GarageCard`, `GalleryShopBridgeConfig`, `GunGalleryConfig` and `InstituteQuizCatalog` are the `core` family, edited under Game assets > Game settings.
+- They live in 11 folders, listed in `CarSyncPlan.CoreFolders`; the window offers to add a missing one. The `GarageCard` consumption gradient is kept as it is but cannot be edited in the console.
+- New `CarSyncFamilies.Core`, `CarSyncPlan.CoreFolders`, `StreamingFolder`, `FollowCameraFolder`, `ShopBridgeFolder`, `GunGalleryFolder`.
+
 ## Unreleased (user interface)
 
 The game's UI Toolkit configs move into the same garage sync. Nothing was removed.
