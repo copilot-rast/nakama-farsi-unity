@@ -10,6 +10,7 @@ AI cars, their roles, drive settings and free ride in the same garage sync. Noth
 - `MissionEntitySettingsCard.Targets` is edited in the console; a target of type VehicleConfig links an AI car.
 - The cards live in `Assets/Common/Config/Vehicle Config`, `Vehicle AI Config`, `Assets/Common/Settings/Driving Setting` and `Assets/Common/Config/Freeride`; the window offers to add a missing folder.
 - New Asset Sync setting "Folders to skip" (`SkippedFolders`, default `Test` and `Test flock mission`): a plain name skips every folder with that name, a path skips only that folder. Test cards are never pushed.
+- Camera settings (`Vehicles.Config.VehicleCameraSettings`, linked from a car's or helicopter's settings) are edited in the console on the car and helicopter Camera tab. They sync with the car family and live in `Assets/Common/Config/Camera Settings`, which Car and Helicopter Sync now ask for.
 - New `CarSyncFamilies.AI`, `CarSyncPlan.AICarFolder`, `AIRoleFolder`, `DriveFolder`, `FreeRideFolder`, `AssetPaths.IsSkipped`. Tests `AICardsAreTheirOwnFamilyAndNeedTheirFolders`, `SkippedFoldersMatchANameOrAPath`.
 
 ## Unreleased (weather, traffic and cutscenes)

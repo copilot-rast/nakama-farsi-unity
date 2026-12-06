@@ -159,6 +159,8 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.NounOf(CarSyncFamilies.AI).Should().Be("AI car");
             CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { CarSyncPlan.AICarFolder, CarSyncPlan.AIRoleFolder }).Should().Be(CarSyncPlan.DriveFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { "Assets/Common" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Car, new[] { "Assets/Common/Config/Vehicle Card" }).Should().Be(CarSyncPlan.CameraFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Helicopter, new[] { "Assets/Common/Config" }).Should().BeNull();
         }
 
         [Fact]

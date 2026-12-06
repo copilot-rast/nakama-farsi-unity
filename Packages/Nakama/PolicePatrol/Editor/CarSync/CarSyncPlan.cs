@@ -228,6 +228,7 @@ namespace PolicePatrol.Sdk.Editor
         public const string WeatherFolder = "Assets/Common/Config/Weather Card";
         public const string TrafficFolder = "Assets/Common/Config/Traffic Card";
         public const string CutSceneFolder = "Assets/Common/Config/CutScene Card";
+        public const string CameraFolder = "Assets/Common/Config/Camera Settings";
         public const string AICarFolder = "Assets/Common/Config/Vehicle Config";
         public const string AIRoleFolder = "Assets/Common/Config/Vehicle AI Config";
         public const string DriveFolder = "Assets/Common/Settings/Driving Setting";
@@ -250,6 +251,11 @@ namespace PolicePatrol.Sdk.Editor
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
             var need = new List<string>();
+            if (family == CarSyncFamilies.Car || family == CarSyncFamilies.Helicopter || family == CarSyncFamilies.All)
+            {
+                need.Add(CameraFolder);
+            }
+
             if (family == CarSyncFamilies.Weapon || family == CarSyncFamilies.All)
             {
                 need.Add(WeaponFolder);
