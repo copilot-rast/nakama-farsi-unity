@@ -225,18 +225,22 @@ namespace PolicePatrol.Sdk.Editor
         public const string MissionFolder = "Assets/Common/Config/Mission";
         public const string POIFolder = "Assets/Common/Config/POI";
         public const string DialogueFolder = "Assets/Common/Config/Dialogue Card";
+        public const string WeatherFolder = "Assets/Common/Config/Weather Card";
+        public const string TrafficFolder = "Assets/Common/Config/Traffic Card";
+        public const string CutSceneFolder = "Assets/Common/Config/CutScene Card";
 
         public static string TitleOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
+            family == CarSyncFamilies.Helicopter ? "Helicopter Sync" : family == CarSyncFamilies.Car ? "Car Sync" : family == CarSyncFamilies.Weapon ? "Weapon Sync" : family == CarSyncFamilies.Story ? "Story Sync" : family == CarSyncFamilies.POI ? "POI Sync" : family == CarSyncFamilies.Environment ? "Environment Sync" : family == CarSyncFamilies.Dialogue ? "Dialogue Sync" : "Garage Sync";
 
         public static string ConsolePath(string family) =>
             family == CarSyncFamilies.Helicopter ? "Helicopter › the helicopter › Sync" : family == CarSyncFamilies.Car ? "Car › the car › Sync" : family == CarSyncFamilies.Weapon ? "Weapon › the weapon › Sync"
             : family == CarSyncFamilies.Story ? "Story › the chapter, level or mission › Sync"
             : family == CarSyncFamilies.POI ? "Points of interest › the place › Sync"
-            : family == CarSyncFamilies.Dialogue ? "Dialogues › the dialogue › Sync" : "Car, Helicopter, Weapon, Story, Points of interest or Dialogues › the item › Sync";
+            : family == CarSyncFamilies.Dialogue ? "Dialogues › the dialogue › Sync"
+            : family == CarSyncFamilies.Environment ? "Weather and traffic › the card › Sync" : "Car, Helicopter, Weapon, Story, Points of interest, Dialogues or Weather and traffic › the item › Sync";
 
         public static string NounOf(string family) =>
-            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
+            family == CarSyncFamilies.Helicopter ? "helicopter" : family == CarSyncFamilies.Car ? "car" : family == CarSyncFamilies.Weapon ? "weapon" : family == CarSyncFamilies.Story ? "story" : family == CarSyncFamilies.POI ? "POI" : family == CarSyncFamilies.Environment ? "environment" : family == CarSyncFamilies.Dialogue ? "dialogue" : "garage";
 
         public static string MissingFolder(string family, IEnumerable<string> folders)
         {
@@ -260,6 +264,13 @@ namespace PolicePatrol.Sdk.Editor
             if (family == CarSyncFamilies.Dialogue || family == CarSyncFamilies.All)
             {
                 need.Add(DialogueFolder);
+            }
+
+            if (family == CarSyncFamilies.Environment || family == CarSyncFamilies.All)
+            {
+                need.Add(WeatherFolder);
+                need.Add(TrafficFolder);
+                need.Add(CutSceneFolder);
             }
 
             var list = (folders ?? Enumerable.Empty<string>()).Select(f => (f ?? string.Empty).Trim().TrimEnd('/')).Where(f => f.Length > 0).ToList();

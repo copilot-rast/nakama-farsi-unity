@@ -130,6 +130,22 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void EnvironmentCardsAreTheirOwnFamilyAndNeedTheirFolders()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "Missions.TrafficCard", Short = "TrafficCard", Family = "environment" });
+            schema.Types.Add(new CarSyncType { Type = "Missions.CutSceneLiveConfig", Short = "CutSceneLiveConfig", Family = "environment" });
+
+            CarSyncPlan.FamilyOf("guid1", "Missions.TrafficCard", CarSyncPlan.TrafficFolder, schema, Pull()).Should().Be(CarSyncFamilies.Environment);
+            CarSyncPlan.FamilyOf("guid2", "Missions.CutSceneLiveConfig", CarSyncPlan.CutSceneFolder, schema, Pull()).Should().Be(CarSyncFamilies.Environment);
+            CarSyncPlan.TitleOf(CarSyncFamilies.Environment).Should().Be("Environment Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.Environment).Should().Be("environment");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { CarSyncPlan.WeatherFolder }).Should().Be(CarSyncPlan.TrafficFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { CarSyncPlan.WeatherFolder, CarSyncPlan.TrafficFolder }).Should().Be(CarSyncPlan.CutSceneFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.Environment, new[] { "Assets/Common/Config" }).Should().BeNull();
+        }
+
+        [Fact]
         public void AFamilyFilterKeepsOnlyItsItemsDeletesAndConflicts()
         {
             var heli = CarSyncPlan.ForFamily(Pull(), Schema(), CarSyncFamilies.Helicopter);

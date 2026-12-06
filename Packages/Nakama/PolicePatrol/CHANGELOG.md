@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (weather, traffic and cutscenes)
+
+Weather, traffic and cutscene cards in the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > Environment Sync. The toolbar now picks All, Cars, Helicopters, Weapons, Story, POI, Dialogues or Environment.
+- `WeatherConfigCard`, `Missions.TrafficCard`, `Missions.CutSceneCard` and `Missions.CutSceneLiveConfig` are the `environment` family (the server schema says so). Season, time, weather, light and fog colours, traffic density and cutscene timing are edited in the console. Colours travel as Unity `r g b a` numbers.
+- Cutscene prefabs and `[SerializeReference]` lists stay in Unity; the applier already skips them and keeps fields missing from the JSON.
+- `MissionCard.Traffic`, `MissionCard.weather` and `MissionCard.CutScenes` are now card links in the console.
+- The cards live in `Assets/Common/Config/Weather Card`, `Traffic Card` and `CutScene Card`. When one is not an Asset Sync folder, the window says so and has a button that adds it.
+- New `CarSyncFamilies.Environment`, `CarSyncPlan.WeatherFolder`, `TrafficFolder`, `CutSceneFolder`. Test `EnvironmentCardsAreTheirOwnFamilyAndNeedTheirFolders`.
+
 ## Unreleased (dialogues)
 
 Mission dialogues in the same garage sync. Nothing was removed.
