@@ -33,7 +33,9 @@ namespace PolicePatrol.Sdk.Editor
 
         public List<string> ExcludedTypes { get; set; } = new List<string>();
 
-        public List<string> SkippedFolders { get; set; } = new List<string> { "Test", "Test flock mission" };
+        public List<string> SkippedFolders { get; set; } = new List<string> { "Test", "Test flock mission", "MissionTest*" };
+
+        public int SkipDefaults { get; set; }
 
         public string ContentKey { get; set; } = "game-content";
 
@@ -68,6 +70,16 @@ namespace PolicePatrol.Sdk.Editor
             var settings = File.Exists(FilePath)
                 ? JsonConvert.DeserializeObject<AssetSyncSettings>(File.ReadAllText(FilePath), Json) ?? new AssetSyncSettings()
                 : new AssetSyncSettings();
+
+            if (settings.SkipDefaults < 1)
+            {
+                if (!settings.SkippedFolders.Contains("MissionTest*"))
+                {
+                    settings.SkippedFolders.Add("MissionTest*");
+                }
+
+                settings.SkipDefaults = 1;
+            }
 
             var config = PolicePatrolSdkConfig.Load();
             if (string.IsNullOrWhiteSpace(settings.ServerUrl) && config != null)

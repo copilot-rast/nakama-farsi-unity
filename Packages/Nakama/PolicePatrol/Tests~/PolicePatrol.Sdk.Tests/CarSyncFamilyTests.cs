@@ -102,7 +102,8 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.Story, new[] { "Assets/Common/Config/" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config" }).Should().Be(CarSyncPlan.WeaponFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns" }).Should().Be(CarSyncPlan.AimConfigFolder);
-            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming" }).Should().BeNull();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming" }).Should().Be(CarSyncPlan.UICardFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.All, new[] { "Assets/Common/Config", "Assets/Common/Settings", "Assets/Modules/GameData/Guns", "Assets/Modules/GamePlay/Shooting/Aiming", "Assets/UI/Cards" }).Should().BeNull();
         }
 
         [Fact]
@@ -164,6 +165,10 @@ namespace PolicePatrol.Sdk.Tests
             CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { "Assets/Common" }).Should().BeNull();
             CarSyncPlan.FamilyOf("guid3", "CollisionDamageConfig", CarSyncPlan.DamageFolder + "/Resources", new CarSyncSchema { Types = new List<CarSyncType> { new CarSyncType { Type = "CollisionDamageConfig", Family = CarSyncFamilies.Effects } } }, Pull()).Should().Be(CarSyncFamilies.Effects);
             CarSyncPlan.TitleOf(CarSyncFamilies.Effects).Should().Be("Effects Sync");
+            CarSyncPlan.TitleOf(CarSyncFamilies.UI).Should().Be("UI Sync");
+            CarSyncPlan.NounOf(CarSyncFamilies.UI).Should().Be("UI card");
+            CarSyncPlan.MissingFolder(CarSyncFamilies.UI, new[] { CarSyncPlan.UIFolder, CarSyncPlan.MapIconFolder }).Should().Be(CarSyncPlan.UICardFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.UI, new[] { "Assets/Common/Config", "Assets/UI" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.Effects, new[] { CarSyncPlan.EffectsFolder }).Should().Be(CarSyncPlan.AudioFolder);
             CarSyncPlan.MissingFolder(CarSyncFamilies.Effects, new[] { "Assets/Common/Settings", "Assets/Common/Config" }).Should().BeNull();
             CarSyncPlan.MissingFolder(CarSyncFamilies.Car, new[] { "Assets/Common/Config/Vehicle Card" }).Should().Be(CarSyncPlan.CameraFolder);
@@ -182,6 +187,12 @@ namespace PolicePatrol.Sdk.Tests
             AssetPaths.IsSkipped("Assets/Test.asset", skip).Should().BeFalse();
             AssetPaths.IsSkipped("Assets/Common/Config/Freeride/Test flock mission 2/A.asset", skip).Should().BeFalse();
             AssetPaths.IsSkipped("Assets/A/Test/B.asset", null).Should().BeFalse();
+            var names = new[] { "Test", "MissionTest*" };
+            AssetPaths.IsSkipped("Assets/Common/Config/UI Toolkit/MissionTestGameHudConfig.asset", names).Should().BeTrue();
+            AssetPaths.IsSkipped("Assets/Common/Config/UI Toolkit/GameHudConfig.asset", names).Should().BeFalse();
+            AssetPaths.IsSkipped("Assets/MissionTest/GameHudConfig.asset", names).Should().BeFalse();
+            AssetPaths.IsSkipped("MissionTestA.asset", names).Should().BeTrue();
+            AssetPaths.IsSkipped("Assets/A.asset", new[] { "*" }).Should().BeFalse();
         }
 
         [Fact]

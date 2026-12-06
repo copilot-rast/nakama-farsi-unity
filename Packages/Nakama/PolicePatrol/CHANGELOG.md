@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (user interface)
+
+The game's UI Toolkit configs move into the same garage sync. Nothing was removed.
+
+- New menu Tools > PolicePatrol > UI Sync. The toolbar adds UI.
+- `GameHudCard`, `GeneralPopupConfig`, `PauseMenuConfig`, `MissionResultConfig`, `StatisticsConfig`, `WorldHealthBarsConfig`, `GarageReferenceConfig`, `GarageInspectCameraConfig`, `GarageCategoryCameraConfig`, `GarageVehiclePreviewConfig`, `GarageSceneSessionConfig`, `MapReferenceConfig`, `MapPageCard`, `MapItemIconManagerConfig` and `MapItemIconPreset` are the `ui` family, edited under Game assets > User interface.
+- The cards live in `Assets/Common/Config/UI Toolkit`, `Assets/Common/Config/MapIconPreset` and `Assets/UI/Cards`; the window offers to add a missing folder.
+- Skipped folders accept a file name prefix that ends with `*`. The default list now has `MissionTest*`, so the `MissionTest...` configs next to the real ones are never pushed. Existing projects get it added once on the next load; remove it in Asset Sync if you want them back.
+- New `CarSyncFamilies.UI`, `CarSyncPlan.UIFolder`, `MapIconFolder`, `UICardFolder`, `AssetSyncSettings.SkipDefaults`.
+
 ## Unreleased (effects and sound)
 
 Effects, effect sounds, game music, crash damage and crash stability in the same garage sync. Nothing was removed.

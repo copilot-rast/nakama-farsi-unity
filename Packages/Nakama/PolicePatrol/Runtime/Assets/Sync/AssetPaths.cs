@@ -53,6 +53,17 @@ namespace PolicePatrol.Sdk.Assets
                     continue;
                 }
 
+                if (entry.EndsWith("*", StringComparison.Ordinal))
+                {
+                    var prefix = entry.TrimEnd('*');
+                    if (prefix.Length > 0 && path.Substring(slash + 1).StartsWith(prefix, StringComparison.Ordinal))
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
                 if (entry.Contains("/") ? path.StartsWith(entry + "/", StringComparison.Ordinal) : folders.Contains(entry, StringComparer.Ordinal))
                 {
                     return true;

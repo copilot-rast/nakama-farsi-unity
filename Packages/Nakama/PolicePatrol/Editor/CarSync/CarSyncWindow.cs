@@ -10,8 +10,8 @@ namespace PolicePatrol.Sdk.Editor
     public sealed class CarSyncWindow : EditorWindow
     {
         private const int Rows = 200;
-        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI, CarSyncFamilies.Dialogue, CarSyncFamilies.Environment, CarSyncFamilies.AI, CarSyncFamilies.Effects };
-        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI", "Dialogues", "Environment", "AI cars", "Effects" };
+        private static readonly string[] Families = { CarSyncFamilies.All, CarSyncFamilies.Car, CarSyncFamilies.Helicopter, CarSyncFamilies.Weapon, CarSyncFamilies.Story, CarSyncFamilies.POI, CarSyncFamilies.Dialogue, CarSyncFamilies.Environment, CarSyncFamilies.AI, CarSyncFamilies.Effects, CarSyncFamilies.UI };
+        private static readonly string[] FamilyLabels = { "All", "Cars", "Helicopters", "Weapons", "Story", "POI", "Dialogues", "Environment", "AI cars", "Effects", "UI" };
 
         [SerializeField]
         private string _family = CarSyncFamilies.Car;
@@ -56,6 +56,9 @@ namespace PolicePatrol.Sdk.Editor
         [MenuItem("Tools/PolicePatrol/Effects Sync")]
         public static void OpenEffects() => OpenFor(CarSyncFamilies.Effects);
 
+        [MenuItem("Tools/PolicePatrol/UI Sync")]
+        public static void OpenUI() => OpenFor(CarSyncFamilies.UI);
+
         public static CarSyncWindow OpenFor(string family)
         {
             var window = GetWindow<CarSyncWindow>(CarSyncPlan.TitleOf(family));
@@ -99,7 +102,7 @@ namespace PolicePatrol.Sdk.Editor
             var missing = CarSyncPlan.MissingFolder(_family, _settings.Folders);
             if (missing != null)
             {
-                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.GunLookFolder ? "Gun look" : missing == CarSyncPlan.GunSoundFolder ? "Gun sound" : missing == CarSyncPlan.GunAimingFolder || missing == CarSyncPlan.GunSettingsFolder ? "Shooting behaviour" : missing == CarSyncPlan.AimConfigFolder ? "Aiming" : missing == CarSyncPlan.POIFolder ? "POI" : missing == CarSyncPlan.DialogueFolder ? "Dialogue" : missing == CarSyncPlan.WeatherFolder ? "Weather" : missing == CarSyncPlan.TrafficFolder ? "Traffic" : missing == CarSyncPlan.CutSceneFolder ? "Cutscene" : missing == CarSyncPlan.CameraFolder ? "Camera" : missing == CarSyncPlan.AICarFolder ? "AI car" : missing == CarSyncPlan.AIRoleFolder ? "AI role" : missing == CarSyncPlan.DriveFolder ? "Drive settings" : missing == CarSyncPlan.FreeRideFolder ? "Free ride" : missing == CarSyncPlan.EffectsFolder ? "Effect" : missing == CarSyncPlan.AudioFolder ? "Sound" : missing == CarSyncPlan.DamageFolder ? "Damage" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
+                EditorGUILayout.HelpBox((missing == CarSyncPlan.WeaponFolder ? "Weapon" : missing == CarSyncPlan.GunLookFolder ? "Gun look" : missing == CarSyncPlan.GunSoundFolder ? "Gun sound" : missing == CarSyncPlan.GunAimingFolder || missing == CarSyncPlan.GunSettingsFolder ? "Shooting behaviour" : missing == CarSyncPlan.AimConfigFolder ? "Aiming" : missing == CarSyncPlan.POIFolder ? "POI" : missing == CarSyncPlan.DialogueFolder ? "Dialogue" : missing == CarSyncPlan.WeatherFolder ? "Weather" : missing == CarSyncPlan.TrafficFolder ? "Traffic" : missing == CarSyncPlan.CutSceneFolder ? "Cutscene" : missing == CarSyncPlan.CameraFolder ? "Camera" : missing == CarSyncPlan.AICarFolder ? "AI car" : missing == CarSyncPlan.AIRoleFolder ? "AI role" : missing == CarSyncPlan.DriveFolder ? "Drive settings" : missing == CarSyncPlan.FreeRideFolder ? "Free ride" : missing == CarSyncPlan.EffectsFolder ? "Effect" : missing == CarSyncPlan.AudioFolder ? "Sound" : missing == CarSyncPlan.DamageFolder ? "Damage" : missing == CarSyncPlan.UIFolder ? "UI Toolkit" : missing == CarSyncPlan.MapIconFolder ? "Map icon" : missing == CarSyncPlan.UICardFolder ? "UI card" : "Story") + " cards live in " + missing + ", which is not a sync folder yet.", MessageType.Warning);
                 if (GUILayout.Button("Add " + missing + " to the sync folders"))
                 {
                     _settings.Folders.Add(missing);
