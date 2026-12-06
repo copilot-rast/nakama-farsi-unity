@@ -192,6 +192,12 @@ namespace PolicePatrol.Sdk.Editor
                 return known;
             }
 
+            var dir = (folder ?? string.Empty).Replace('\\', '/').TrimEnd('/');
+            if (AISettingFolders.Any(f => dir == f || dir.StartsWith(f + "/", StringComparison.Ordinal)))
+            {
+                return CarSyncFamilies.AI;
+            }
+
             var byType = (schema?.Types ?? new List<CarSyncType>()).FirstOrDefault(t => t.Type == type && !string.IsNullOrEmpty(t.Family));
             if (byType != null)
             {
@@ -233,6 +239,8 @@ namespace PolicePatrol.Sdk.Editor
         public const string AIRoleFolder = "Assets/Common/Config/Vehicle AI Config";
         public const string DriveFolder = "Assets/Common/Settings/Driving Setting";
         public const string FreeRideFolder = "Assets/Common/Config/Freeride";
+        public const string VehicleSettingFolder = "Assets/Common/Config/Vehicle Setting";
+        public static readonly string[] AISettingFolders = { VehicleSettingFolder + "/Enemy", VehicleSettingFolder + "/Traffic", VehicleSettingFolder + "/Backup" };
         public const string EffectsFolder = "Assets/Common/Settings/Effects";
         public const string AudioFolder = "Assets/Common/Config/Audio";
         public const string DamageFolder = "Assets/Common/Config/DamageFactors";
@@ -330,6 +338,8 @@ namespace PolicePatrol.Sdk.Editor
                 need.Add(AIRoleFolder);
                 need.Add(DriveFolder);
                 need.Add(FreeRideFolder);
+                need.Add(VehicleSettingFolder);
+                need.Add(CameraFolder);
             }
 
             if (family == CarSyncFamilies.Core || family == CarSyncFamilies.All)

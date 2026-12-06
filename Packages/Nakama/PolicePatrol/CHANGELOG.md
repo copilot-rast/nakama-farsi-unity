@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (AI car cameras)
+
+The settings and cameras of the AI cars now sync with AI Car Sync. Nothing was removed.
+
+- `VehicleSettings` in `Assets/Common/Config/Vehicle Setting/Enemy`, `Traffic` and `Backup`, and the `VehicleCameraSettings` they link, are the `ai` family when only AI cars use them. The console edits the camera on the AI car's Camera tab.
+- Car Sync no longer pushes or pulls them; settings or cameras that a player car also uses stay with Car Sync.
+- AI Car Sync now asks for `Assets/Common/Config/Vehicle Setting` and `Assets/Common/Config/Camera Settings`.
+- New `CarSyncPlan.VehicleSettingFolder`, `AISettingFolders`. Test `AIVehicleSettingsAndTheirCamerasBelongToAICarSync`.
+
 ## Unreleased (game settings)
 
 The one-of-a-kind game configs move into the same garage sync. Nothing was removed.

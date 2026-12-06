@@ -152,6 +152,26 @@ namespace PolicePatrol.Sdk.Tests
         }
 
         [Fact]
+        public void AIVehicleSettingsAndTheirCamerasBelongToAICarSync()
+        {
+            var schema = Schema();
+            schema.Types.Add(new CarSyncType { Type = "Vehicles.Config.VehicleSettings", Short = "VehicleSettings", Family = "car" });
+            schema.Types.Add(new CarSyncType { Type = "Vehicles.Config.VehicleCameraSettings", Short = "VehicleCameraSettings", Family = "car" });
+            var pull = Pull();
+            pull.Families["enemy-cam"] = CarSyncFamilies.AI;
+
+            CarSyncPlan.FamilyOf("enemy-vs", "Vehicles.Config.VehicleSettings", CarSyncPlan.VehicleSettingFolder + "/Enemy", schema, pull).Should().Be(CarSyncFamilies.AI);
+            CarSyncPlan.FamilyOf("backup-vs", "Vehicles.Config.VehicleSettings", "Assets\\Common\\Config\\Vehicle Setting\\Backup", schema, pull).Should().Be(CarSyncFamilies.AI);
+            CarSyncPlan.FamilyOf("test-vs", "Vehicles.Config.VehicleSettings", CarSyncPlan.VehicleSettingFolder + "/Test", schema, pull).Should().Be(CarSyncFamilies.Car);
+            CarSyncPlan.FamilyOf("player-vs", "Vehicles.Config.VehicleSettings", CarSyncPlan.VehicleSettingFolder, schema, pull).Should().Be(CarSyncFamilies.Car);
+            CarSyncPlan.FamilyOf("enemy-cam", "Vehicles.Config.VehicleCameraSettings", CarSyncPlan.CameraFolder + "/VehicleCar", schema, pull).Should().Be(CarSyncFamilies.AI);
+            CarSyncPlan.FamilyOf("player-cam", "Vehicles.Config.VehicleCameraSettings", CarSyncPlan.CameraFolder + "/VehicleCar", schema, pull).Should().Be(CarSyncFamilies.Car);
+            CarSyncPlan.InFamily(CarSyncFamilies.Car, CarSyncPlan.FamilyOf("enemy-cam", "Vehicles.Config.VehicleCameraSettings", CarSyncPlan.CameraFolder, schema, pull)).Should().BeFalse();
+            CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { CarSyncPlan.AICarFolder, CarSyncPlan.AIRoleFolder, CarSyncPlan.DriveFolder, CarSyncPlan.FreeRideFolder }).Should().Be(CarSyncPlan.VehicleSettingFolder);
+            CarSyncPlan.MissingFolder(CarSyncFamilies.AI, new[] { CarSyncPlan.AICarFolder, CarSyncPlan.AIRoleFolder, CarSyncPlan.DriveFolder, CarSyncPlan.FreeRideFolder, CarSyncPlan.VehicleSettingFolder }).Should().Be(CarSyncPlan.CameraFolder);
+        }
+
+        [Fact]
         public void AICardsAreTheirOwnFamilyAndNeedTheirFolders()
         {
             var schema = Schema();
