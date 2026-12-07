@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../../../Farsi/Runtime/**/*.cs" LinkBase="CoreRuntime" />
+    <Compile Include="../../../Farsi/Runtime/**/*.cs" Exclude="../../../Farsi/Runtime/Unity/Media/**/*.cs" LinkBase="CoreRuntime" />
     <Compile Include="../../../Farsi/Editor/**/*.cs" LinkBase="CoreEditor" />
     <Compile Include="../../../Samples~/QuickStart/*.cs;../../../Samples~/Payments/*.cs" LinkBase="CoreSamples" />
     <Compile Include="../../Runtime/**/*.cs" LinkBase="Runtime" />

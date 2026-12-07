@@ -110,6 +110,92 @@ A message refused by the server (daily quota, sticker not owned or not allowed i
 
 `client.Analytics` works with servers that have the analytics module. nakama-farsi does not have it yet, so the config's analytics session is off by default.
 
+## In-game banners (media positions)
+
+The panel places media on named positions (`highway_banner_1`, `city_wall_2`, …). Each position has a size class, a media class (image, sprite, video, audio), a rotation (sequential or random), an offline policy and a list of contents. `client.Media` (`NakamaFarsi.Sdk.Media.MediaClient`) reads them and keeps a disk cache. `NakamaFarsiRunner` sets it up with `persistentDataPath/NakamaMedia`, the platform and `Application.version`; outside the runner call `client.UseMedia(new MediaOptions { Root = … })`.
+
+```csharp
+var media = client.Media;
+var r = await media.GetByPositionIdAsync("highway_banner_1");      // publication_media_position, one call = one visit
+if (r.IsReady) Show(r.Content, r.LocalPath);                        // r.Content = the pick, r.File = its file, r.LocalPath on disk
+var all = await media.GetAllPositionsAsync();                       // publication_media_positions
+var c = await media.GetContentByNameAsync("cinematic_ch1");         // publication_media_content
+await media.ReportViewAsync("highway_banner_1", r.Selected);        // publication_media_view (ReportViewsAsync: many, 20 per call)
+var click = await media.ReportClickAsync("highway_banner_1", r.Selected);   // publication_media_click, click.Action
+media.GetByPositionId("highway_banner_1", res => { if (res.IsSuccess) … }); // callback style, on the main thread
+```
+
+`advance: false` returns the current pick without moving the rotation. `MediaPositionResult.Source` says where the answer came from: `Server`, `ServerUnchanged`, `Cache` (fresh copy, server skipped) or `OfflineCache`. When the file could not be downloaded, `LocalPath` is null and `FileError` says why.
+
+**Cache and versions.** Every position is stored as JSON with its `version` (`NakamaMedia/meta/position_<id>.json`), the list with its global version (`meta/index.json`), contents by name with their numeric version. The next call sends `knownVersion`; when the server answers `unchanged`, the SDK returns the cached position with the server's new `selected`. If the cache is gone it asks again without a version. A position that no longer exists (`BANNER_LIST_NOT_FOUND`) or content that is no longer live (`MEDIA_CONTENT_NOT_AVAILABLE`) is removed from the cache.
+
+**Files.** Files are named by sha256: `NakamaMedia/<sha256>.<ext>` (extension from the mime). A file on disk with the expected size is never downloaded again; a new download is checked for size and sha256 and deleted when it does not match (`MEDIA_FILE_CORRUPT`). Relative URLs (`/v2/content/media/…`) are resolved against the Nakama server (`MediaClient.ServerBaseUrl`). Two calls for the same file share one download. `media.PruneCache(maxBytes)` deletes files no cached position or content uses, and with a cap also the oldest files that are not the current pick.
+
+**Offline policy.**
+
+| `offlinePolicy` | server reachable | server unreachable |
+| --- | --- | --- |
+| `offline_allowed` | normal call; with `MediaOptions.SkipServerWhileFresh = true` the call is skipped while the cached copy is younger than `cacheSeconds` | cached position; the next content is picked on the phone (sequential: the one after the last shown, random: not the last shown), only among contents whose file is on disk |
+| `force_online` | always asks the server | `ApiException` with `MEDIA_OFFLINE`, nothing stale |
+
+Unreachable means a network error, a timeout, 408, 429 or 5xx. With no cache at all the original error is thrown. Views that cannot be sent are kept (up to `MaxPendingViews`) and sent with the next report or `FlushPendingViewsAsync()`.
+
+**Sizes.** A position is `small`, `medium` or `large`. `content.File` is the server's choice for the position size; `MediaRules.ChooseFile(files, size)` and `content.FileFor(size)` follow the same rule: `files[size]`, else `files["default"]`, else large, medium, small (`exactSize = false`).
+
+**Video settings** (`content.Video`): `Loop`, `Autoplay`, `Muted`, `Volume`, `PlayOnVisible`, `RestartOnShow`, `Aspect` (`fit`, `fill`, `stretch`), `PlaybackSpeed`. **Sprite settings** (`content.Sprite`): `PixelsPerUnit`, `PivotX`, `PivotY`.
+
+### Unity helpers
+
+`NakamaFarsi.Sdk.Unity.Media.MediaUnity`:
+
+- `LoadTexture(localPath)` → `Texture2D` (`LoadImage`; Unity decodes png and jpg, not webp), `ToSprite(texture, content.Sprite)` / `LoadSprite(localPath, settings)`.
+- `LoadAudioClip(localPath, mime, (clip, error) => …)` coroutine: `UnityWebRequestMultimedia.GetAudioClip` on the local file, `AudioTypeFor(mime)` (mpeg → MPEG, ogg → OGGVORBIS, wav → WAV).
+- `FileUrl(localPath)` → `file:///…`; `Video(result)` → `BannerVideo` with `HttpUrl`, `LocalPath`, `LocalUrl`, `Url` (local when on disk) and `Settings`.
+
+### BannerBillboard
+
+Add **Nakama Farsi › Banner Billboard** to a GameObject and set `positionId` (or `contentName`). On enable it fetches the position (`refreshSeconds` > 0 refreshes it on a timer) and shows the pick:
+
+- image or sprite: texture on `targetRenderer` (material slot `materialIndex`, property `textureProperty`, empty = `_BaseMap` when the material has it, else `_MainTex`, set with a MaterialPropertyBlock), sprite on `spriteRenderer`, `onTexture` / `onSprite` UnityEvents for UI (`Image.sprite`, `RawImage.texture`);
+- audio: clip on `audioSource` (plays when `playAudio`), `onAudio`;
+- video: `IBannerVideoPlayer` from the `videoPlayer` field or the `VideoPlayer` property.
+
+It reports one view per shown content, when `targetRenderer` / `spriteRenderer` becomes visible (`waitUntilVisible`). `Click()` sends the click and runs the action: `url` opens with `Application.OpenURL` (`openUrlActions`), every action also goes to `onAction(type, value)` so the game can open a screen. Events: `Shown`, `Failed`, `Clicked`. It uses `NakamaFarsiRunner.Client.Media` unless `Client` or `BannerBillboard.DefaultClient` is set. Nothing in it depends on game code.
+
+### Video: plug in the game's player
+
+The SDK does not ship a video player. `IBannerVideoPlayer` has three methods:
+
+```csharp
+public interface IBannerVideoPlayer
+{
+    bool Play(BannerVideo video);   // false = could not play, no view is reported
+    void SetVisible(bool visible);  // the billboard became visible / hidden (PlayOnVisible)
+    void Stop();
+}
+```
+
+`video.Url` is the local `file://` URL when the file is cached, else the http URL. Both are stable (the URL carries the sha256), so a cache keyed by the URL, like `VideoFileResolver` (Hash128 of the URL), keeps working. Examples for Police Patrol:
+
+```csharp
+public sealed class GlobalBannerVideo : MonoBehaviour, IBannerVideoPlayer
+{
+    [SerializeField] private GlobalVideoPlayerService service;
+    public bool Play(BannerVideo v) => service.PlayUrl(v.Url, v.Content?.Title, null, false, false, false);
+    public void SetVisible(bool visible) { if (visible) service.Resume(); else service.Pause(); }
+    public void Stop() => service.Stop();
+}
+
+public sealed class StreamBannerVideo : MonoBehaviour, IBannerVideoPlayer
+{
+    public bool Play(BannerVideo v) { VideoStream.Instance.Play(v.Url); return true; }
+    public void SetVisible(bool visible) { }
+    public void Stop() => VideoStream.Instance.Stop();
+}
+```
+
+`GlobalVideoPlayerService.PlayUrl` and `InstituteQuizMediaPresenter.LoadVideo` pass the path through `VideoFileResolver.BuildVideoUrl`, which returns a `file://` URL as it is and skips the download; an http URL goes through `VideoFileResolver` as before. For a player that renders to a texture, call `video.Billboard.ApplyTexture(renderTexture)` so the billboard's renderer shows it. `VideoPlayerBannerVideo` (**Nakama Farsi › Banner Video (VideoPlayer)**) is that thin adapter for a plain `VideoPlayer`: RenderTexture of the file's size, loop, speed, mute, volume and aspect from the settings, pause when hidden.
+
 ## Police Patrol layer
 
 `PolicePatrol/` holds the Police Patrol API (`PolicePatrol.Sdk`, the same namespaces, classes and methods as `com.policepatrol.sdk` 0.5.x and 0.6.0) on top of this layer. Its assemblies compile only with the scripting symbol `POLICEPATROL_SDK`. The editor turns it on by itself when the project has `Resources/PolicePatrolSdkConfig.asset`, or from **Tools > Nakama Farsi > Police Patrol > Turn on**. Other games never see it.
@@ -178,7 +264,8 @@ cd ../UnityEditorCompileCheck && dotnet build    # editor tools
 | `Farsi/Runtime/Auth` | phone login |
 | `Farsi/Runtime/Payments` | purchase flow, store selection, test store |
 | `Farsi/Runtime/Social` | chat, notifications |
-| `Farsi/Runtime/Unity` | config asset, runner, Cafe Bazaar and Myket bridges, gateway return |
+| `Farsi/Runtime/Media` | in-game banners: media client, disk cache, rules |
+| `Farsi/Runtime/Unity` | config asset, runner, Cafe Bazaar and Myket bridges, gateway return, banner billboard (`Unity/Media`) |
 | `PolicePatrol/` | Police Patrol layer (`POLICEPATROL_SDK`) |
 | `Farsi/Editor` | config menu, store install and switch tools |
 | `Samples~` | Quick Start, Payments |

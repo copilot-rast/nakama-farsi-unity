@@ -5,6 +5,7 @@ using Nakama;
 using NakamaFarsi.Sdk.Analytics;
 using NakamaFarsi.Sdk.Content;
 using NakamaFarsi.Sdk.Insights;
+using NakamaFarsi.Sdk.Media;
 using NakamaFarsi.Sdk.Auth;
 using NakamaFarsi.Sdk.Payments;
 using NakamaFarsi.Sdk.Social;
@@ -19,6 +20,7 @@ namespace NakamaFarsi.Sdk
         private AnalyticsClient _analytics;
         private ContentClient _content;
         private InsightsClient _insights;
+        private MediaClient _media;
 
         private readonly SemaphoreSlim _deviceLock = new SemaphoreSlim(1, 1);
         private readonly object _catalogGate = new object();
@@ -115,6 +117,14 @@ namespace NakamaFarsi.Sdk
         public ContentClient Content => _content ?? (_content = new ContentClient(Rpcs));
 
         public InsightsClient Insights => _insights ?? (_insights = new InsightsClient(Rpcs, Clock, Logger));
+
+        public MediaClient Media => _media ?? UseMedia(new MediaOptions());
+
+        public MediaClient UseMedia(MediaOptions options, IMediaStorage storage = null, IMediaDownloader downloader = null)
+        {
+            _media = new MediaClient(this, options ?? new MediaOptions(), storage, downloader, Clock, Dispatcher, Options.BaseUrl);
+            return _media;
+        }
 
         public AnalyticsClient UseAnalytics(AnalyticsOptions options)
         {

@@ -2,6 +2,7 @@
 using System;
 using NakamaFarsi.Sdk.Analytics;
 using NakamaFarsi.Sdk.Insights;
+using NakamaFarsi.Sdk.Media;
 using Nakama;
 using UnityEngine;
 
@@ -43,6 +44,7 @@ namespace NakamaFarsi.Sdk.Unity
             Client = new NakamaFarsiClient(options, UnityStores.Default(), _instance._dispatcher, new UnityLogger(), nakama, socketFactory, new UnityWebRequestGet(_instance._dispatcher));
             Client.UseAnalytics(analytics ?? DefaultAnalytics());
             Client.Insights.Device = DefaultInsightsDevice();
+            Client.UseMedia(DefaultMedia());
             _instance._autoSession = autoStartSession;
             if (Client.Session.Current != null)
             {
@@ -67,6 +69,13 @@ namespace NakamaFarsi.Sdk.Unity
             Os = SystemInfo.operatingSystem,
             Model = SystemInfo.deviceModel,
             Manufacturer = SystemInfo.deviceModel.Split(' ')[0],
+        };
+
+        public static MediaOptions DefaultMedia() => new MediaOptions
+        {
+            Root = System.IO.Path.Combine(Application.persistentDataPath, "NakamaMedia"),
+            Platform = MediaRules.PlatformName(Application.platform.ToString()),
+            AppVersion = Application.version,
         };
 
         public static InsightsDevice DefaultInsightsDevice() => new InsightsDevice

@@ -43,6 +43,8 @@ New in 0.9:
 - Stage results: `StageResult.CarWear`; send the drive with `CarWearFields.Build(distanceKm, offroadKm, brakeKm, condition)`. `StageProvider.Start` can fail with `StageErrorCodes.CarNeedsService` / `CarInService`.
 - Guide sample: `Tests~/UnityCheck/Guide/Section13.cs`.
 
+New in 0.9.6: in-game banners. `MediaProvider.GetByPositionId`, `GetAllPositions`, `GetContentByName`, `ReportView` / `ReportViews`, `ReportClick`, `EnsureFile`, `PruneCache` (namespace `PolicePatrol.Sdk.Media`) over the core `MediaClient`: disk cache by sha256, versions, `offline_allowed` / `force_online`, and the `BannerBillboard` component with `IBannerVideoPlayer` for the game's own video player. Details and video examples (`GlobalVideoPlayerService.PlayUrl`, `VideoStream`, `VideoFileResolver`): `Farsi/README.md` › In-game banners. `BannerBillboard` and the other Unity media helpers compile in `Farsi/Tests~/UnityCompileCheck` (real Unity modules), not in `UnityCheck` (stubs).
+
 ## Payments: reward pending and consume
 
 - `ProductIAP.Buy`, `PaymentPoller.SubmitBilling` / `WaitForResult` and `PolicePatrolPayments.PayWithZarrinpal` answer `PAYMENT_REWARD_PENDING` (not success) when the payment succeeded but the reward is not granted yet. `ApiError.ServerCode` keeps the server code (`REWARD_PENDING`, `PRODUCT_ALREADY_BOUGHT`, `PRIZE_ALREADY_OWNED`) and `Meta["paymentId"]` the payment. The server retries the grant; `PaymentPoller.WaitForReward(paymentId)` and `ProductIAP.RecheckPending` follow it (`RecheckResult.RewardPendingPaymentIds`).

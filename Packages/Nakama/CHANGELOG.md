@@ -3,6 +3,13 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.13] - 2026-12-07
+### Added
+- In-game banners (media positions): `NakamaFarsi.Sdk.Media.MediaClient` (`client.Media`) calls `publication_media_position`, `publication_media_positions`, `publication_media_content`, `publication_media_view` and `publication_media_click`. Position and content answers are cached on disk with their versions, so an `unchanged` answer is served from the cache with the new pick. Files are stored once by sha256 (`persistentDataPath/NakamaMedia/<sha256>.<ext>`), checked by size and sha256, never downloaded twice. `offline_allowed` positions fall back to the cached copy and rotate locally (sequential or random) through the files on disk; `force_online` positions fail with `MEDIA_OFFLINE` and never show stale content. Views that cannot be sent are queued and sent with the next report. `PruneCache(maxBytes)` removes files that no cached position or content uses.
+- Unity helpers in `NakamaFarsi.Sdk.Unity.Media`: `MediaUnity` (texture, sprite with the panel's pixels per unit and pivot, audio clip by mime, `file://` URL for video), the `BannerBillboard` component (Renderer, SpriteRenderer, UnityEvents for UI, AudioSource, view once the content is visible, `Click()`), the `IBannerVideoPlayer` interface for the game's own video player and a thin `VideoPlayerBannerVideo` adapter (VideoPlayer to RenderTexture).
+- Police Patrol layer 0.9.6: `PolicePatrol.Sdk.Media.MediaProvider` with the same calls in the `ApiResult<T>` style.
+- Package dependencies: the built-in audio, video, image conversion and UnityWebRequest audio modules.
+
 ## [3.23.0-nf.12] - 2026-12-07
 ### Added
 - Police Patrol layer 0.9.5: design events for the driving statistics the game already keeps on the phone. Distance by surface, day or night and weather (`Vehicle:DistanceSurface`, `Vehicle:DistanceDayPeriod`, `Vehicle:DistanceWeather`, with the context keys `surface`, `dayPeriod`, `weather`) and collisions (`Vehicle:Collision`, `Player:CarCollision`, `Player:TrafficCollision`, `Player:CarDestroyed`). Server stats `distance_surface_km`, `distance_day_period_km`, `distance_weather_km`, `collisions`, `car_collisions`, `traffic_collisions`, `cars_destroyed_by_collision` (pp `pp-analytics`). Wrappers unchanged.

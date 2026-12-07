@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.6 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.13)
+
+In-game banners. Nothing was removed.
+
+- `MediaProvider.GetByPositionId(positionId, [advance], onComplete)`, `GetAllPositions`, `GetContentByName(name, [sizeClass], onComplete)`, `ReportView`, `ReportViews`, `ReportClick`, `EnsureFile`, `PruneCache` over `client.Core.Media` (`NakamaFarsi.Sdk.Media.MediaClient`).
+- Disk cache by sha256 under `persistentDataPath/NakamaMedia`, versions for positions, the position list and contents, offline rotation for `offline_allowed`, `MEDIA_OFFLINE` for `force_online` when the server cannot be reached.
+- `BannerBillboard` (in the core package, `NakamaFarsi.Sdk.Unity.Media`) shows a position on a Renderer, SpriteRenderer, UI (through UnityEvents) or AudioSource, and plays video through `IBannerVideoPlayer`, so the game keeps its own player (`GlobalVideoPlayerService.PlayUrl`, `VideoFileResolver`, `InstituteQuizMediaPresenter`, `VideoStream`).
+- Tests `MediaTests` (core) and `MediaProviderTests`.
+
 ## 0.9.5 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.12)
 
 Driving statistics from the game's own statistics system can now reach the server. Nothing was removed.
