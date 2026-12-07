@@ -34,14 +34,14 @@ namespace NakamaFarsi.Sdk.Unity.Media
             return texture;
         }
 
-        public static Sprite ToSprite(Texture2D texture, MediaSpriteSettings settings = null)
+        public static Sprite ToSprite(Texture2D texture, ContentSpriteSettings settings = null)
         {
             if (texture == null)
             {
                 return null;
             }
 
-            var s = settings ?? new MediaSpriteSettings();
+            var s = settings ?? new ContentSpriteSettings();
             var sprite = Sprite.Create(
                 texture,
                 new Rect(0, 0, texture.width, texture.height),
@@ -51,7 +51,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
             return sprite;
         }
 
-        public static Sprite LoadSprite(string localPath, MediaSpriteSettings settings = null)
+        public static Sprite LoadSprite(string localPath, ContentSpriteSettings settings = null)
         {
             var texture = LoadTexture(localPath);
             return texture == null ? null : ToSprite(texture, settings);
@@ -103,22 +103,22 @@ namespace NakamaFarsi.Sdk.Unity.Media
             }
         }
 
-        public static BannerVideo Video(MediaPositionResult result, BannerBillboard billboard = null) =>
-            result == null ? null : Video(result.PositionId, result.Content, result.File, result.FileUrl, result.LocalPath, billboard);
+        public static BannerVideo Video(CollectionItemResult result, BannerBillboard billboard = null) =>
+            result == null ? null : Video(result.CollectionId, result.Content, result.File, result.FileUrl, result.LocalPath, billboard);
 
-        public static BannerVideo Video(MediaContentResult result, BannerBillboard billboard = null) =>
+        public static BannerVideo Video(ContentResult result, BannerBillboard billboard = null) =>
             result == null ? null : Video(string.Empty, result.Content, result.File, result.FileUrl, result.LocalPath, billboard);
 
-        public static BannerVideo Video(string positionId, MediaContent content, MediaFile file, string httpUrl, string localPath, BannerBillboard billboard = null) =>
+        public static BannerVideo Video(string collectionId, MediaContent content, ContentFile file, string httpUrl, string localPath, BannerBillboard billboard = null) =>
             new BannerVideo
             {
-                PositionId = positionId ?? string.Empty,
+                CollectionId = collectionId ?? string.Empty,
                 Content = content,
                 File = file,
                 HttpUrl = httpUrl,
                 LocalPath = localPath,
                 LocalUrl = FileUrl(localPath),
-                Settings = content?.Video ?? new MediaVideoSettings(),
+                Settings = content?.Video ?? new ContentVideoSettings(),
                 Billboard = billboard,
             };
     }

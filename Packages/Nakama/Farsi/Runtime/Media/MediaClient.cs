@@ -21,7 +21,7 @@ namespace NakamaFarsi.Sdk.Media
 
         public bool SkipServerWhileFresh { get; set; }
 
-        public bool DownloadSelected { get; set; } = true;
+        public bool DownloadFiles { get; set; } = true;
 
         public bool VerifySha256 { get; set; } = true;
 
@@ -32,6 +32,8 @@ namespace NakamaFarsi.Sdk.Media
         public bool ContentOfflineFallback { get; set; } = true;
 
         public int MaxPendingViews { get; set; } = 200;
+
+        public int MaxKnownContents { get; set; } = 200;
 
         public static string DefaultRoot()
         {
@@ -47,11 +49,12 @@ namespace NakamaFarsi.Sdk.Media
 
     public sealed class MediaClient
     {
-        public const string PositionRpc = "publication_media_position";
-        public const string PositionsRpc = "publication_media_positions";
-        public const string ContentRpc = "publication_media_content";
-        public const string ViewRpc = "publication_media_view";
-        public const string ClickRpc = "publication_media_click";
+        public const string ContentRpc = "publication_content_get";
+        public const string CollectionRpc = "publication_collection_get";
+        public const string CollectionItemRpc = "publication_collection_item";
+        public const string CollectionsRpc = "publication_collections";
+        public const string ViewRpc = "publication_content_view";
+        public const string ClickRpc = "publication_content_click";
         public const int MaxViewsPerCall = 20;
 
         private readonly IRpcCaller _rpc;
@@ -96,299 +99,23 @@ namespace NakamaFarsi.Sdk.Media
 
         public string ResolveUrl(string url) => MediaRules.ResolveUrl(ServerBaseUrl, url);
 
-        public string ResolveUrl(MediaFile file) => file == null ? null : ResolveUrl(file.Url);
+        public string ResolveUrl(ContentFile file) => file == null ? null : ResolveUrl(file.Url);
 
-        public Task<MediaPositionResult> GetByPositionIdAsync(string positionId, bool advance = true, CancellationToken ct = default) =>
-            GetByPositionIdCore(positionId, advance, false, ct);
+        public Task<ContentResult> GetContentAsync(string contentId, string sizeClass = null, CancellationToken ct = default) =>
+            GetContentCore(contentId, sizeClass, false, ct);
 
-        private async Task<MediaPositionResult> GetByPositionIdCore(string positionId, bool advance, bool full, CancellationToken ct)
+        private async Task<ContentResult> GetContentCore(string contentId, string sizeClass, bool full, CancellationToken ct)
         {
-            if (string.IsNullOrEmpty(positionId))
-            {
-                throw new ApiException(ApiError.Invalid("positionId", "positionId is required"));
-            }
-
-            var cached = Cache.GetPosition(positionId);
-            var now = Clock.UtcNow;
-            if (!full && cached != null && MediaRules.CanSkipServer(cached.Position, FromUnix(cached.SavedAt), now, Options.SkipServerWhileFresh))
-            {
-                return await LocalPick(cached, advance, MediaSource.Cache, ct).ConfigureAwait(false);
-            }
-
+            Require(contentId, "contentId");
+            var cached = Cache.GetContent(contentId);
             var body = Body();
-            body["positionId"] = positionId;
-            body["knownVersion"] = full ? string.Empty : cached?.Position?.Version ?? string.Empty;
-            body["advance"] = advance;
-            PositionAnswer answer;
-            try
-            {
-                answer = await Call<PositionAnswer>(PositionRpc, body, !advance, ct).ConfigureAwait(false);
-            }
-            catch (Exception e) when (IsUnreachable(e, ct))
-            {
-                if (cached?.Position == null)
-                {
-                    throw;
-                }
-
-                if (!MediaRules.CanServeOffline(cached.Position))
-                {
-                    throw Offline("positionId", positionId, e);
-                }
-
-                return await LocalPick(cached, advance, MediaSource.OfflineCache, ct).ConfigureAwait(false);
-            }
-            catch (ApiException e) when (e.Error.Code == MediaErrorCodes.PositionNotFound)
-            {
-                Cache.ForgetPosition(positionId);
-                throw;
-            }
-
-            if (answer == null)
-            {
-                throw new ApiException(ApiError.InvalidResponse("empty media position answer"));
-            }
-
-            MediaPosition position;
-            MediaSource source;
-            if (answer.Unchanged)
-            {
-                if (cached?.Position == null)
-                {
-                    if (full)
-                    {
-                        throw new ApiException(ApiError.InvalidResponse("unchanged answer without a cached position"));
-                    }
-
-                    return await GetByPositionIdCore(positionId, advance, true, ct).ConfigureAwait(false);
-                }
-
-                position = cached.Position;
-                position.Version = answer.Version ?? position.Version;
-                if (!string.IsNullOrEmpty(answer.OfflinePolicy))
-                {
-                    position.OfflinePolicy = answer.OfflinePolicy;
-                }
-
-                if (answer.CacheSeconds.HasValue)
-                {
-                    position.CacheSeconds = answer.CacheSeconds.Value;
-                }
-
-                position.Selected = answer.Selected;
-                source = MediaSource.ServerUnchanged;
-            }
-            else
-            {
-                position = answer.Position ?? throw new ApiException(ApiError.InvalidResponse("media position answer without position"));
-                position.PositionId = position.PositionId ?? answer.PositionId ?? positionId;
-                position.Version = position.Version ?? answer.Version;
-                position.Selected = answer.Selected ?? position.Selected;
-                source = MediaSource.Server;
-            }
-
-            Cache.PutPosition(new CachedMediaPosition
-            {
-                Position = position,
-                SavedAt = now.ToUnixTimeSeconds(),
-                LastShown = position.Selected ?? cached?.LastShown,
-            });
-            return await Finish(position, position.Selected, source, ct).ConfigureAwait(false);
-        }
-
-        private async Task<MediaPositionResult> LocalPick(CachedMediaPosition cached, bool advance, MediaSource source, CancellationToken ct)
-        {
-            var position = cached.Position;
-            Func<MediaContent, bool> usable = null;
-            if (source == MediaSource.OfflineCache)
-            {
-                usable = c => Cache.Has(MediaRules.FileFor(c, position.SizeClass));
-            }
-
-            string pick;
-            lock (_randomGate)
-            {
-                pick = MediaRules.NextLocalPick(position, cached.LastShown ?? position.Selected, Clock.UtcNow, usable, Random, advance);
-            }
-
-            position.Selected = pick;
-            if (pick != null)
-            {
-                cached.LastShown = pick;
-            }
-
-            Cache.PutPosition(cached);
-            return await Finish(position, pick, source, ct).ConfigureAwait(false);
-        }
-
-        private async Task<MediaPositionResult> Finish(MediaPosition position, string selected, MediaSource source, CancellationToken ct)
-        {
-            var content = position.Find(selected);
-            var file = MediaRules.FileFor(content, position.SizeClass);
-            var result = new MediaPositionResult
-            {
-                Position = position,
-                Selected = content?.Name,
-                Content = content,
-                File = file,
-                FileUrl = ResolveUrl(file),
-                Source = source,
-            };
-            result.LocalPath = await LocalFile(file, source, e => result.FileError = e, ct).ConfigureAwait(false);
-            return result;
-        }
-
-        private async Task<string> LocalFile(MediaFile file, MediaSource source, Action<ApiError> failed, CancellationToken ct)
-        {
-            if (file == null)
-            {
-                return null;
-            }
-
-            var local = Cache.LocalPathIfCached(file);
-            if (local != null || source == MediaSource.OfflineCache || !Options.DownloadSelected)
-            {
-                return local;
-            }
-
-            try
-            {
-                return await EnsureFileAsync(file, ct).ConfigureAwait(false);
-            }
-            catch (ApiException e)
-            {
-                failed?.Invoke(e.Error);
-                return null;
-            }
-        }
-
-        public Task<MediaPositionsResult> GetAllPositionsAsync(bool advance = true, bool downloadSelected = false, CancellationToken ct = default) =>
-            GetAllPositionsCore(advance, downloadSelected, false, ct);
-
-        private async Task<MediaPositionsResult> GetAllPositionsCore(bool advance, bool downloadSelected, bool full, CancellationToken ct)
-        {
-            var index = Cache.GetIndex();
-            var cached = (index?.PositionIds ?? new List<string>()).Select(id => Cache.GetPosition(id)).ToList();
-            var haveAll = index != null && cached.All(c => c?.Position != null);
-            var body = Body();
-            body["knownVersion"] = !full && haveAll ? index.Version ?? string.Empty : string.Empty;
-            body["advance"] = advance;
-            var now = Clock.UtcNow;
-            PositionsAnswer answer;
-            try
-            {
-                answer = await Call<PositionsAnswer>(PositionsRpc, body, !advance, ct).ConfigureAwait(false);
-            }
-            catch (Exception e) when (IsUnreachable(e, ct))
-            {
-                var known = cached.Where(c => c?.Position != null).ToList();
-                if (known.Count == 0)
-                {
-                    throw;
-                }
-
-                var offline = new MediaPositionsResult { Version = index?.Version, Source = MediaSource.OfflineCache };
-                foreach (var entry in known.Where(c => MediaRules.CanServeOffline(c.Position)))
-                {
-                    var r = await LocalPick(entry, advance, MediaSource.OfflineCache, ct).ConfigureAwait(false);
-                    offline.Positions.Add(r.Position);
-                    offline.Selected[r.Position.PositionId] = r.Selected;
-                }
-
-                return offline;
-            }
-
-            if (answer == null)
-            {
-                throw new ApiException(ApiError.InvalidResponse("empty media positions answer"));
-            }
-
-            var selected = answer.Selected ?? new Dictionary<string, string>();
-            var result = new MediaPositionsResult { Version = answer.Version, Selected = selected };
-            if (answer.Unchanged)
-            {
-                if (!haveAll)
-                {
-                    if (full)
-                    {
-                        throw new ApiException(ApiError.InvalidResponse("unchanged answer without cached positions"));
-                    }
-
-                    return await GetAllPositionsCore(advance, downloadSelected, true, ct).ConfigureAwait(false);
-                }
-
-                result.Source = MediaSource.ServerUnchanged;
-                foreach (var entry in cached)
-                {
-                    entry.Position.Selected = selected.TryGetValue(entry.Position.PositionId, out var s) ? s : entry.Position.Selected;
-                    entry.SavedAt = now.ToUnixTimeSeconds();
-                    entry.LastShown = entry.Position.Selected ?? entry.LastShown;
-                    Cache.PutPosition(entry);
-                    result.Positions.Add(entry.Position);
-                }
-            }
-            else
-            {
-                result.Source = MediaSource.Server;
-                var fresh = answer.Positions ?? new List<MediaPosition>();
-                var keepIds = new HashSet<string>(fresh.Where(p => p?.PositionId != null).Select(p => p.PositionId), StringComparer.Ordinal);
-                foreach (var old in cached.Where(c => c?.Position?.PositionId != null && !keepIds.Contains(c.Position.PositionId)))
-                {
-                    Cache.ForgetPosition(old.Position.PositionId);
-                }
-
-                foreach (var p in fresh.Where(p => p?.PositionId != null))
-                {
-                    if (selected.TryGetValue(p.PositionId, out var s))
-                    {
-                        p.Selected = s;
-                    }
-                    else
-                    {
-                        selected[p.PositionId] = p.Selected;
-                    }
-
-                    var previous = Cache.GetPosition(p.PositionId);
-                    Cache.PutPosition(new CachedMediaPosition { Position = p, SavedAt = now.ToUnixTimeSeconds(), LastShown = p.Selected ?? previous?.LastShown });
-                    result.Positions.Add(p);
-                }
-
-                Cache.PutIndex(new CachedMediaIndex { Version = answer.Version, SavedAt = now.ToUnixTimeSeconds(), PositionIds = keepIds.ToList() });
-            }
-
-            if (downloadSelected)
-            {
-                foreach (var p in result.Positions)
-                {
-                    var file = MediaRules.FileFor(p.SelectedContent, p.SizeClass);
-                    await LocalFile(file, MediaSource.Server, null, ct).ConfigureAwait(false);
-                }
-            }
-
-            return result;
-        }
-
-        public Task<MediaContentResult> GetContentByNameAsync(string name, string sizeClass = null, CancellationToken ct = default) =>
-            GetContentByNameCore(name, sizeClass, false, ct);
-
-        private async Task<MediaContentResult> GetContentByNameCore(string name, string sizeClass, bool full, CancellationToken ct)
-        {
-            if (string.IsNullOrEmpty(name))
-            {
-                throw new ApiException(ApiError.Invalid("name", "name is required"));
-            }
-
-            var cached = Cache.GetContent(name);
-            var body = Body();
-            body["name"] = name;
+            body["contentId"] = contentId;
             if (!full && cached?.Content != null)
             {
                 body["knownVersion"] = cached.Content.Version;
             }
 
             ContentAnswer answer;
-            MediaContent content;
-            MediaSource source;
             try
             {
                 answer = await Call<ContentAnswer>(ContentRpc, body, true, ct).ConfigureAwait(false);
@@ -400,19 +127,21 @@ namespace NakamaFarsi.Sdk.Media
                     throw;
                 }
 
-                return await ContentResult(cached.Content, sizeClass, MediaSource.OfflineCache, ct).ConfigureAwait(false);
+                return await ContentResultFor(cached.Content, sizeClass, ContentSource.OfflineCache, ct).ConfigureAwait(false);
             }
-            catch (ApiException e) when (e.Error.Code == MediaErrorCodes.ContentNotAvailable)
+            catch (ApiException e) when (e.Error.Code == ContentErrorCodes.ContentNotAvailable)
             {
-                Cache.ForgetContent(name);
+                Cache.ForgetContent(contentId);
                 throw;
             }
 
             if (answer == null)
             {
-                throw new ApiException(ApiError.InvalidResponse("empty media content answer"));
+                throw new ApiException(ApiError.InvalidResponse("empty content answer"));
             }
 
+            MediaContent content;
+            ContentSource source;
             if (answer.Unchanged)
             {
                 if (cached?.Content == null)
@@ -422,59 +151,364 @@ namespace NakamaFarsi.Sdk.Media
                         throw new ApiException(ApiError.InvalidResponse("unchanged answer without a cached content"));
                     }
 
-                    return await GetContentByNameCore(name, sizeClass, true, ct).ConfigureAwait(false);
+                    return await GetContentCore(contentId, sizeClass, true, ct).ConfigureAwait(false);
                 }
 
                 content = cached.Content;
-                source = MediaSource.ServerUnchanged;
+                source = ContentSource.ServerUnchanged;
             }
             else
             {
-                content = answer.Content ?? throw new ApiException(ApiError.InvalidResponse("media content answer without content"));
-                content.Name = content.Name ?? name;
-                source = MediaSource.Server;
+                content = answer.Content ?? throw new ApiException(ApiError.InvalidResponse("content answer without content"));
+                content.ContentId = content.ContentId ?? answer.ContentId ?? contentId;
+                source = ContentSource.Server;
             }
 
-            Cache.PutContent(new CachedMediaContent { Content = content, SavedAt = Clock.UtcNow.ToUnixTimeSeconds() });
-            return await ContentResult(content, sizeClass, source, ct).ConfigureAwait(false);
+            Cache.PutContent(new CachedContent { Content = content, SavedAt = Now() });
+            return await ContentResultFor(content, sizeClass, source, ct).ConfigureAwait(false);
         }
 
-        private async Task<MediaContentResult> ContentResult(MediaContent content, string sizeClass, MediaSource source, CancellationToken ct)
+        private async Task<ContentResult> ContentResultFor(MediaContent content, string sizeClass, ContentSource source, CancellationToken ct)
         {
             var file = MediaRules.FileFor(content, sizeClass);
-            var result = new MediaContentResult { Content = content, File = file, FileUrl = ResolveUrl(file), Source = source };
+            var result = new ContentResult { Content = content, File = file, FileUrl = ResolveUrl(file), Source = source };
             result.LocalPath = await LocalFile(file, source, e => result.FileError = e, ct).ConfigureAwait(false);
             return result;
         }
 
-        public Task<MediaViewReport> ReportViewAsync(string positionId, string contentName, CancellationToken ct = default) =>
-            ReportViewsAsync(new[] { new MediaViewItem(positionId, contentName) }, ct);
+        public Task<CollectionResult> GetCollectionAsync(string collectionId, CancellationToken ct = default) =>
+            GetCollectionCore(collectionId, false, ct);
 
-        public Task<MediaViewReport> FlushPendingViewsAsync(CancellationToken ct = default) =>
-            ReportViewsAsync(Enumerable.Empty<MediaViewItem>(), ct);
-
-        public async Task<MediaViewReport> ReportViewsAsync(IEnumerable<MediaViewItem> items, CancellationToken ct = default)
+        private async Task<CollectionResult> GetCollectionCore(string collectionId, bool full, CancellationToken ct)
         {
-            var fresh = (items ?? Enumerable.Empty<MediaViewItem>()).Where(i => i != null && !string.IsNullOrEmpty(i.Content)).ToList();
+            Require(collectionId, "collectionId");
+            var cached = Cache.GetCollection(collectionId);
+            if (!full && cached != null && MediaRules.CanSkipServer(cached.Collection, FromUnix(cached.SavedAt), Clock.UtcNow, Options.SkipServerWhileFresh))
+            {
+                return new CollectionResult { Collection = cached.Collection, Source = ContentSource.Cache };
+            }
+
+            var body = Body();
+            body["collectionId"] = collectionId;
+            body["knownVersion"] = full ? string.Empty : cached?.Collection?.Version ?? string.Empty;
+            CollectionAnswer answer;
+            try
+            {
+                answer = await Call<CollectionAnswer>(CollectionRpc, body, true, ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (IsUnreachable(e, ct))
+            {
+                var policy = PolicyOf(collectionId, cached);
+                if (policy == ContentOfflinePolicy.ForceOnline)
+                {
+                    throw Offline(collectionId, e);
+                }
+
+                if (cached?.Collection == null || !MediaRules.CanServeOffline(policy))
+                {
+                    throw;
+                }
+
+                return new CollectionResult { Collection = cached.Collection, Source = ContentSource.OfflineCache };
+            }
+            catch (ApiException e) when (e.Error.Code == ContentErrorCodes.CollectionNotFound)
+            {
+                Cache.ForgetCollection(collectionId);
+                throw;
+            }
+
+            if (answer == null)
+            {
+                throw new ApiException(ApiError.InvalidResponse("empty collection answer"));
+            }
+
+            ContentCollection collection;
+            ContentSource source;
+            if (answer.Unchanged)
+            {
+                if (cached?.Collection == null)
+                {
+                    if (full)
+                    {
+                        throw new ApiException(ApiError.InvalidResponse("unchanged answer without a cached collection"));
+                    }
+
+                    return await GetCollectionCore(collectionId, true, ct).ConfigureAwait(false);
+                }
+
+                collection = cached.Collection;
+                collection.Version = answer.Version ?? collection.Version;
+                source = ContentSource.ServerUnchanged;
+            }
+            else
+            {
+                collection = answer.Collection ?? throw new ApiException(ApiError.InvalidResponse("collection answer without collection"));
+                collection.CollectionId = collection.CollectionId ?? answer.CollectionId ?? collectionId;
+                collection.Version = collection.Version ?? answer.Version;
+                source = ContentSource.Server;
+            }
+
+            Cache.PutCollection(new CachedCollection { Collection = collection, SavedAt = Now(), LastShown = cached?.LastShown });
+            return new CollectionResult { Collection = collection, Source = source };
+        }
+
+        public Task<CollectionItemResult> GetCollectionItemAsync(string collectionId, CollectionItemMode mode = null, CancellationToken ct = default) =>
+            GetCollectionItemCore(collectionId, mode ?? CollectionItemMode.Default, false, ct);
+
+        private async Task<CollectionItemResult> GetCollectionItemCore(string collectionId, CollectionItemMode mode, bool full, CancellationToken ct)
+        {
+            Require(collectionId, "collectionId");
+            var cached = Cache.GetCollection(collectionId);
+            if (!full && cached != null && MediaRules.CanSkipServer(cached.Collection, FromUnix(cached.SavedAt), Clock.UtcNow, Options.SkipServerWhileFresh))
+            {
+                return await LocalItem(cached, mode, ContentSource.Cache, ct).ConfigureAwait(false);
+            }
+
+            var body = Body();
+            body["collectionId"] = collectionId;
+            if (!string.IsNullOrEmpty(mode.Wire))
+            {
+                body["mode"] = mode.Wire;
+            }
+
+            if (mode.IsIndex)
+            {
+                body["index"] = mode.Index;
+            }
+
+            var known = full ? new Dictionary<string, long>() : Cache.KnownContents(collectionId, Options.MaxKnownContents);
+            body["known"] = JObject.FromObject(known);
+            ItemAnswer answer;
+            try
+            {
+                answer = await Call<ItemAnswer>(CollectionItemRpc, body, false, ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (IsUnreachable(e, ct))
+            {
+                var policy = PolicyOf(collectionId, cached);
+                if (policy == ContentOfflinePolicy.ForceOnline)
+                {
+                    throw Offline(collectionId, e);
+                }
+
+                if (!MediaRules.CanServeOffline(policy))
+                {
+                    throw;
+                }
+
+                if (cached?.Collection != null)
+                {
+                    return await LocalItem(cached, mode, ContentSource.OfflineCache, ct).ConfigureAwait(false);
+                }
+
+                var pick = Cache.GetPick(collectionId);
+                var last = pick?.ContentId == null ? null : Cache.FindContent(pick.ContentId, pick.ContentVersion, collectionId);
+                if (last == null)
+                {
+                    throw;
+                }
+
+                return await ItemResult(collectionId, pick.CollectionVersion, mode.ToString(), -1, 0, last, null, ContentSource.OfflineCache, ct).ConfigureAwait(false);
+            }
+            catch (ApiException e) when (e.Error.Code == ContentErrorCodes.CollectionNotFound)
+            {
+                Cache.ForgetCollection(collectionId);
+                throw;
+            }
+
+            if (answer == null)
+            {
+                throw new ApiException(ApiError.InvalidResponse("empty collection item answer"));
+            }
+
+            if (string.IsNullOrEmpty(answer.ContentId))
+            {
+                return new CollectionItemResult
+                {
+                    CollectionId = answer.CollectionId ?? collectionId,
+                    CollectionVersion = answer.CollectionVersion,
+                    Mode = answer.Mode,
+                    Index = -1,
+                    Count = answer.Count,
+                    Source = ContentSource.Server,
+                };
+            }
+
+            MediaContent content;
+            ContentSource source;
+            if (answer.Unchanged)
+            {
+                content = Cache.FindContent(answer.ContentId, answer.ContentVersion, collectionId);
+                if (content == null)
+                {
+                    if (full)
+                    {
+                        throw new ApiException(ApiError.InvalidResponse("unchanged item that is not cached"));
+                    }
+
+                    return await GetCollectionItemCore(collectionId, mode, true, ct).ConfigureAwait(false);
+                }
+
+                source = ContentSource.ServerUnchanged;
+            }
+            else
+            {
+                content = answer.Content ?? throw new ApiException(ApiError.InvalidResponse("collection item answer without content"));
+                content.ContentId = content.ContentId ?? answer.ContentId;
+                source = ContentSource.Server;
+            }
+
+            Cache.PutContent(new CachedContent { Content = content, SavedAt = Now() });
+            Cache.PutPick(new CachedCollectionPick
+            {
+                CollectionId = collectionId,
+                ContentId = content.ContentId,
+                ContentVersion = content.Version,
+                CollectionVersion = answer.CollectionVersion,
+                SavedAt = Now(),
+            });
+            if (cached != null)
+            {
+                cached.LastShown = content.ContentId;
+                Cache.PutCollection(cached);
+            }
+
+            return await ItemResult(answer.CollectionId ?? collectionId, answer.CollectionVersion, answer.Mode, answer.Index, answer.Count, content, cached?.Collection?.SizeClass, source, ct).ConfigureAwait(false);
+        }
+
+        public async Task<CollectionItemResult> PickFromCollectionAsync(string collectionId, CollectionItemMode mode = null, CancellationToken ct = default)
+        {
+            var result = await GetCollectionAsync(collectionId, ct).ConfigureAwait(false);
+            var cached = Cache.GetCollection(collectionId) ?? new CachedCollection { Collection = result.Collection, SavedAt = Now() };
+            return await LocalItem(cached, mode ?? CollectionItemMode.Random, result.Source, ct).ConfigureAwait(false);
+        }
+
+        private async Task<CollectionItemResult> LocalItem(CachedCollection cached, CollectionItemMode mode, ContentSource source, CancellationToken ct)
+        {
+            var collection = cached.Collection;
+            Func<MediaContent, bool> usable = null;
+            if (source == ContentSource.OfflineCache)
+            {
+                usable = c => Cache.Has(MediaRules.FileFor(c, collection.SizeClass));
+            }
+
+            string pick;
+            lock (_randomGate)
+            {
+                pick = MediaRules.LocalPick(collection, mode, cached.LastShown, Clock.UtcNow, usable, Random);
+            }
+
+            if (pick != null)
+            {
+                cached.LastShown = pick;
+                Cache.PutCollection(cached);
+            }
+
+            var content = collection.Find(pick);
+            var live = collection.Items?.Count(c => c != null && !MediaRules.IsExpired(c, Clock.UtcNow)) ?? 0;
+            return await ItemResult(collection.CollectionId, collection.Version, mode.ToString(), MediaRules.IndexOf(collection, pick, Clock.UtcNow), live, content, collection.SizeClass, source, ct).ConfigureAwait(false);
+        }
+
+        private async Task<CollectionItemResult> ItemResult(string collectionId, string collectionVersion, string mode, int index, int count, MediaContent content, string sizeClass, ContentSource source, CancellationToken ct)
+        {
+            var file = MediaRules.FileFor(content, sizeClass);
+            var result = new CollectionItemResult
+            {
+                CollectionId = collectionId,
+                CollectionVersion = collectionVersion,
+                Mode = mode,
+                Index = content == null ? -1 : index,
+                Count = count,
+                Content = content,
+                File = file,
+                FileUrl = ResolveUrl(file),
+                Source = source,
+            };
+            result.LocalPath = await LocalFile(file, source, e => result.FileError = e, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        public async Task<CollectionsResult> GetAllCollectionsAsync(CancellationToken ct = default)
+        {
+            var index = Cache.GetIndex();
+            var body = Body();
+            body["knownVersion"] = index?.Version ?? string.Empty;
+            CollectionsAnswer answer;
+            try
+            {
+                answer = await Call<CollectionsAnswer>(CollectionsRpc, body, true, ct).ConfigureAwait(false);
+            }
+            catch (Exception e) when (IsUnreachable(e, ct))
+            {
+                if (index == null)
+                {
+                    throw;
+                }
+
+                return new CollectionsResult { Version = index.Version, Collections = index.Collections ?? new List<ContentCollectionInfo>(), Source = ContentSource.OfflineCache };
+            }
+
+            if (answer == null)
+            {
+                throw new ApiException(ApiError.InvalidResponse("empty collections answer"));
+            }
+
+            if (answer.Unchanged && index != null)
+            {
+                index.SavedAt = Now();
+                Cache.PutIndex(index);
+                return new CollectionsResult { Version = answer.Version ?? index.Version, Collections = index.Collections ?? new List<ContentCollectionInfo>(), Source = ContentSource.ServerUnchanged };
+            }
+
+            if (answer.Unchanged)
+            {
+                body["knownVersion"] = string.Empty;
+                answer = await Call<CollectionsAnswer>(CollectionsRpc, body, true, ct).ConfigureAwait(false);
+                if (answer == null || answer.Unchanged)
+                {
+                    throw new ApiException(ApiError.InvalidResponse("unchanged answer without cached collections"));
+                }
+            }
+
+            var list = (answer.Collections ?? new List<ContentCollectionInfo>()).Where(c => c?.CollectionId != null).ToList();
+            var keep = new HashSet<string>(list.Select(c => c.CollectionId), StringComparer.Ordinal);
+            foreach (var old in (index?.Collections ?? new List<ContentCollectionInfo>()).Where(c => c?.CollectionId != null && !keep.Contains(c.CollectionId)))
+            {
+                Cache.ForgetCollection(old.CollectionId);
+            }
+
+            Cache.PutIndex(new CachedCollectionIndex { Version = answer.Version, SavedAt = Now(), Collections = list });
+            return new CollectionsResult { Version = answer.Version, Collections = list, Source = ContentSource.Server };
+        }
+
+        public Task<ContentViewReport> ReportViewAsync(string collectionId, string contentId, CancellationToken ct = default) =>
+            ReportViewsAsync(new[] { new ContentViewItem(collectionId, contentId) }, ct);
+
+        public Task<ContentViewReport> FlushPendingViewsAsync(CancellationToken ct = default) =>
+            ReportViewsAsync(Enumerable.Empty<ContentViewItem>(), ct);
+
+        public async Task<ContentViewReport> ReportViewsAsync(IEnumerable<ContentViewItem> items, CancellationToken ct = default)
+        {
+            var fresh = (items ?? Enumerable.Empty<ContentViewItem>()).Where(i => i != null && !string.IsNullOrEmpty(i.ContentId)).ToList();
             await _views.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 var queue = Cache.GetPendingViews();
                 queue.AddRange(fresh);
-                var report = new MediaViewReport();
+                var report = new ContentViewReport();
                 var sent = 0;
                 while (sent < queue.Count)
                 {
                     var chunk = queue.Skip(sent).Take(MaxViewsPerCall).ToList();
                     var body = Body();
-                    body["items"] = new JArray(chunk.Select(i => new JObject { ["positionId"] = i.PositionId ?? string.Empty, ["content"] = i.Content }));
+                    body["items"] = new JArray(chunk.Select(i => new JObject { ["collectionId"] = i.CollectionId ?? string.Empty, ["contentId"] = i.ContentId }));
                     try
                     {
-                        var answer = await Call<MediaViewReport>(ViewRpc, body, false, ct).ConfigureAwait(false);
+                        var answer = await Call<ContentViewReport>(ViewRpc, body, false, ct).ConfigureAwait(false);
                         if (answer != null)
                         {
-                            report.Counted.AddRange(answer.Counted ?? new List<MediaViewCounted>());
-                            report.Skipped.AddRange(answer.Skipped ?? new List<MediaViewSkipped>());
+                            report.Counted.AddRange(answer.Counted ?? new List<ContentViewCounted>());
+                            report.Skipped.AddRange(answer.Skipped ?? new List<ContentViewSkipped>());
                             report.Day = answer.Day ?? report.Day;
                         }
                     }
@@ -508,24 +542,20 @@ namespace NakamaFarsi.Sdk.Media
             }
         }
 
-        public async Task<MediaClickResult> ReportClickAsync(string positionId, string contentName, CancellationToken ct = default)
+        public async Task<ContentClickResult> ReportClickAsync(string collectionId, string contentId, CancellationToken ct = default)
         {
-            if (string.IsNullOrEmpty(contentName))
-            {
-                throw new ApiException(ApiError.Invalid("content", "content is required"));
-            }
-
+            Require(contentId, "contentId");
             var body = Body();
-            body["positionId"] = positionId ?? string.Empty;
-            body["content"] = contentName;
-            return await Call<MediaClickResult>(ClickRpc, body, false, ct).ConfigureAwait(false) ?? new MediaClickResult { Content = contentName };
+            body["collectionId"] = collectionId ?? string.Empty;
+            body["contentId"] = contentId;
+            return await Call<ContentClickResult>(ClickRpc, body, false, ct).ConfigureAwait(false) ?? new ContentClickResult { ContentId = contentId };
         }
 
-        public bool HasFile(MediaFile file) => Cache.Has(file);
+        public bool HasFile(ContentFile file) => Cache.Has(file);
 
-        public string LocalPath(MediaFile file) => Cache.LocalPathIfCached(file);
+        public string LocalPath(ContentFile file) => Cache.LocalPathIfCached(file);
 
-        public Task<string> EnsureFileAsync(MediaFile file, CancellationToken ct = default)
+        public Task<string> EnsureFileAsync(ContentFile file, CancellationToken ct = default)
         {
             var name = MediaRules.FileName(file);
             if (name == null)
@@ -558,7 +588,91 @@ namespace NakamaFarsi.Sdk.Media
             }
         }
 
-        private async Task<string> Download(MediaFile file, string name, CancellationToken ct)
+        public ContentPruneResult PruneCache(long maxBytes = -1) => Cache.Prune(maxBytes < 0 ? Options.MaxCacheBytes : maxBytes);
+
+        public void GetContent(string contentId, Action<ApiResult<ContentResult>> onComplete, string sizeClass = null) =>
+            Deliver(GetContentAsync(contentId, sizeClass), onComplete);
+
+        public void GetCollection(string collectionId, Action<ApiResult<CollectionResult>> onComplete) =>
+            Deliver(GetCollectionAsync(collectionId), onComplete);
+
+        public void GetCollectionItem(string collectionId, Action<ApiResult<CollectionItemResult>> onComplete, CollectionItemMode mode = null) =>
+            Deliver(GetCollectionItemAsync(collectionId, mode), onComplete);
+
+        public void PickFromCollection(string collectionId, Action<ApiResult<CollectionItemResult>> onComplete, CollectionItemMode mode = null) =>
+            Deliver(PickFromCollectionAsync(collectionId, mode), onComplete);
+
+        public void GetAllCollections(Action<ApiResult<CollectionsResult>> onComplete) =>
+            Deliver(GetAllCollectionsAsync(), onComplete);
+
+        public void ReportView(string collectionId, string contentId, Action<ApiResult<ContentViewReport>> onComplete = null) =>
+            Deliver(ReportViewAsync(collectionId, contentId), onComplete);
+
+        public void ReportViews(IEnumerable<ContentViewItem> items, Action<ApiResult<ContentViewReport>> onComplete = null) =>
+            Deliver(ReportViewsAsync(items), onComplete);
+
+        public void ReportClick(string collectionId, string contentId, Action<ApiResult<ContentClickResult>> onComplete = null) =>
+            Deliver(ReportClickAsync(collectionId, contentId), onComplete);
+
+        public void EnsureFile(ContentFile file, Action<ApiResult<string>> onComplete) =>
+            Deliver(EnsureFileAsync(file), onComplete);
+
+        public static bool IsUnreachable(Exception e, CancellationToken ct)
+        {
+            if (ct.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            switch (e)
+            {
+                case ApiException api:
+                    return api.Error.IsRetryable;
+                case HttpRequestException _:
+                case IOException _:
+                case TimeoutException _:
+                case OperationCanceledException _:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private string PolicyOf(string collectionId, CachedCollection cached)
+        {
+            if (cached?.Collection != null)
+            {
+                return cached.Collection.OfflinePolicy;
+            }
+
+            return Cache.GetIndex()?.Collections?.FirstOrDefault(c => c?.CollectionId == collectionId)?.OfflinePolicy;
+        }
+
+        private async Task<string> LocalFile(ContentFile file, ContentSource source, Action<ApiError> failed, CancellationToken ct)
+        {
+            if (file == null)
+            {
+                return null;
+            }
+
+            var local = Cache.LocalPathIfCached(file);
+            if (local != null || source == ContentSource.OfflineCache || !Options.DownloadFiles)
+            {
+                return local;
+            }
+
+            try
+            {
+                return await EnsureFileAsync(file, ct).ConfigureAwait(false);
+            }
+            catch (ApiException e)
+            {
+                failed?.Invoke(e.Error);
+                return null;
+            }
+        }
+
+        private async Task<string> Download(ContentFile file, string name, CancellationToken ct)
         {
             await Task.Yield();
             var url = ResolveUrl(file);
@@ -616,32 +730,9 @@ namespace NakamaFarsi.Sdk.Media
                     throw;
                 }
 
-                throw new ApiException(new ApiError(MediaErrorCodes.FileDownloadFailed, 0, e.Message, new JObject { ["url"] = url }), e);
+                throw new ApiException(new ApiError(ContentErrorCodes.FileDownloadFailed, 0, e.Message, new JObject { ["url"] = url }), e);
             }
         }
-
-        public MediaPruneResult PruneCache(long maxBytes = -1) => Cache.Prune(maxBytes < 0 ? Options.MaxCacheBytes : maxBytes);
-
-        public void GetByPositionId(string positionId, Action<ApiResult<MediaPositionResult>> onComplete, bool advance = true) =>
-            Deliver(GetByPositionIdAsync(positionId, advance), onComplete);
-
-        public void GetAllPositions(Action<ApiResult<MediaPositionsResult>> onComplete, bool advance = true, bool downloadSelected = false) =>
-            Deliver(GetAllPositionsAsync(advance, downloadSelected), onComplete);
-
-        public void GetContentByName(string name, Action<ApiResult<MediaContentResult>> onComplete, string sizeClass = null) =>
-            Deliver(GetContentByNameAsync(name, sizeClass), onComplete);
-
-        public void ReportView(string positionId, string contentName, Action<ApiResult<MediaViewReport>> onComplete = null) =>
-            Deliver(ReportViewAsync(positionId, contentName), onComplete);
-
-        public void ReportViews(IEnumerable<MediaViewItem> items, Action<ApiResult<MediaViewReport>> onComplete = null) =>
-            Deliver(ReportViewsAsync(items), onComplete);
-
-        public void ReportClick(string positionId, string contentName, Action<ApiResult<MediaClickResult>> onComplete = null) =>
-            Deliver(ReportClickAsync(positionId, contentName), onComplete);
-
-        public void EnsureFile(MediaFile file, Action<ApiResult<string>> onComplete) =>
-            Deliver(EnsureFileAsync(file), onComplete);
 
         private void Deliver<T>(Task<T> task, Action<ApiResult<T>> onComplete)
         {
@@ -704,32 +795,21 @@ namespace NakamaFarsi.Sdk.Media
             }
         }
 
-        public static bool IsUnreachable(Exception e, CancellationToken ct)
+        private static void Require(string value, string field)
         {
-            if (ct.IsCancellationRequested)
+            if (string.IsNullOrEmpty(value))
             {
-                return false;
-            }
-
-            switch (e)
-            {
-                case ApiException api:
-                    return api.Error.IsRetryable;
-                case HttpRequestException _:
-                case IOException _:
-                case TimeoutException _:
-                case OperationCanceledException _:
-                    return true;
-                default:
-                    return false;
+                throw new ApiException(ApiError.Invalid(field, field + " is required"));
             }
         }
 
-        private static ApiException Offline(string field, string id, Exception inner) =>
-            new ApiException(new ApiError(MediaErrorCodes.Offline, 0, "media server unreachable and the position is force_online", new JObject { [field] = id }), inner);
+        private long Now() => Clock.UtcNow.ToUnixTimeSeconds();
 
-        private static ApiException Corrupt(MediaFile file, string detail) =>
-            new ApiException(new ApiError(MediaErrorCodes.FileCorrupt, 0, "downloaded media file does not match: " + detail, new JObject { ["sha256"] = file.Sha256 ?? string.Empty }));
+        private static ApiException Offline(string collectionId, Exception inner) =>
+            new ApiException(new ApiError(ContentErrorCodes.Offline, 0, "content server unreachable and the collection is force_online", new JObject { ["collectionId"] = collectionId }), inner);
+
+        private static ApiException Corrupt(ContentFile file, string detail) =>
+            new ApiException(new ApiError(ContentErrorCodes.FileCorrupt, 0, "downloaded content file does not match: " + detail, new JObject { ["sha256"] = file.Sha256 ?? string.Empty }));
 
         private void TryDelete(string name)
         {
@@ -747,43 +827,56 @@ namespace NakamaFarsi.Sdk.Media
 
         private static DateTimeOffset FromUnix(long seconds) => DateTimeOffset.FromUnixTimeSeconds(seconds);
 
-        private sealed class PositionAnswer
-        {
-            public string PositionId { get; set; }
-
-            public string Version { get; set; }
-
-            public bool Unchanged { get; set; }
-
-            public MediaPosition Position { get; set; }
-
-            public string Selected { get; set; }
-
-            public string OfflinePolicy { get; set; }
-
-            public int? CacheSeconds { get; set; }
-        }
-
-        private sealed class PositionsAnswer
-        {
-            public string Version { get; set; }
-
-            public bool Unchanged { get; set; }
-
-            public List<MediaPosition> Positions { get; set; }
-
-            public Dictionary<string, string> Selected { get; set; }
-        }
-
         private sealed class ContentAnswer
         {
-            public string Name { get; set; }
+            public string ContentId { get; set; }
 
             public long Version { get; set; }
 
             public bool Unchanged { get; set; }
 
             public MediaContent Content { get; set; }
+        }
+
+        private sealed class CollectionAnswer
+        {
+            public string CollectionId { get; set; }
+
+            public string Version { get; set; }
+
+            public bool Unchanged { get; set; }
+
+            public ContentCollection Collection { get; set; }
+        }
+
+        private sealed class ItemAnswer
+        {
+            public string CollectionId { get; set; }
+
+            public string CollectionVersion { get; set; }
+
+            public string Mode { get; set; }
+
+            public int Index { get; set; } = -1;
+
+            public int Count { get; set; }
+
+            public string ContentId { get; set; }
+
+            public long ContentVersion { get; set; }
+
+            public bool Unchanged { get; set; }
+
+            public MediaContent Content { get; set; }
+        }
+
+        private sealed class CollectionsAnswer
+        {
+            public string Version { get; set; }
+
+            public bool Unchanged { get; set; }
+
+            public List<ContentCollectionInfo> Collections { get; set; }
         }
     }
 }

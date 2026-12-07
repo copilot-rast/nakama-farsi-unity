@@ -110,39 +110,43 @@ A message refused by the server (daily quota, sticker not owned or not allowed i
 
 `client.Analytics` works with servers that have the analytics module. nakama-farsi does not have it yet, so the config's analytics session is off by default.
 
-## In-game banners (media positions)
+## Content and collections (in-game banners and other media)
 
-The panel places media on named positions (`highway_banner_1`, `city_wall_2`, …). Each position has a size class, a media class (image, sprite, video, audio), a rotation (sequential or random), an offline policy and a list of contents. `client.Media` (`NakamaFarsi.Sdk.Media.MediaClient`) reads them and keeps a disk cache. `NakamaFarsiRunner` sets it up with `persistentDataPath/NakamaMedia`, the platform and `Application.version`; outside the runner call `client.UseMedia(new MediaOptions { Root = … })`.
+The console area «محتوا و کالکشن‌ها» holds **contents** and **collections**. A content is one media item (image, sprite, mp4 video, audio) with one file per size (`small`, `medium`, `large`, `default`), each named by its sha256. A collection is an id the admin chooses (`banner_small_1`, `amusement_park`) with an ordered list of contents, a rotation (`random` or `sequential`), an offline policy and `cacheSeconds`. A small, medium and large banner are simply three collections. Billboards are one use case.
+
+`client.Media` (`NakamaFarsi.Sdk.Media.MediaClient`) reads them and keeps a disk cache. `NakamaFarsiRunner` sets it up with `persistentDataPath/NakamaMedia`, the platform and `Application.version`; outside the runner call `client.UseMedia(new MediaOptions { Root = … })`.
 
 ```csharp
 var media = client.Media;
-var r = await media.GetByPositionIdAsync("highway_banner_1");      // publication_media_position, one call = one visit
-if (r.IsReady) Show(r.Content, r.LocalPath);                        // r.Content = the pick, r.File = its file, r.LocalPath on disk
-var all = await media.GetAllPositionsAsync();                       // publication_media_positions
-var c = await media.GetContentByNameAsync("cinematic_ch1");         // publication_media_content
-await media.ReportViewAsync("highway_banner_1", r.Selected);        // publication_media_view (ReportViewsAsync: many, 20 per call)
-var click = await media.ReportClickAsync("highway_banner_1", r.Selected);   // publication_media_click, click.Action
-media.GetByPositionId("highway_banner_1", res => { if (res.IsSuccess) … }); // callback style, on the main thread
+var item = await media.GetCollectionItemAsync("banner_small_1");                        // publication_collection_item, admin rotation
+var rnd = await media.GetCollectionItemAsync("banner_small_1", CollectionItemMode.Random);  // also First, Sequential, At(i)
+var all = await media.GetCollectionAsync("amusement_park");                             // publication_collection_get, every live item
+var one = await media.GetContentAsync("cinematic_ch1");                                 // publication_content_get
+var ids = await media.GetAllCollectionsAsync();                                         // publication_collections, ids with versions
+await media.ReportViewAsync("banner_small_1", item.ContentId);                          // publication_content_view (ReportViewsAsync: many, 20 per call)
+var click = await media.ReportClickAsync("banner_small_1", item.ContentId);             // publication_content_click, click.Action
+var local = await media.PickFromCollectionAsync("amusement_park", CollectionItemMode.Random); // GetCollection + pick on the phone
+media.GetCollectionItem("banner_small_1", r => { if (r.IsSuccess) … });                // callback style, on the main thread
 ```
 
-`advance: false` returns the current pick without moving the rotation. `MediaPositionResult.Source` says where the answer came from: `Server`, `ServerUnchanged`, `Cache` (fresh copy, server skipped) or `OfflineCache`. When the file could not be downloaded, `LocalPath` is null and `FileError` says why.
+`CollectionItemMode.Default` (or no mode) uses the collection's rotation; `Sequential` is tracked per player on the server; `At(i)` is 0-based over the live items. `CollectionItemResult` has `Content`, `File`, `LocalPath`, `FileUrl`, `Index`, `Count`, `CollectionVersion` and `Source`: `Server`, `ServerUnchanged`, `Cache` (fresh copy, server skipped) or `OfflineCache`. When the file could not be downloaded, `LocalPath` is null and `FileError` says why. An empty collection gives `HasContent == false`.
 
-**Cache and versions.** Every position is stored as JSON with its `version` (`NakamaMedia/meta/position_<id>.json`), the list with its global version (`meta/index.json`), contents by name with their numeric version. The next call sends `knownVersion`; when the server answers `unchanged`, the SDK returns the cached position with the server's new `selected`. If the cache is gone it asks again without a version. A position that no longer exists (`BANNER_LIST_NOT_FOUND`) or content that is no longer live (`MEDIA_CONTENT_NOT_AVAILABLE`) is removed from the cache.
+**Cache and versions.** Everything lives under `NakamaMedia/meta`: each collection with its `version`, the collection list with the global version, each content with its numeric version, and the last pick of each collection. `GetCollection`, `GetAllCollections` and `GetContent` send `knownVersion`; `GetCollectionItem` sends `known` (`{contentId: version}` of the cached contents), so the server answers `unchanged` with only the id and version when the picked content is already cached. On `unchanged` the SDK answers from the cache; if the cache was lost it asks again without versions. `COLLECTION_NOT_FOUND` and `CONTENT_NOT_AVAILABLE` remove the entry from the cache.
 
-**Files.** Files are named by sha256: `NakamaMedia/<sha256>.<ext>` (extension from the mime). A file on disk with the expected size is never downloaded again; a new download is checked for size and sha256 and deleted when it does not match (`MEDIA_FILE_CORRUPT`). Relative URLs (`/v2/content/media/…`) are resolved against the Nakama server (`MediaClient.ServerBaseUrl`). Two calls for the same file share one download. `media.PruneCache(maxBytes)` deletes files no cached position or content uses, and with a cap also the oldest files that are not the current pick.
+**Files.** Files are named by sha256: `NakamaMedia/<sha256>.<ext>` (extension from the mime). A file on disk with the expected size is never downloaded again; a new download is checked for size and sha256 and deleted when it does not match (`CONTENT_FILE_CORRUPT`). Relative URLs (`/v2/content/media/…`) are resolved against the Nakama server (`MediaClient.ServerBaseUrl`). Two calls for the same file share one download. `media.PruneCache(maxBytes)` deletes files no cached collection or content uses, and with a cap also the oldest files that are not the last shown ones.
 
-**Offline policy.**
+**Offline policy** (on the collection).
 
 | `offlinePolicy` | server reachable | server unreachable |
 | --- | --- | --- |
-| `offline_allowed` | normal call; with `MediaOptions.SkipServerWhileFresh = true` the call is skipped while the cached copy is younger than `cacheSeconds` | cached position; the next content is picked on the phone (sequential: the one after the last shown, random: not the last shown), only among contents whose file is on disk |
-| `force_online` | always asks the server | `ApiException` with `MEDIA_OFFLINE`, nothing stale |
+| `offline_allowed` | normal call; with `MediaOptions.SkipServerWhileFresh = true` the server is skipped while the cached collection is younger than `cacheSeconds` | cached collection; the item is picked on the phone with the same mode (sequential: the one after the last shown, random: not the last shown), only among contents whose file is on disk. Without a cached collection, the last pick of that collection |
+| `force_online` | always asks the server | `ApiException` with `CONTENT_OFFLINE`, nothing stale |
 
-Unreachable means a network error, a timeout, 408, 429 or 5xx. With no cache at all the original error is thrown. Views that cannot be sent are kept (up to `MaxPendingViews`) and sent with the next report or `FlushPendingViewsAsync()`.
+Unreachable means a network error, a timeout, 408, 429 or 5xx. The policy comes from the cached collection or from the `GetAllCollections` list; with no cache at all the original error is thrown. `GetContent` falls back to the cached content (`ContentOfflineFallback`). Views that cannot be sent are kept (up to `MaxPendingViews`) and sent with the next report or `FlushPendingViewsAsync()`.
 
-**Sizes.** A position is `small`, `medium` or `large`. `content.File` is the server's choice for the position size; `MediaRules.ChooseFile(files, size)` and `content.FileFor(size)` follow the same rule: `files[size]`, else `files["default"]`, else large, medium, small (`exactSize = false`).
+**Sizes.** `content.File` is the server's choice: the collection's `sizeClass` when set, else `default`, else large, medium, small (`exactSize = false`). `content.FileFor(size)` and `MediaRules.ChooseFile(files, size)` apply the same rule for another size.
 
-**Video settings** (`content.Video`): `Loop`, `Autoplay`, `Muted`, `Volume`, `PlayOnVisible`, `RestartOnShow`, `Aspect` (`fit`, `fill`, `stretch`), `PlaybackSpeed`. **Sprite settings** (`content.Sprite`): `PixelsPerUnit`, `PivotX`, `PivotY`.
+**Video settings** (`content.Video`): `Loop`, `Autoplay`, `Muted`, `Volume`, `PlayOnVisible`, `RestartOnShow`, `Aspect` (`fit`, `fill`, `stretch`), `PlaybackSpeed`. **Sprite settings** (`content.Sprite`): `PixelsPerUnit`, `PivotX`, `PivotY`. **Action** (`content.Action`): `none`, `url` (`Url`, `Label`) or `screen` (`Value`, `Label`).
 
 ### Unity helpers
 
@@ -152,9 +156,9 @@ Unreachable means a network error, a timeout, 408, 429 or 5xx. With no cache at 
 - `LoadAudioClip(localPath, mime, (clip, error) => …)` coroutine: `UnityWebRequestMultimedia.GetAudioClip` on the local file, `AudioTypeFor(mime)` (mpeg → MPEG, ogg → OGGVORBIS, wav → WAV).
 - `FileUrl(localPath)` → `file:///…`; `Video(result)` → `BannerVideo` with `HttpUrl`, `LocalPath`, `LocalUrl`, `Url` (local when on disk) and `Settings`.
 
-### BannerBillboard
+### BannerBillboard (optional)
 
-Add **Nakama Farsi › Banner Billboard** to a GameObject and set `positionId` (or `contentName`). On enable it fetches the position (`refreshSeconds` > 0 refreshes it on a timer) and shows the pick:
+Add **Nakama Farsi › Banner Billboard** to a GameObject and set `collectionId` (or `contentId` for one content). `pick` chooses how the item is picked: `ServerDefault` (admin rotation), `ServerRandom`, `ServerSequential`, `ServerFirst`, `ServerIndex` (with `index`), all through `GetCollectionItem`, or `LocalRandom` / `LocalSequential`, which load the whole collection with `GetCollection` and pick on the phone. On enable it loads (`refreshSeconds` > 0 refreshes on a timer) and shows the item:
 
 - image or sprite: texture on `targetRenderer` (material slot `materialIndex`, property `textureProperty`, empty = `_BaseMap` when the material has it, else `_MainTex`, set with a MaterialPropertyBlock), sprite on `spriteRenderer`, `onTexture` / `onSprite` UnityEvents for UI (`Image.sprite`, `RawImage.texture`);
 - audio: clip on `audioSource` (plays when `playAudio`), `onAudio`;
@@ -194,7 +198,7 @@ public sealed class StreamBannerVideo : MonoBehaviour, IBannerVideoPlayer
 }
 ```
 
-`GlobalVideoPlayerService.PlayUrl` and `InstituteQuizMediaPresenter.LoadVideo` pass the path through `VideoFileResolver.BuildVideoUrl`, which returns a `file://` URL as it is and skips the download; an http URL goes through `VideoFileResolver` as before. For a player that renders to a texture, call `video.Billboard.ApplyTexture(renderTexture)` so the billboard's renderer shows it. `VideoPlayerBannerVideo` (**Nakama Farsi › Banner Video (VideoPlayer)**) is that thin adapter for a plain `VideoPlayer`: RenderTexture of the file's size, loop, speed, mute, volume and aspect from the settings, pause when hidden.
+`GlobalVideoPlayerService.PlayUrl` and `InstituteQuizMediaPresenter.LoadVideo` pass the path through `VideoFileResolver.BuildVideoUrl`, which returns a `file://` URL as it is and skips the download; an http URL goes through `VideoFileResolver` as before. For a player that renders to a texture, call `video.Billboard.ApplyTexture(renderTexture)` so the billboard's renderer shows it. `VideoPlayerBannerVideo` (**Nakama Farsi › Banner Video (VideoPlayer)**) is that thin adapter for a plain `VideoPlayer`: RenderTexture of the file's size, loop, speed, mute, volume and aspect (`fit` → FitInside, `fill` → FitOutside, `stretch` → Stretch) from the settings, pause when hidden.
 
 ## Police Patrol layer
 
@@ -264,7 +268,7 @@ cd ../UnityEditorCompileCheck && dotnet build    # editor tools
 | `Farsi/Runtime/Auth` | phone login |
 | `Farsi/Runtime/Payments` | purchase flow, store selection, test store |
 | `Farsi/Runtime/Social` | chat, notifications |
-| `Farsi/Runtime/Media` | in-game banners: media client, disk cache, rules |
+| `Farsi/Runtime/Media` | content and collections: media client, disk cache, rules |
 | `Farsi/Runtime/Unity` | config asset, runner, Cafe Bazaar and Myket bridges, gateway return, banner billboard (`Unity/Media`) |
 | `PolicePatrol/` | Police Patrol layer (`POLICEPATROL_SDK`) |
 | `Farsi/Editor` | config menu, store install and switch tools |

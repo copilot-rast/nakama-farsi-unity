@@ -9,7 +9,7 @@ namespace NakamaFarsi.Sdk.Media
 {
     public static class MediaRules
     {
-        private static readonly string[] SizeFallback = { MediaSizeClass.Large, MediaSizeClass.Medium, MediaSizeClass.Small };
+        private static readonly string[] SizeFallback = { ContentSizeClass.Large, ContentSizeClass.Medium, ContentSizeClass.Small };
 
         private static readonly Dictionary<string, string> MimeExtensions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -26,7 +26,7 @@ namespace NakamaFarsi.Sdk.Media
             ["audio/wave"] = ".wav",
         };
 
-        public static MediaFile ChooseFile(IDictionary<string, MediaFile> files, string sizeClass)
+        public static ContentFile ChooseFile(IDictionary<string, ContentFile> files, string sizeClass)
         {
             if (files == null || files.Count == 0)
             {
@@ -38,7 +38,7 @@ namespace NakamaFarsi.Sdk.Media
                 return exact;
             }
 
-            if (files.TryGetValue(MediaSizeClass.Default, out var fallback) && fallback != null)
+            if (files.TryGetValue(ContentSizeClass.Default, out var fallback) && fallback != null)
             {
                 return fallback;
             }
@@ -54,7 +54,7 @@ namespace NakamaFarsi.Sdk.Media
             return null;
         }
 
-        public static MediaFile FileFor(MediaContent content, string sizeClass)
+        public static ContentFile FileFor(MediaContent content, string sizeClass)
         {
             if (content == null)
             {
@@ -87,7 +87,7 @@ namespace NakamaFarsi.Sdk.Media
             return true;
         }
 
-        public static string Extension(MediaFile file)
+        public static string Extension(ContentFile file)
         {
             if (file == null)
             {
@@ -120,7 +120,7 @@ namespace NakamaFarsi.Sdk.Media
             return ".bin";
         }
 
-        public static string FileKey(MediaFile file)
+        public static string FileKey(ContentFile file)
         {
             if (file == null)
             {
@@ -135,7 +135,7 @@ namespace NakamaFarsi.Sdk.Media
             return string.IsNullOrEmpty(file.Url) ? null : "u" + Sha256Hex(Encoding.UTF8.GetBytes(file.Url)).Substring(0, 40);
         }
 
-        public static string FileName(MediaFile file)
+        public static string FileName(ContentFile file)
         {
             var key = FileKey(file);
             return key == null ? null : key + Extension(file);
@@ -245,56 +245,78 @@ namespace NakamaFarsi.Sdk.Media
             return DateTimeOffset.TryParse(content.EndsAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var ends) && ends <= now;
         }
 
-        public static bool IsFresh(MediaPosition position, DateTimeOffset savedAt, DateTimeOffset now) =>
-            position != null && position.CacheSeconds > 0 && now >= savedAt && (now - savedAt).TotalSeconds < position.CacheSeconds;
+        public static bool IsFresh(ContentCollection collection, DateTimeOffset savedAt, DateTimeOffset now) =>
+            collection != null && collection.CacheSeconds > 0 && now >= savedAt && (now - savedAt).TotalSeconds < collection.CacheSeconds;
 
-        public static bool CanSkipServer(MediaPosition position, DateTimeOffset savedAt, DateTimeOffset now, bool skipWhileFresh) =>
-            skipWhileFresh && position != null && !position.IsForceOnline && IsFresh(position, savedAt, now);
+        public static bool CanSkipServer(ContentCollection collection, DateTimeOffset savedAt, DateTimeOffset now, bool skipWhileFresh) =>
+            skipWhileFresh && collection != null && !collection.IsForceOnline && IsFresh(collection, savedAt, now);
 
-        public static bool CanServeOffline(MediaPosition position) => position != null && !position.IsForceOnline;
+        public static bool CanServeOffline(string offlinePolicy) => offlinePolicy == ContentOfflinePolicy.OfflineAllowed;
 
-        public static string NextLocalPick(MediaPosition position, string last, DateTimeOffset now, Func<MediaContent, bool> usable, Random random, bool advance = true)
+        public static int IndexOf(ContentCollection collection, string contentId, DateTimeOffset now)
         {
-            if (position?.Contents == null)
+            if (collection?.Items == null || string.IsNullOrEmpty(contentId))
+            {
+                return -1;
+            }
+
+            return collection.Items.Where(c => c != null && !string.IsNullOrEmpty(c.ContentId) && !IsExpired(c, now)).ToList().FindIndex(c => c.ContentId == contentId);
+        }
+
+        public static string LocalPick(ContentCollection collection, CollectionItemMode mode, string last, DateTimeOffset now, Func<MediaContent, bool> usable, Random random)
+        {
+            if (collection?.Items == null)
             {
                 return null;
             }
 
-            var live = position.Contents.Where(c => c != null && !string.IsNullOrEmpty(c.Name) && !IsExpired(c, now) && (usable == null || usable(c))).ToList();
-            if (live.Count == 0)
+            mode = mode ?? CollectionItemMode.Default;
+            var live = collection.Items.Where(c => c != null && !string.IsNullOrEmpty(c.ContentId) && !IsExpired(c, now)).ToList();
+            if (mode.IsIndex)
+            {
+                if (mode.Index >= live.Count)
+                {
+                    return null;
+                }
+
+                var at = live[mode.Index];
+                return usable == null || usable(at) ? at.ContentId : null;
+            }
+
+            var ready = live.Where(c => usable == null || usable(c)).ToList();
+            if (ready.Count == 0)
             {
                 return null;
             }
 
-            if (!advance && !string.IsNullOrEmpty(last) && live.Any(c => c.Name == last))
+            if (mode == CollectionItemMode.First)
             {
-                return last;
+                return ready[0].ContentId;
             }
 
-            if (position.Rotation == MediaRotation.Random)
+            var shuffle = mode == CollectionItemMode.Random || (mode == CollectionItemMode.Default && collection.Rotation == CollectionRotation.Random);
+            if (shuffle)
             {
-                if (live.Count == 1)
+                if (ready.Count == 1)
                 {
-                    return live[0].Name;
+                    return ready[0].ContentId;
                 }
 
-                var r = random ?? new Random();
-                var pool = live.Where(c => c.Name != last).ToList();
-                return pool[r.Next(pool.Count)].Name;
+                var pool = ready.Where(c => c.ContentId != last).ToList();
+                return pool[(random ?? new Random()).Next(pool.Count)].ContentId;
             }
 
-            var all = position.Contents.Where(c => c != null && !string.IsNullOrEmpty(c.Name)).ToList();
-            var start = all.FindIndex(c => c.Name == last);
-            for (var i = 1; i <= all.Count; i++)
+            var start = live.FindIndex(c => c.ContentId == last);
+            for (var i = 1; i <= live.Count; i++)
             {
-                var candidate = all[(start + i + all.Count) % all.Count];
-                if (live.Contains(candidate))
+                var candidate = live[(start + i + live.Count) % live.Count];
+                if (ready.Contains(candidate))
                 {
-                    return candidate.Name;
+                    return candidate.ContentId;
                 }
             }
 
-            return live[0].Name;
+            return ready[0].ContentId;
         }
 
         public static string PlatformName(string runtimePlatform)

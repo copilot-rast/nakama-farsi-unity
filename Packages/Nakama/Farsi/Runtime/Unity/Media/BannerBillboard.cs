@@ -26,16 +26,28 @@ namespace NakamaFarsi.Sdk.Unity.Media
     {
     }
 
+    public enum BannerPick
+    {
+        ServerDefault,
+        ServerRandom,
+        ServerSequential,
+        ServerFirst,
+        ServerIndex,
+        LocalRandom,
+        LocalSequential,
+    }
+
     [DisallowMultipleComponent]
     [AddComponentMenu("Nakama Farsi/Banner Billboard")]
     public sealed class BannerBillboard : MonoBehaviour
     {
         public static Func<MediaClient> DefaultClient { get; set; } = () => NakamaFarsiRunner.Client?.Media;
 
-        [SerializeField] private string positionId;
-        [SerializeField] private string contentName;
+        [SerializeField] private string collectionId;
+        [SerializeField] private string contentId;
+        [SerializeField] private BannerPick pick = BannerPick.ServerDefault;
+        [SerializeField, Min(0)] private int index;
         [SerializeField] private bool loadOnEnable = true;
-        [SerializeField] private bool advanceRotation = true;
         [SerializeField, Min(0f)] private float refreshSeconds;
         [SerializeField] private Renderer targetRenderer;
         [SerializeField, Min(0)] private int materialIndex;
@@ -58,7 +70,8 @@ namespace NakamaFarsi.Sdk.Unity.Media
         private Sprite _sprite;
         private AudioClip _clip;
         private IBannerVideoPlayer _activeVideo;
-        private MediaViewItem _pendingView;
+        private ContentViewItem _pendingView;
+        private string _shownCollectionId = string.Empty;
         private int _request;
         private float _nextRefresh;
         private bool _lastVisible = true;
@@ -67,29 +80,39 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         public event Action<BannerBillboard, ApiError> Failed;
 
-        public event Action<BannerBillboard, MediaClickResult> Clicked;
+        public event Action<BannerBillboard, ContentClickResult> Clicked;
 
         public MediaClient Client { get; set; }
 
         public IBannerVideoPlayer VideoPlayer { get; set; }
 
-        public string PositionId
+        public string CollectionId
         {
-            get => positionId;
-            set => positionId = value;
+            get => collectionId;
+            set => collectionId = value;
         }
 
-        public string ContentName
+        public string ContentId
         {
-            get => contentName;
-            set => contentName = value;
+            get => contentId;
+            set => contentId = value;
         }
 
-        public MediaPosition Position { get; private set; }
+        public BannerPick Pick
+        {
+            get => pick;
+            set => pick = value;
+        }
+
+        public int Index
+        {
+            get => index;
+            set => index = value;
+        }
 
         public MediaContent Content { get; private set; }
 
-        public MediaFile File { get; private set; }
+        public ContentFile File { get; private set; }
 
         public string LocalPath { get; private set; }
 
@@ -101,7 +124,24 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         public AudioClip AudioClip => _clip;
 
-        private string ShownPositionId => Position?.PositionId ?? (string.IsNullOrEmpty(positionId) ? string.Empty : positionId);
+        public CollectionItemMode ItemMode()
+        {
+            switch (pick)
+            {
+                case BannerPick.ServerRandom:
+                case BannerPick.LocalRandom:
+                    return CollectionItemMode.Random;
+                case BannerPick.ServerSequential:
+                case BannerPick.LocalSequential:
+                    return CollectionItemMode.Sequential;
+                case BannerPick.ServerFirst:
+                    return CollectionItemMode.First;
+                case BannerPick.ServerIndex:
+                    return CollectionItemMode.At(index);
+                default:
+                    return CollectionItemMode.Default;
+            }
+        }
 
         private void OnEnable()
         {
@@ -138,7 +178,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
             {
                 var item = _pendingView;
                 _pendingView = null;
-                ResolveClient()?.ReportView(item.PositionId, item.Content);
+                ResolveClient()?.ReportView(item.CollectionId, item.ContentId);
             }
 
             if (refreshSeconds > 0f && _nextRefresh > 0f && Time.unscaledTime >= _nextRefresh)
@@ -158,9 +198,9 @@ namespace NakamaFarsi.Sdk.Unity.Media
             }
 
             var id = ++_request;
-            if (!string.IsNullOrEmpty(positionId))
+            if (!string.IsNullOrEmpty(collectionId))
             {
-                client.GetByPositionId(positionId, r =>
+                Action<ApiResult<CollectionItemResult>> done = r =>
                 {
                     if (id != _request || this == null)
                     {
@@ -174,13 +214,22 @@ namespace NakamaFarsi.Sdk.Unity.Media
                     }
 
                     Show(r.Data);
-                }, advanceRotation);
+                };
+                if (pick == BannerPick.LocalRandom || pick == BannerPick.LocalSequential)
+                {
+                    client.PickFromCollection(collectionId, done, ItemMode());
+                }
+                else
+                {
+                    client.GetCollectionItem(collectionId, done, ItemMode());
+                }
+
                 return;
             }
 
-            if (!string.IsNullOrEmpty(contentName))
+            if (!string.IsNullOrEmpty(contentId))
             {
-                client.GetContentByName(contentName, r =>
+                client.GetContent(contentId, r =>
                 {
                     if (id != _request || this == null)
                     {
@@ -198,10 +247,10 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            Fail(ApiError.Invalid("positionId", "set positionId or contentName"));
+            Fail(ApiError.Invalid("collectionId", "set collectionId or contentId"));
         }
 
-        public void Show(MediaPositionResult result)
+        public void Show(CollectionItemResult result)
         {
             if (result == null)
             {
@@ -209,11 +258,11 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            Position = result.Position;
-            Apply(result.Content, result.File, result.LocalPath, result.FileUrl, result.Position?.MediaClass, result.FileError);
+            _shownCollectionId = result.CollectionId ?? collectionId ?? string.Empty;
+            Apply(result.Content, result.File, result.LocalPath, result.FileUrl, result.FileError);
         }
 
-        public void Show(MediaContentResult result)
+        public void Show(ContentResult result)
         {
             if (result == null)
             {
@@ -221,8 +270,8 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            Position = null;
-            Apply(result.Content, result.File, result.LocalPath, result.FileUrl, null, result.FileError);
+            _shownCollectionId = string.Empty;
+            Apply(result.Content, result.File, result.LocalPath, result.FileUrl, result.FileError);
         }
 
         public void Click()
@@ -234,14 +283,14 @@ namespace NakamaFarsi.Sdk.Unity.Media
             }
 
             var client = ResolveClient();
-            var position = ShownPositionId;
+            var shownIn = _shownCollectionId;
             if (client == null)
             {
                 RunAction(content.Action);
                 return;
             }
 
-            client.ReportClick(position, content.Name, r =>
+            client.ReportClick(shownIn, content.ContentId, r =>
             {
                 var action = r.IsSuccess && r.Data?.Action != null ? r.Data.Action : content.Action;
                 if (r.IsSuccess)
@@ -297,7 +346,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         private MediaClient ResolveClient() => Client ?? DefaultClient?.Invoke();
 
-        private void Apply(MediaContent content, MediaFile file, string localPath, string fileUrl, string positionClass, ApiError fileError)
+        private void Apply(MediaContent content, ContentFile file, string localPath, string fileUrl, ApiError fileError)
         {
             Release();
             Content = content;
@@ -310,8 +359,8 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            var kind = string.IsNullOrEmpty(content.MediaClass) ? positionClass : content.MediaClass;
-            if (kind == MediaKind.Video)
+            var kind = content.MediaClass;
+            if (kind == ContentMediaClass.Video)
             {
                 PlayVideo(content, file, localPath, fileUrl);
                 return;
@@ -319,11 +368,11 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
             if (string.IsNullOrEmpty(localPath))
             {
-                Fail(fileError ?? new ApiError(MediaErrorCodes.FileDownloadFailed, 0, "media file is not on disk"));
+                Fail(fileError ?? new ApiError(ContentErrorCodes.FileDownloadFailed, 0, "content file is not on disk"));
                 return;
             }
 
-            if (kind == MediaKind.Audio)
+            if (kind == ContentMediaClass.Audio)
             {
                 var id = _request;
                 StartCoroutine(MediaUnity.LoadAudioClip(localPath, file?.Mime, (clip, error) =>
@@ -340,7 +389,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
                     if (clip == null)
                     {
-                        Fail(new ApiError(MediaErrorCodes.FileCorrupt, 0, error));
+                        Fail(new ApiError(ContentErrorCodes.FileCorrupt, 0, error));
                         return;
                     }
 
@@ -363,13 +412,13 @@ namespace NakamaFarsi.Sdk.Unity.Media
             _texture = MediaUnity.LoadTexture(localPath);
             if (_texture == null)
             {
-                Fail(new ApiError(MediaErrorCodes.FileCorrupt, 0, "image could not be decoded (Unity reads png and jpg)"));
+                Fail(new ApiError(ContentErrorCodes.FileCorrupt, 0, "image could not be decoded (Unity reads png and jpg)"));
                 return;
             }
 
             SetRenderersVisible(true);
             ApplyTexture(_texture);
-            if (kind == MediaKind.Sprite || spriteRenderer != null || onSprite.GetPersistentEventCount() > 0)
+            if (kind == ContentMediaClass.Sprite || spriteRenderer != null || onSprite.GetPersistentEventCount() > 0)
             {
                 _sprite = MediaUnity.ToSprite(_texture, content.Sprite);
                 if (spriteRenderer != null)
@@ -383,7 +432,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
             MarkShown(content);
         }
 
-        private void PlayVideo(MediaContent content, MediaFile file, string localPath, string fileUrl)
+        private void PlayVideo(MediaContent content, ContentFile file, string localPath, string fileUrl)
         {
             var player = VideoPlayer ?? videoPlayer as IBannerVideoPlayer;
             if (player == null)
@@ -392,11 +441,11 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            var video = MediaUnity.Video(ShownPositionId, content, file, fileUrl, localPath, this);
+            var video = MediaUnity.Video(_shownCollectionId, content, file, fileUrl, localPath, this);
             SetRenderersVisible(true);
             if (!player.Play(video))
             {
-                Fail(new ApiError(MediaErrorCodes.FileDownloadFailed, 0, "the video player refused the banner video"));
+                Fail(new ApiError(ContentErrorCodes.FileDownloadFailed, 0, "the video player refused the banner video"));
                 return;
             }
 
@@ -408,7 +457,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         private void MarkShown(MediaContent content)
         {
-            _pendingView = new MediaViewItem(ShownPositionId, content.Name);
+            _pendingView = new ContentViewItem(_shownCollectionId, content.ContentId);
             Shown?.Invoke(this);
         }
 
@@ -437,16 +486,16 @@ namespace NakamaFarsi.Sdk.Unity.Media
             Failed?.Invoke(this, error);
         }
 
-        private void RunAction(MediaAction action)
+        private void RunAction(ContentAction action)
         {
-            if (action == null || string.IsNullOrEmpty(action.Type) || action.Type == MediaActionType.None)
+            if (action == null || string.IsNullOrEmpty(action.Type) || action.Type == ContentActionType.None)
             {
                 return;
             }
 
-            var value = action.Type == MediaActionType.Url ? action.Url : action.Value;
+            var value = action.Type == ContentActionType.Url ? action.Url : action.Value;
             onAction.Invoke(action.Type, value);
-            if (action.Type == MediaActionType.Url && openUrlActions && !string.IsNullOrEmpty(action.Url))
+            if (action.Type == ContentActionType.Url && openUrlActions && !string.IsNullOrEmpty(action.Url))
             {
                 Application.OpenURL(action.Url);
             }

@@ -7,11 +7,11 @@ namespace NakamaFarsi.Sdk.Unity.Media
 {
     public sealed class BannerVideo
     {
-        public string PositionId { get; set; } = string.Empty;
+        public string CollectionId { get; set; } = string.Empty;
 
         public MediaContent Content { get; set; }
 
-        public MediaFile File { get; set; }
+        public ContentFile File { get; set; }
 
         public string HttpUrl { get; set; }
 
@@ -19,11 +19,11 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         public string LocalUrl { get; set; }
 
-        public MediaVideoSettings Settings { get; set; } = new MediaVideoSettings();
+        public ContentVideoSettings Settings { get; set; } = new ContentVideoSettings();
 
         public BannerBillboard Billboard { get; set; }
 
-        public string ContentName => Content?.Name;
+        public string ContentId => Content?.ContentId;
 
         public bool IsLocal => !string.IsNullOrEmpty(LocalPath) && System.IO.File.Exists(LocalPath);
 
@@ -47,15 +47,12 @@ namespace NakamaFarsi.Sdk.Unity.Media
     {
         public static VideoAspectRatio ToUnity(string aspect)
         {
-            switch ((aspect ?? string.Empty).ToLowerInvariant())
+            switch (aspect)
             {
-                case "fill":
-                case "cover":
+                case ContentVideoAspect.Fill:
                     return VideoAspectRatio.FitOutside;
-                case "stretch":
+                case ContentVideoAspect.Stretch:
                     return VideoAspectRatio.Stretch;
-                case "none":
-                    return VideoAspectRatio.NoScaling;
                 default:
                     return VideoAspectRatio.FitInside;
             }
@@ -94,13 +91,13 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return false;
             }
 
-            var s = video.Settings ?? new MediaVideoSettings();
+            var s = video.Settings ?? new ContentVideoSettings();
             var width = video.Width > 0 ? video.Width : fallbackWidth;
             var height = video.Height > 0 ? video.Height : fallbackHeight;
             if (_texture == null || _texture.width != width || _texture.height != height)
             {
                 ReleaseTexture();
-                _texture = new RenderTexture(width, height, 0) { name = "BannerVideo " + video.ContentName };
+                _texture = new RenderTexture(width, height, 0) { name = "BannerVideo " + video.ContentId };
                 _texture.Create();
             }
 
@@ -152,7 +149,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            var s = _current.Settings ?? new MediaVideoSettings();
+            var s = _current.Settings ?? new ContentVideoSettings();
             if (!s.PlayOnVisible || !s.Autoplay)
             {
                 return;

@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace NakamaFarsi.Sdk.Media
 {
-    public static class MediaSizeClass
+    public static class ContentSizeClass
     {
         public const string Small = "small";
         public const string Medium = "medium";
@@ -11,7 +11,7 @@ namespace NakamaFarsi.Sdk.Media
         public const string Default = "default";
     }
 
-    public static class MediaKind
+    public static class ContentMediaClass
     {
         public const string Image = "image";
         public const string Sprite = "sprite";
@@ -19,35 +19,68 @@ namespace NakamaFarsi.Sdk.Media
         public const string Audio = "audio";
     }
 
-    public static class MediaRotation
+    public static class CollectionRotation
     {
         public const string Sequential = "sequential";
         public const string Random = "random";
     }
 
-    public static class MediaOfflinePolicy
+    public static class ContentOfflinePolicy
     {
         public const string OfflineAllowed = "offline_allowed";
         public const string ForceOnline = "force_online";
     }
 
-    public static class MediaActionType
+    public static class ContentActionType
     {
         public const string None = "none";
         public const string Url = "url";
         public const string Screen = "screen";
     }
 
-    public static class MediaErrorCodes
+    public static class ContentVideoAspect
     {
-        public const string Offline = "MEDIA_OFFLINE";
-        public const string FileCorrupt = "MEDIA_FILE_CORRUPT";
-        public const string FileDownloadFailed = "MEDIA_FILE_DOWNLOAD_FAILED";
-        public const string ContentNotAvailable = "MEDIA_CONTENT_NOT_AVAILABLE";
-        public const string PositionNotFound = "BANNER_LIST_NOT_FOUND";
+        public const string Fit = "fit";
+        public const string Fill = "fill";
+        public const string Stretch = "stretch";
     }
 
-    public sealed class MediaFile
+    public static class ContentErrorCodes
+    {
+        public const string Offline = "CONTENT_OFFLINE";
+        public const string FileCorrupt = "CONTENT_FILE_CORRUPT";
+        public const string FileDownloadFailed = "CONTENT_FILE_DOWNLOAD_FAILED";
+        public const string ContentNotAvailable = "CONTENT_NOT_AVAILABLE";
+        public const string CollectionNotFound = "COLLECTION_NOT_FOUND";
+        public const string InvalidMode = "INVALID_MODE";
+        public const string InvalidIndex = "INVALID_INDEX";
+    }
+
+    public sealed class CollectionItemMode
+    {
+        private CollectionItemMode(string wire, int index)
+        {
+            Wire = wire;
+            Index = index;
+        }
+
+        public static readonly CollectionItemMode Default = new CollectionItemMode(string.Empty, 0);
+        public static readonly CollectionItemMode Random = new CollectionItemMode("random", 0);
+        public static readonly CollectionItemMode First = new CollectionItemMode("first", 0);
+        public static readonly CollectionItemMode Sequential = new CollectionItemMode("sequential", 0);
+
+        public static CollectionItemMode At(int index) => new CollectionItemMode("index", index < 0 ? 0 : index);
+
+        public string Wire { get; }
+
+        public int Index { get; }
+
+        public bool IsIndex => Wire == "index";
+
+        public override string ToString() => IsIndex ? "index(" + Index + ")" : string.IsNullOrEmpty(Wire) ? "default" : Wire;
+    }
+
+    public sealed class ContentFile
     {
         public string Size { get; set; }
 
@@ -68,7 +101,7 @@ namespace NakamaFarsi.Sdk.Media
         public bool ExactSize { get; set; } = true;
     }
 
-    public sealed class MediaVideoSettings
+    public sealed class ContentVideoSettings
     {
         public bool Loop { get; set; } = true;
 
@@ -82,12 +115,12 @@ namespace NakamaFarsi.Sdk.Media
 
         public bool RestartOnShow { get; set; }
 
-        public string Aspect { get; set; } = "fit";
+        public string Aspect { get; set; } = ContentVideoAspect.Fit;
 
         public float PlaybackSpeed { get; set; } = 1f;
     }
 
-    public sealed class MediaSpriteSettings
+    public sealed class ContentSpriteSettings
     {
         public float PixelsPerUnit { get; set; } = 100f;
 
@@ -96,9 +129,9 @@ namespace NakamaFarsi.Sdk.Media
         public float PivotY { get; set; } = 0.5f;
     }
 
-    public sealed class MediaAction
+    public sealed class ContentAction
     {
-        public string Type { get; set; } = MediaActionType.None;
+        public string Type { get; set; } = ContentActionType.None;
 
         public string Url { get; set; }
 
@@ -109,9 +142,9 @@ namespace NakamaFarsi.Sdk.Media
 
     public sealed class MediaContent
     {
-        public string Id { get; set; }
+        public string ContentId { get; set; }
 
-        public string Name { get; set; }
+        public string Id { get; set; }
 
         public string Title { get; set; }
 
@@ -119,21 +152,21 @@ namespace NakamaFarsi.Sdk.Media
 
         public long Version { get; set; }
 
-        public MediaFile File { get; set; }
+        public ContentFile File { get; set; }
 
-        public Dictionary<string, MediaFile> Files { get; set; } = new Dictionary<string, MediaFile>();
+        public Dictionary<string, ContentFile> Files { get; set; } = new Dictionary<string, ContentFile>();
 
-        public MediaVideoSettings Video { get; set; }
+        public ContentVideoSettings Video { get; set; }
 
-        public MediaSpriteSettings Sprite { get; set; }
+        public ContentSpriteSettings Sprite { get; set; }
 
-        public MediaAction Action { get; set; }
+        public ContentAction Action { get; set; }
 
         public string EndsAt { get; set; }
 
-        public MediaFile FileFor(string sizeClass) => MediaRules.FileFor(this, sizeClass);
+        public ContentFile FileFor(string sizeClass) => MediaRules.FileFor(this, sizeClass);
 
-        public IEnumerable<MediaFile> AllFiles()
+        public IEnumerable<ContentFile> AllFiles()
         {
             if (File != null)
             {
@@ -155,37 +188,52 @@ namespace NakamaFarsi.Sdk.Media
         }
     }
 
-    public sealed class MediaPosition
+    public sealed class ContentCollection
     {
-        public string PositionId { get; set; }
+        public string CollectionId { get; set; }
 
         public string Name { get; set; }
 
         public string Version { get; set; }
 
-        public string SizeClass { get; set; } = MediaSizeClass.Large;
-
         public string MediaClass { get; set; }
 
-        public string Rotation { get; set; } = MediaRotation.Sequential;
+        public string SizeClass { get; set; }
 
-        public string OfflinePolicy { get; set; } = MediaOfflinePolicy.OfflineAllowed;
+        public string Rotation { get; set; } = CollectionRotation.Sequential;
+
+        public string OfflinePolicy { get; set; } = ContentOfflinePolicy.OfflineAllowed;
 
         public int CacheSeconds { get; set; }
 
-        public List<MediaContent> Contents { get; set; } = new List<MediaContent>();
+        public List<MediaContent> Items { get; set; } = new List<MediaContent>();
 
-        public string Selected { get; set; }
+        public bool IsForceOnline => OfflinePolicy == ContentOfflinePolicy.ForceOnline;
 
-        public bool IsForceOnline => OfflinePolicy == MediaOfflinePolicy.ForceOnline;
-
-        public MediaContent Find(string contentName) =>
-            string.IsNullOrEmpty(contentName) || Contents == null ? null : Contents.FirstOrDefault(c => c != null && c.Name == contentName);
-
-        public MediaContent SelectedContent => Find(Selected);
+        public MediaContent Find(string contentId) =>
+            string.IsNullOrEmpty(contentId) || Items == null ? null : Items.FirstOrDefault(c => c != null && c.ContentId == contentId);
     }
 
-    public enum MediaSource
+    public sealed class ContentCollectionInfo
+    {
+        public string CollectionId { get; set; }
+
+        public string Name { get; set; }
+
+        public string Version { get; set; }
+
+        public int Count { get; set; }
+
+        public string MediaClass { get; set; }
+
+        public string Rotation { get; set; }
+
+        public string OfflinePolicy { get; set; }
+
+        public int CacheSeconds { get; set; }
+    }
+
+    public enum ContentSource
     {
         Server,
         ServerUnchanged,
@@ -193,117 +241,134 @@ namespace NakamaFarsi.Sdk.Media
         OfflineCache,
     }
 
-    public sealed class MediaPositionResult
+    public sealed class ContentResult
     {
-        public MediaPosition Position { get; set; }
-
-        public string Selected { get; set; }
-
         public MediaContent Content { get; set; }
 
-        public MediaFile File { get; set; }
+        public ContentFile File { get; set; }
 
         public string LocalPath { get; set; }
 
         public string FileUrl { get; set; }
 
-        public MediaSource Source { get; set; }
+        public ContentSource Source { get; set; }
 
         public ApiError FileError { get; set; }
+
+        public string ContentId => Content?.ContentId;
+
+        public bool IsReady => Content != null && !string.IsNullOrEmpty(LocalPath);
+    }
+
+    public sealed class CollectionResult
+    {
+        public ContentCollection Collection { get; set; }
+
+        public ContentSource Source { get; set; }
+
+        public string CollectionId => Collection?.CollectionId;
+
+        public List<MediaContent> Items => Collection?.Items ?? new List<MediaContent>();
+    }
+
+    public sealed class CollectionItemResult
+    {
+        public string CollectionId { get; set; }
+
+        public string CollectionVersion { get; set; }
+
+        public string Mode { get; set; }
+
+        public int Index { get; set; } = -1;
+
+        public int Count { get; set; }
+
+        public MediaContent Content { get; set; }
+
+        public ContentFile File { get; set; }
+
+        public string LocalPath { get; set; }
+
+        public string FileUrl { get; set; }
+
+        public ContentSource Source { get; set; }
+
+        public ApiError FileError { get; set; }
+
+        public string ContentId => Content?.ContentId;
 
         public bool HasContent => Content != null;
 
         public bool IsReady => Content != null && !string.IsNullOrEmpty(LocalPath);
-
-        public string PositionId => Position?.PositionId;
     }
 
-    public sealed class MediaPositionsResult
+    public sealed class CollectionsResult
     {
         public string Version { get; set; }
 
-        public List<MediaPosition> Positions { get; set; } = new List<MediaPosition>();
+        public List<ContentCollectionInfo> Collections { get; set; } = new List<ContentCollectionInfo>();
 
-        public Dictionary<string, string> Selected { get; set; } = new Dictionary<string, string>();
+        public ContentSource Source { get; set; }
 
-        public MediaSource Source { get; set; }
-
-        public MediaPosition Find(string positionId) => Positions?.FirstOrDefault(p => p != null && p.PositionId == positionId);
+        public ContentCollectionInfo Find(string collectionId) => Collections?.FirstOrDefault(c => c != null && c.CollectionId == collectionId);
     }
 
-    public sealed class MediaContentResult
+    public sealed class ContentViewItem
     {
-        public MediaContent Content { get; set; }
-
-        public MediaFile File { get; set; }
-
-        public string LocalPath { get; set; }
-
-        public string FileUrl { get; set; }
-
-        public MediaSource Source { get; set; }
-
-        public ApiError FileError { get; set; }
-
-        public bool IsReady => Content != null && !string.IsNullOrEmpty(LocalPath);
-    }
-
-    public sealed class MediaViewItem
-    {
-        public MediaViewItem()
+        public ContentViewItem()
         {
         }
 
-        public MediaViewItem(string positionId, string content)
+        public ContentViewItem(string collectionId, string contentId)
         {
-            PositionId = positionId ?? string.Empty;
-            Content = content;
+            CollectionId = collectionId ?? string.Empty;
+            ContentId = contentId;
         }
 
-        public string PositionId { get; set; } = string.Empty;
+        public string CollectionId { get; set; } = string.Empty;
 
-        public string Content { get; set; }
+        public string ContentId { get; set; }
     }
 
-    public sealed class MediaViewCounted
+    public sealed class ContentViewCounted
     {
-        public string PositionId { get; set; }
+        public string CollectionId { get; set; }
 
-        public string Content { get; set; }
+        public string ContentId { get; set; }
 
         public bool Unique { get; set; }
     }
 
-    public sealed class MediaViewSkipped
+    public sealed class ContentViewSkipped
     {
-        public string PositionId { get; set; }
+        public string CollectionId { get; set; }
 
-        public string Content { get; set; }
+        public string ContentId { get; set; }
 
         public string Reason { get; set; }
     }
 
-    public sealed class MediaViewReport
+    public sealed class ContentViewReport
     {
-        public List<MediaViewCounted> Counted { get; set; } = new List<MediaViewCounted>();
+        public List<ContentViewCounted> Counted { get; set; } = new List<ContentViewCounted>();
 
-        public List<MediaViewSkipped> Skipped { get; set; } = new List<MediaViewSkipped>();
+        public List<ContentViewSkipped> Skipped { get; set; } = new List<ContentViewSkipped>();
 
         public string Day { get; set; }
 
         public int Queued { get; set; }
     }
 
-    public sealed class MediaClickResult
+    public sealed class ContentClickResult
     {
         public bool Counted { get; set; }
 
-        public string Content { get; set; }
+        public string ContentId { get; set; }
 
-        public MediaAction Action { get; set; }
+        public ContentAction Action { get; set; }
     }
 
-    public sealed class MediaPruneResult
+    public sealed class ContentPruneResult
     {
         public int DeletedFiles { get; set; }
 

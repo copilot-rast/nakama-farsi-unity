@@ -2,12 +2,12 @@
 
 ## 0.9.6 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.13)
 
-In-game banners. Nothing was removed.
+Content and collections (console «محتوا و کالکشن‌ها»), with in-game banners as one use case. Nothing was removed.
 
-- `MediaProvider.GetByPositionId(positionId, [advance], onComplete)`, `GetAllPositions`, `GetContentByName(name, [sizeClass], onComplete)`, `ReportView`, `ReportViews`, `ReportClick`, `EnsureFile`, `PruneCache` over `client.Core.Media` (`NakamaFarsi.Sdk.Media.MediaClient`).
-- Disk cache by sha256 under `persistentDataPath/NakamaMedia`, versions for positions, the position list and contents, offline rotation for `offline_allowed`, `MEDIA_OFFLINE` for `force_online` when the server cannot be reached.
-- `BannerBillboard` (in the core package, `NakamaFarsi.Sdk.Unity.Media`) shows a position on a Renderer, SpriteRenderer, UI (through UnityEvents) or AudioSource, and plays video through `IBannerVideoPlayer`, so the game keeps its own player (`GlobalVideoPlayerService.PlayUrl`, `VideoFileResolver`, `InstituteQuizMediaPresenter`, `VideoStream`).
-- Tests `MediaTests` (core) and `MediaProviderTests`.
+- `ContentProvider.GetContent(contentId, [sizeClass], onComplete)`, `GetCollection(collectionId, onComplete)`, `GetCollectionItem(collectionId, [mode], onComplete)`, `PickFromCollection(collectionId, mode, onComplete)`, `GetAllCollections`, `ReportView`, `ReportViews`, `ReportClick`, `EnsureFile`, `PruneCache` (namespace `PolicePatrol.Sdk.Content`) over `client.Core.Media` (`NakamaFarsi.Sdk.Media.MediaClient`).
+- Disk cache by sha256 under `persistentDataPath/NakamaMedia`; versions for collections, the collection list and contents; the cached contents go with every item call (`known`); local pick for `offline_allowed`, `CONTENT_OFFLINE` for `force_online` when the server cannot be reached.
+- `BannerBillboard` (in the core package, `NakamaFarsi.Sdk.Unity.Media`) shows a collection item on a Renderer, SpriteRenderer, UI (through UnityEvents) or AudioSource, and plays video through `IBannerVideoPlayer`, so the game keeps its own player (`GlobalVideoPlayerService.PlayUrl`, `VideoFileResolver`, `InstituteQuizMediaPresenter`, `VideoStream`).
+- Tests `MediaTests` (core) and `ContentProviderTests`.
 
 ## 0.9.5 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.12)
 
