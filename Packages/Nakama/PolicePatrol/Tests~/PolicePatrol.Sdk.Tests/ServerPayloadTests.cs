@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -371,6 +372,55 @@ namespace PolicePatrol.Sdk.Tests
             Assert.Contains(events, e => (string)e["name"] == "jump" && (double)e["fields"]["height"] == 3.4);
             Assert.Contains(events, e => (string)e["name"] == "overtake" && (bool)e["fields"]["topSpeed"]);
             PolicePatrolEvents.ClearMission();
+            PolicePatrolAnalytics.ClearContext();
+        }
+
+        [Fact]
+        public async Task DrivingEnvironmentAndCollisionHelpersSendTheirOwnContext()
+        {
+            var t = Harness.Start();
+            var sent = new List<JObject>();
+            t.Routes["analytics_track"] = p =>
+            {
+                sent.Add(JObject.Parse(p));
+                return "{\"batchId\":\"x\",\"stats\":[],\"unlocked\":[]}";
+            };
+            PolicePatrolAnalytics.ClearContext();
+            PolicePatrolEvents.SetSurface(DrivingSurface.Offroad);
+            PolicePatrolEvents.SetDayPeriod(DayPeriod.Night);
+            PolicePatrolEvents.SetWeather(WeatherGroup.Snow);
+            Assert.True(PolicePatrolEvents.DistanceOnRoad(0.4));
+            Assert.True(PolicePatrolEvents.DistanceOffroad(0.1));
+            Assert.True(PolicePatrolEvents.DistanceAtDay(0.3));
+            Assert.True(PolicePatrolEvents.DistanceAtNight(0.2));
+            Assert.True(PolicePatrolEvents.DistanceInRain(0.5));
+            Assert.True(PolicePatrolEvents.DistanceIn(WeatherGroup.Clear, 0.25));
+            Assert.False(PolicePatrolEvents.DistanceInSnow(0));
+            Assert.True(PolicePatrolEvents.CollisionWith(true, true));
+            Assert.True(PolicePatrolEvents.CarDestroyedByCollision());
+            Assert.True(await PolicePatrolAnalytics.Client.SendAllAsync());
+            var events = sent.SelectMany(b => ((JArray)b["events"]).Cast<JObject>().Select(e => (e, ctx: (JObject)b["context"]))).ToList();
+            string Own((JObject e, JObject ctx) x, string key) => (string)x.ctx?[key];
+            var plain = events.Single(x => (string)x.e["id"] == "Player:CarDestroyed").ctx;
+            Assert.Equal("offroad", (string)plain["surface"]);
+            Assert.Equal("night", (string)plain["dayPeriod"]);
+            Assert.Equal("snow", (string)plain["weather"]);
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceSurface" && (double)e.e["value"] == 0.4 && Own(e, "surface") == "road");
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceSurface" && (double)e.e["value"] == 0.1 && Own(e, "surface") == "offroad");
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceDayPeriod" && Own(e, "dayPeriod") == "day");
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceDayPeriod" && Own(e, "dayPeriod") == "night");
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceWeather" && Own(e, "weather") == "rain");
+            Assert.Contains(events, e => (string)e.e["id"] == "Vehicle:DistanceWeather" && Own(e, "weather") == "clear");
+            Assert.Equal(2, events.Count(e => (string)e.e["id"] == "Vehicle:DistanceWeather"));
+            Assert.Single(events, e => (string)e.e["id"] == "Vehicle:Collision");
+            Assert.Single(events, e => (string)e.e["id"] == "Player:CarCollision");
+            Assert.Single(events, e => (string)e.e["id"] == "Player:TrafficCollision");
+            Assert.Single(events, e => (string)e.e["id"] == "Player:CarDestroyed");
+            PolicePatrolEvents.ClearEnvironment();
+            Assert.True(PolicePatrolEvents.Collision());
+            Assert.True(await PolicePatrolAnalytics.Client.SendAllAsync());
+            Assert.Null(sent.Last()["context"]?["surface"]);
+            Assert.Null(sent.Last()["context"]?["weather"]);
             PolicePatrolAnalytics.ClearContext();
         }
 

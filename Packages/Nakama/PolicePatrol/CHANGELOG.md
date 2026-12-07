@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.5 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.12)
+
+Driving statistics from the game's own statistics system can now reach the server. Nothing was removed.
+
+- New context keys `surface` (`road`, `offroad`), `dayPeriod` (`day`, `night`) and `weather` (`snow`, `rain`, `clear`): `PolicePatrolContextKeys.Surface`, `DayPeriod`, `Weather`; enums `DrivingSurface`, `DayPeriod`, `WeatherGroup` and their wire values in `PolicePatrolEnvironment`.
+- `PolicePatrolEvents.SetSurface`, `SetDayPeriod`, `SetWeather`, `ClearEnvironment` set them on every following event, so any event can be broken down by them in the dashboard.
+- Distance helpers that carry their own key on the event: `DistanceOn(surface, km)`, `DistanceOnRoad`, `DistanceOffroad` (`Vehicle:DistanceSurface`, stat `distance_surface_km`), `DistanceAt(period, km)`, `DistanceAtDay`, `DistanceAtNight` (`Vehicle:DistanceDayPeriod`, stat `distance_day_period_km`), `DistanceIn(weather, km)`, `DistanceInSnow`, `DistanceInRain`, `DistanceInClear` (`Vehicle:DistanceWeather`, stat `distance_weather_km`). Each is a share of `Distance`, never added to it.
+- Collision helpers: `Collision` (`Vehicle:Collision`, stat `collisions`), `CarCollision` (`Player:CarCollision`, `car_collisions`), `TrafficCollision` (`Player:TrafficCollision`, `traffic_collisions`), `CarDestroyedByCollision` (`Player:CarDestroyed`, `cars_destroyed_by_collision`) and `CollisionWith(withCar, withTrafficCar)` for one collision as the game reports it.
+- Test `DrivingEnvironmentAndCollisionHelpersSendTheirOwnContext`.
+
 ## 0.9.4 — 2026-12-06 (package `com.nakamafarsi.unity` 3.23.0-nf.11)
 
 Addressables references in Asset Sync, and an address list in every content pack. This version also carries every "Unreleased" section below. Nothing was removed.

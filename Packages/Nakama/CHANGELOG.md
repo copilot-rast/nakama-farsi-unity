@@ -3,6 +3,10 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.12] - 2026-12-07
+### Added
+- Police Patrol layer 0.9.5: design events for the driving statistics the game already keeps on the phone. Distance by surface, day or night and weather (`Vehicle:DistanceSurface`, `Vehicle:DistanceDayPeriod`, `Vehicle:DistanceWeather`, with the context keys `surface`, `dayPeriod`, `weather`) and collisions (`Vehicle:Collision`, `Player:CarCollision`, `Player:TrafficCollision`, `Player:CarDestroyed`). Server stats `distance_surface_km`, `distance_day_period_km`, `distance_weather_km`, `collisions`, `car_collisions`, `traffic_collisions`, `cars_destroyed_by_collision` (pp `pp-analytics`). Wrappers unchanged.
+
 ## [3.23.0-nf.11] - 2026-12-06
 ### Added
 - Police Patrol layer 0.9.4: Asset Sync sends every Addressables `AssetReference` field (`AssetReference`, `AssetReferenceT<T>`, `AssetReferenceTexture2D` and the rest) as `{address, guid, type}` and sets the GUID back on pull. Content Publish writes an address list (`addresses.json`) and, by default, preview copies of audio and pictures into every pack, so the panel can pick, play and show them. Details in `PolicePatrol/CHANGELOG.md`.

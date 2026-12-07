@@ -9,5 +9,8 @@ namespace PolicePatrol.Sdk.Analytics
         public const string Mode = "mode";
         public const string Stage = "stage";
         public const string AttemptId = "attemptId";
+        public const string Surface = "surface";
+        public const string DayPeriod = "dayPeriod";
+        public const string Weather = "weather";
     }
 }

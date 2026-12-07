@@ -32,6 +32,19 @@ namespace PolicePatrol.Sdk.Analytics
 
         public static void ClearVehicle() => SetVehicle(null, null);
 
+        public static void SetSurface(DrivingSurface surface) => Set(PolicePatrolContextKeys.Surface, PolicePatrolEnvironment.ValueOf(surface));
+
+        public static void SetDayPeriod(DayPeriod period) => Set(PolicePatrolContextKeys.DayPeriod, PolicePatrolEnvironment.ValueOf(period));
+
+        public static void SetWeather(WeatherGroup weather) => Set(PolicePatrolContextKeys.Weather, PolicePatrolEnvironment.ValueOf(weather));
+
+        public static void ClearEnvironment()
+        {
+            Set(PolicePatrolContextKeys.Surface, null);
+            Set(PolicePatrolContextKeys.DayPeriod, null);
+            Set(PolicePatrolContextKeys.Weather, null);
+        }
+
         public static bool Distance(double km) => Design(PolicePatrolDesignIds.VehicleDistance, km);
 
         public static bool DistanceForward(double km) => Design(PolicePatrolDesignIds.VehicleDistanceForward, km);
@@ -57,6 +70,53 @@ namespace PolicePatrol.Sdk.Analytics
         public static bool Thread(int count = 1) => Design(PolicePatrolDesignIds.VehicleThread, count);
 
         public static bool RanOut(RanOutKind kind, int count = 1) => Design(PolicePatrolDesignIds.VehicleRanOut + ":" + kind, count);
+
+        public static bool DistanceOn(DrivingSurface surface, double km) =>
+            Design(PolicePatrolDesignIds.VehicleDistanceSurface, km, One(PolicePatrolContextKeys.Surface, PolicePatrolEnvironment.ValueOf(surface)));
+
+        public static bool DistanceOnRoad(double km) => DistanceOn(DrivingSurface.Road, km);
+
+        public static bool DistanceOffroad(double km) => DistanceOn(DrivingSurface.Offroad, km);
+
+        public static bool DistanceAt(DayPeriod period, double km) =>
+            Design(PolicePatrolDesignIds.VehicleDistanceDayPeriod, km, One(PolicePatrolContextKeys.DayPeriod, PolicePatrolEnvironment.ValueOf(period)));
+
+        public static bool DistanceAtDay(double km) => DistanceAt(DayPeriod.Day, km);
+
+        public static bool DistanceAtNight(double km) => DistanceAt(DayPeriod.Night, km);
+
+        public static bool DistanceIn(WeatherGroup weather, double km) =>
+            Design(PolicePatrolDesignIds.VehicleDistanceWeather, km, One(PolicePatrolContextKeys.Weather, PolicePatrolEnvironment.ValueOf(weather)));
+
+        public static bool DistanceInSnow(double km) => DistanceIn(WeatherGroup.Snow, km);
+
+        public static bool DistanceInRain(double km) => DistanceIn(WeatherGroup.Rain, km);
+
+        public static bool DistanceInClear(double km) => DistanceIn(WeatherGroup.Clear, km);
+
+        public static bool Collision(int count = 1) => Design(PolicePatrolDesignIds.VehicleCollision, count);
+
+        public static bool CarCollision(int count = 1) => Design(PolicePatrolDesignIds.PlayerCarCollision, count);
+
+        public static bool TrafficCollision(int count = 1) => Design(PolicePatrolDesignIds.PlayerTrafficCollision, count);
+
+        public static bool CarDestroyedByCollision(int count = 1) => Design(PolicePatrolDesignIds.PlayerCarDestroyed, count);
+
+        public static bool CollisionWith(bool withCar, bool withTrafficCar)
+        {
+            var ok = Collision();
+            if (withCar)
+            {
+                ok &= CarCollision();
+            }
+
+            if (withTrafficCar)
+            {
+                ok &= TrafficCollision();
+            }
+
+            return ok;
+        }
 
         public static bool Arrest(int count = 1) => Design(PolicePatrolDesignIds.PoliceArrest, count);
 
@@ -108,6 +168,8 @@ namespace PolicePatrol.Sdk.Analytics
         }
 
         public static bool Design(string id, double value, IDictionary<string, string> context = null) => value > 0 && PolicePatrolAnalytics.AddDesignEvent(id, value, context);
+
+        private static IDictionary<string, string> One(string key, string value) => new Dictionary<string, string> { [key] = value };
 
         private static void Set(string key, string value) => PolicePatrolAnalytics.SetContext(key, string.IsNullOrEmpty(value) ? null : value);
     }

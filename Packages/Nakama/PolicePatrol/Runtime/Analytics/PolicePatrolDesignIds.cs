@@ -15,6 +15,10 @@ namespace PolicePatrol.Sdk.Analytics
         public const string VehicleSpin = "Vehicle:Spin";
         public const string VehicleThread = "Vehicle:Thread";
         public const string VehicleRanOut = "Vehicle:RanOut";
+        public const string VehicleDistanceSurface = "Vehicle:DistanceSurface";
+        public const string VehicleDistanceDayPeriod = "Vehicle:DistanceDayPeriod";
+        public const string VehicleDistanceWeather = "Vehicle:DistanceWeather";
+        public const string VehicleCollision = "Vehicle:Collision";
         public const string PoliceArrest = "Police:Arrest";
         public const string GunKill = "Gun:Kill";
         public const string GunObstacle = "Gun:Obstacle";
@@ -22,6 +26,9 @@ namespace PolicePatrol.Sdk.Analytics
         public const string GunHit = "Gun:Hit";
         public const string GunMiss = "Gun:Miss";
         public const string PlayerPlayTime = "Player:PlayTime";
+        public const string PlayerCarCollision = "Player:CarCollision";
+        public const string PlayerTrafficCollision = "Player:TrafficCollision";
+        public const string PlayerCarDestroyed = "Player:CarDestroyed";
         public const string DiscoverPlace = "Discover:Place";
         public const string DiscoverTreasure = "Discover:Treasure";
         public const string GaragePaint = "Garage:Paint";
