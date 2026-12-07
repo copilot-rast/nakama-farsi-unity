@@ -15,6 +15,13 @@ namespace NakamaFarsi.Sdk.Media
         public string LastShown { get; set; }
     }
 
+    public sealed class CachedContentTitle
+    {
+        public string Title { get; set; }
+
+        public string ContentId { get; set; }
+    }
+
     public sealed class CachedContent
     {
         public MediaContent Content { get; set; }
@@ -49,6 +56,7 @@ namespace NakamaFarsi.Sdk.Media
         private const string CollectionPrefix = "collection_";
         private const string PickPrefix = "pick_";
         private const string ContentPrefix = "content_";
+        private const string TitlePrefix = "title_";
         private const string IndexKey = "index";
         private const string PendingViewsKey = "pending_views";
         private const string PartSuffix = ".part";
@@ -101,7 +109,17 @@ namespace NakamaFarsi.Sdk.Media
             Write(PickKey(pick.CollectionId), pick);
         }
 
-        public CachedContent GetContent(string contentId) => Read<CachedContent>(ContentKey(contentId));
+        public static string TitleKey(string title) => TitlePrefix + MediaRules.SafeKey(title);
+
+        public CachedContent GetContent(string contentId) => string.IsNullOrEmpty(contentId) ? null : Read<CachedContent>(ContentKey(contentId));
+
+        public string ContentIdForTitle(string title) => string.IsNullOrEmpty(title) ? null : Read<CachedContentTitle>(TitleKey(title))?.ContentId;
+
+        public CachedContent GetContentByTitle(string title)
+        {
+            var entry = GetContent(ContentIdForTitle(title));
+            return entry?.Content != null && entry.Content.Title == title ? entry : null;
+        }
 
         public void PutContent(CachedContent entry)
         {
@@ -110,14 +128,54 @@ namespace NakamaFarsi.Sdk.Media
                 return;
             }
 
+            var old = GetContent(entry.Content.ContentId)?.Content?.Title;
+            if (!string.IsNullOrEmpty(old) && old != entry.Content.Title && ContentIdForTitle(old) == entry.Content.ContentId)
+            {
+                ForgetTitle(old);
+            }
+
             Write(ContentKey(entry.Content.ContentId), entry);
+            if (!string.IsNullOrEmpty(entry.Content.Title))
+            {
+                Write(TitleKey(entry.Content.Title), new CachedContentTitle { Title = entry.Content.Title, ContentId = entry.Content.ContentId });
+            }
         }
 
         public void ForgetContent(string contentId)
         {
+            if (string.IsNullOrEmpty(contentId))
+            {
+                return;
+            }
+
+            var title = GetContent(contentId)?.Content?.Title;
+            if (!string.IsNullOrEmpty(title) && ContentIdForTitle(title) == contentId)
+            {
+                ForgetTitle(title);
+            }
+
             lock (_gate)
             {
                 Storage.DeleteText(ContentKey(contentId));
+            }
+        }
+
+        public void ForgetContentByTitle(string title)
+        {
+            var id = ContentIdForTitle(title);
+            if (id != null)
+            {
+                ForgetContent(id);
+            }
+
+            ForgetTitle(title);
+        }
+
+        private void ForgetTitle(string title)
+        {
+            lock (_gate)
+            {
+                Storage.DeleteText(TitleKey(title));
             }
         }
 

@@ -101,15 +101,32 @@ namespace NakamaFarsi.Sdk.Media
 
         public string ResolveUrl(ContentFile file) => file == null ? null : ResolveUrl(file.Url);
 
-        public Task<ContentResult> GetContentAsync(string contentId, string sizeClass = null, CancellationToken ct = default) =>
-            GetContentCore(contentId, sizeClass, false, ct);
-
-        private async Task<ContentResult> GetContentCore(string contentId, string sizeClass, bool full, CancellationToken ct)
+        public Task<ContentResult> GetContentAsync(string contentId, string sizeClass = null, CancellationToken ct = default)
         {
             Require(contentId, "contentId");
-            var cached = Cache.GetContent(contentId);
+            return GetContentCore(contentId, null, sizeClass, false, ct);
+        }
+
+        public Task<ContentResult> GetContentByTitleAsync(string title, string sizeClass = null, CancellationToken ct = default)
+        {
+            Require(title, "title");
+            return GetContentCore(null, title, sizeClass, false, ct);
+        }
+
+        private async Task<ContentResult> GetContentCore(string contentId, string title, string sizeClass, bool full, CancellationToken ct)
+        {
+            var byTitle = string.IsNullOrEmpty(contentId);
+            var cached = byTitle ? Cache.GetContentByTitle(title) : Cache.GetContent(contentId);
             var body = Body();
-            body["contentId"] = contentId;
+            if (byTitle)
+            {
+                body["title"] = title;
+            }
+            else
+            {
+                body["contentId"] = contentId;
+            }
+
             if (!full && cached?.Content != null)
             {
                 body["knownVersion"] = cached.Content.Version;
@@ -131,7 +148,15 @@ namespace NakamaFarsi.Sdk.Media
             }
             catch (ApiException e) when (e.Error.Code == ContentErrorCodes.ContentNotAvailable)
             {
-                Cache.ForgetContent(contentId);
+                if (byTitle)
+                {
+                    Cache.ForgetContentByTitle(title);
+                }
+                else
+                {
+                    Cache.ForgetContent(contentId);
+                }
+
                 throw;
             }
 
@@ -151,7 +176,7 @@ namespace NakamaFarsi.Sdk.Media
                         throw new ApiException(ApiError.InvalidResponse("unchanged answer without a cached content"));
                     }
 
-                    return await GetContentCore(contentId, sizeClass, true, ct).ConfigureAwait(false);
+                    return await GetContentCore(contentId, title, sizeClass, true, ct).ConfigureAwait(false);
                 }
 
                 content = cached.Content;
@@ -161,6 +186,7 @@ namespace NakamaFarsi.Sdk.Media
             {
                 content = answer.Content ?? throw new ApiException(ApiError.InvalidResponse("content answer without content"));
                 content.ContentId = content.ContentId ?? answer.ContentId ?? contentId;
+                content.Title = content.Title ?? answer.Title ?? title;
                 source = ContentSource.Server;
             }
 
@@ -321,7 +347,16 @@ namespace NakamaFarsi.Sdk.Media
                 throw new ApiException(ApiError.InvalidResponse("empty collection item answer"));
             }
 
-            if (string.IsNullOrEmpty(answer.ContentId))
+            if (string.IsNullOrEmpty(answer.ContentId) && !string.IsNullOrEmpty(answer.Title))
+            {
+                answer.ContentId = Cache.ContentIdForTitle(answer.Title);
+                if (string.IsNullOrEmpty(answer.ContentId) && answer.Unchanged && !full)
+                {
+                    return await GetCollectionItemCore(collectionId, mode, true, ct).ConfigureAwait(false);
+                }
+            }
+
+            if (string.IsNullOrEmpty(answer.ContentId) && (string.IsNullOrEmpty(answer.Title) || answer.Content == null))
             {
                 return new CollectionItemResult
                 {
@@ -355,6 +390,7 @@ namespace NakamaFarsi.Sdk.Media
             {
                 content = answer.Content ?? throw new ApiException(ApiError.InvalidResponse("collection item answer without content"));
                 content.ContentId = content.ContentId ?? answer.ContentId;
+                content.Title = content.Title ?? answer.Title;
                 source = ContentSource.Server;
             }
 
@@ -484,12 +520,15 @@ namespace NakamaFarsi.Sdk.Media
         public Task<ContentViewReport> ReportViewAsync(string collectionId, string contentId, CancellationToken ct = default) =>
             ReportViewsAsync(new[] { new ContentViewItem(collectionId, contentId) }, ct);
 
+        public Task<ContentViewReport> ReportViewByTitleAsync(string collectionId, string title, CancellationToken ct = default) =>
+            ReportViewsAsync(new[] { ContentViewItem.ByTitle(collectionId, title) }, ct);
+
         public Task<ContentViewReport> FlushPendingViewsAsync(CancellationToken ct = default) =>
             ReportViewsAsync(Enumerable.Empty<ContentViewItem>(), ct);
 
         public async Task<ContentViewReport> ReportViewsAsync(IEnumerable<ContentViewItem> items, CancellationToken ct = default)
         {
-            var fresh = (items ?? Enumerable.Empty<ContentViewItem>()).Where(i => i != null && !string.IsNullOrEmpty(i.ContentId)).ToList();
+            var fresh = (items ?? Enumerable.Empty<ContentViewItem>()).Where(i => i != null && i.HasReference).ToList();
             await _views.WaitAsync(ct).ConfigureAwait(false);
             try
             {
@@ -501,7 +540,7 @@ namespace NakamaFarsi.Sdk.Media
                 {
                     var chunk = queue.Skip(sent).Take(MaxViewsPerCall).ToList();
                     var body = Body();
-                    body["items"] = new JArray(chunk.Select(i => new JObject { ["collectionId"] = i.CollectionId ?? string.Empty, ["contentId"] = i.ContentId }));
+                    body["items"] = new JArray(chunk.Select(ViewJson));
                     try
                     {
                         var answer = await Call<ContentViewReport>(ViewRpc, body, false, ct).ConfigureAwait(false);
@@ -542,13 +581,47 @@ namespace NakamaFarsi.Sdk.Media
             }
         }
 
-        public async Task<ContentClickResult> ReportClickAsync(string collectionId, string contentId, CancellationToken ct = default)
+        public Task<ContentClickResult> ReportClickAsync(string collectionId, string contentId, CancellationToken ct = default)
         {
             Require(contentId, "contentId");
+            return ClickCore(collectionId, contentId, null, ct);
+        }
+
+        public Task<ContentClickResult> ReportClickByTitleAsync(string collectionId, string title, CancellationToken ct = default)
+        {
+            Require(title, "title");
+            return ClickCore(collectionId, null, title, ct);
+        }
+
+        private async Task<ContentClickResult> ClickCore(string collectionId, string contentId, string title, CancellationToken ct)
+        {
             var body = Body();
             body["collectionId"] = collectionId ?? string.Empty;
-            body["contentId"] = contentId;
-            return await Call<ContentClickResult>(ClickRpc, body, false, ct).ConfigureAwait(false) ?? new ContentClickResult { ContentId = contentId };
+            if (string.IsNullOrEmpty(contentId))
+            {
+                body["title"] = title;
+            }
+            else
+            {
+                body["contentId"] = contentId;
+            }
+
+            return await Call<ContentClickResult>(ClickRpc, body, false, ct).ConfigureAwait(false) ?? new ContentClickResult { ContentId = contentId, Title = title };
+        }
+
+        private static JObject ViewJson(ContentViewItem item)
+        {
+            var json = new JObject { ["collectionId"] = item.CollectionId ?? string.Empty };
+            if (string.IsNullOrEmpty(item.ContentId))
+            {
+                json["title"] = item.Title;
+            }
+            else
+            {
+                json["contentId"] = item.ContentId;
+            }
+
+            return json;
         }
 
         public bool HasFile(ContentFile file) => Cache.Has(file);
@@ -593,6 +666,9 @@ namespace NakamaFarsi.Sdk.Media
         public void GetContent(string contentId, Action<ApiResult<ContentResult>> onComplete, string sizeClass = null) =>
             Deliver(GetContentAsync(contentId, sizeClass), onComplete);
 
+        public void GetContentByTitle(string title, Action<ApiResult<ContentResult>> onComplete, string sizeClass = null) =>
+            Deliver(GetContentByTitleAsync(title, sizeClass), onComplete);
+
         public void GetCollection(string collectionId, Action<ApiResult<CollectionResult>> onComplete) =>
             Deliver(GetCollectionAsync(collectionId), onComplete);
 
@@ -608,11 +684,17 @@ namespace NakamaFarsi.Sdk.Media
         public void ReportView(string collectionId, string contentId, Action<ApiResult<ContentViewReport>> onComplete = null) =>
             Deliver(ReportViewAsync(collectionId, contentId), onComplete);
 
+        public void ReportViewByTitle(string collectionId, string title, Action<ApiResult<ContentViewReport>> onComplete = null) =>
+            Deliver(ReportViewByTitleAsync(collectionId, title), onComplete);
+
         public void ReportViews(IEnumerable<ContentViewItem> items, Action<ApiResult<ContentViewReport>> onComplete = null) =>
             Deliver(ReportViewsAsync(items), onComplete);
 
         public void ReportClick(string collectionId, string contentId, Action<ApiResult<ContentClickResult>> onComplete = null) =>
             Deliver(ReportClickAsync(collectionId, contentId), onComplete);
+
+        public void ReportClickByTitle(string collectionId, string title, Action<ApiResult<ContentClickResult>> onComplete = null) =>
+            Deliver(ReportClickByTitleAsync(collectionId, title), onComplete);
 
         public void EnsureFile(ContentFile file, Action<ApiResult<string>> onComplete) =>
             Deliver(EnsureFileAsync(file), onComplete);
@@ -831,6 +913,8 @@ namespace NakamaFarsi.Sdk.Media
         {
             public string ContentId { get; set; }
 
+            public string Title { get; set; }
+
             public long Version { get; set; }
 
             public bool Unchanged { get; set; }
@@ -862,6 +946,8 @@ namespace NakamaFarsi.Sdk.Media
             public int Count { get; set; }
 
             public string ContentId { get; set; }
+
+            public string Title { get; set; }
 
             public long ContentVersion { get; set; }
 

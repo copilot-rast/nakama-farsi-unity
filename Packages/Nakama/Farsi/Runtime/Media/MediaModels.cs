@@ -54,6 +54,7 @@ namespace NakamaFarsi.Sdk.Media
         public const string CollectionNotFound = "COLLECTION_NOT_FOUND";
         public const string InvalidMode = "INVALID_MODE";
         public const string InvalidIndex = "INVALID_INDEX";
+        public const string InvalidId = "INVALID_ID";
     }
 
     public sealed class CollectionItemMode
@@ -144,9 +145,9 @@ namespace NakamaFarsi.Sdk.Media
     {
         public string ContentId { get; set; }
 
-        public string Id { get; set; }
-
         public string Title { get; set; }
+
+        public string Label { get; set; }
 
         public string MediaClass { get; set; }
 
@@ -212,6 +213,9 @@ namespace NakamaFarsi.Sdk.Media
 
         public MediaContent Find(string contentId) =>
             string.IsNullOrEmpty(contentId) || Items == null ? null : Items.FirstOrDefault(c => c != null && c.ContentId == contentId);
+
+        public MediaContent FindByTitle(string title) =>
+            string.IsNullOrEmpty(title) || Items == null ? null : Items.FirstOrDefault(c => c != null && c.Title == title);
     }
 
     public sealed class ContentCollectionInfo
@@ -257,6 +261,8 @@ namespace NakamaFarsi.Sdk.Media
 
         public string ContentId => Content?.ContentId;
 
+        public string Title => Content?.Title;
+
         public bool IsReady => Content != null && !string.IsNullOrEmpty(LocalPath);
     }
 
@@ -297,6 +303,8 @@ namespace NakamaFarsi.Sdk.Media
 
         public string ContentId => Content?.ContentId;
 
+        public string Title => Content?.Title;
+
         public bool HasContent => Content != null;
 
         public bool IsReady => Content != null && !string.IsNullOrEmpty(LocalPath);
@@ -319,15 +327,22 @@ namespace NakamaFarsi.Sdk.Media
         {
         }
 
-        public ContentViewItem(string collectionId, string contentId)
+        public ContentViewItem(string collectionId, string contentId, string title = null)
         {
             CollectionId = collectionId ?? string.Empty;
             ContentId = contentId;
+            Title = title;
         }
+
+        public static ContentViewItem ByTitle(string collectionId, string title) => new ContentViewItem(collectionId, null, title);
 
         public string CollectionId { get; set; } = string.Empty;
 
         public string ContentId { get; set; }
+
+        public string Title { get; set; }
+
+        public bool HasReference => !string.IsNullOrEmpty(ContentId) || !string.IsNullOrEmpty(Title);
     }
 
     public sealed class ContentViewCounted
@@ -335,6 +350,8 @@ namespace NakamaFarsi.Sdk.Media
         public string CollectionId { get; set; }
 
         public string ContentId { get; set; }
+
+        public string Title { get; set; }
 
         public bool Unique { get; set; }
     }
@@ -344,6 +361,8 @@ namespace NakamaFarsi.Sdk.Media
         public string CollectionId { get; set; }
 
         public string ContentId { get; set; }
+
+        public string Title { get; set; }
 
         public string Reason { get; set; }
     }
@@ -364,6 +383,8 @@ namespace NakamaFarsi.Sdk.Media
         public bool Counted { get; set; }
 
         public string ContentId { get; set; }
+
+        public string Title { get; set; }
 
         public ContentAction Action { get; set; }
     }

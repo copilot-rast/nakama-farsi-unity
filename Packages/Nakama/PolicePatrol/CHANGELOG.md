@@ -4,7 +4,9 @@
 
 Content and collections (console «محتوا و کالکشن‌ها»), with in-game banners as one use case. Nothing was removed.
 
-- `ContentProvider.GetContent(contentId, [sizeClass], onComplete)`, `GetCollection(collectionId, onComplete)`, `GetCollectionItem(collectionId, [mode], onComplete)`, `PickFromCollection(collectionId, mode, onComplete)`, `GetAllCollections`, `ReportView`, `ReportViews`, `ReportClick`, `EnsureFile`, `PruneCache` (namespace `PolicePatrol.Sdk.Content`) over `client.Core.Media` (`NakamaFarsi.Sdk.Media.MediaClient`).
+A content has a server id `contentId` (UUID), a unique admin-set `title` (`teaser_game_start`) and a display `label`. Each position in the game (`billboard_1`, the first splash, the main menu banner, `billboard_hemmat`) is a collection, shown in the console as «جایگاه‌ها»; a one-item slot like the game-start teaser is a collection with one item. Contents are shown as «محتواها».
+
+- `ContentProvider.GetContent(contentId, [sizeClass], onComplete)`, `GetContentByTitle(title, [sizeClass], onComplete)`, `GetCollection(collectionId, onComplete)`, `GetCollectionItem(collectionId, [mode], onComplete)`, `PickFromCollection(collectionId, mode, onComplete)`, `GetAllCollections`, `ReportView`, `ReportViews`, `ReportClick`, `ReportViewByTitle`, `ReportClickByTitle`, `EnsureFile`, `PruneCache` (namespace `PolicePatrol.Sdk.Content`) over `client.Core.Media` (`NakamaFarsi.Sdk.Media.MediaClient`).
 - Disk cache by sha256 under `persistentDataPath/NakamaMedia`; versions for collections, the collection list and contents; the cached contents go with every item call (`known`); local pick for `offline_allowed`, `CONTENT_OFFLINE` for `force_online` when the server cannot be reached.
 - `BannerBillboard` (in the core package, `NakamaFarsi.Sdk.Unity.Media`) shows a collection item on a Renderer, SpriteRenderer, UI (through UnityEvents) or AudioSource, and plays video through `IBannerVideoPlayer`, so the game keeps its own player (`GlobalVideoPlayerService.PlayUrl`, `VideoFileResolver`, `InstituteQuizMediaPresenter`, `VideoStream`).
 - Tests `MediaTests` (core) and `ContentProviderTests`.

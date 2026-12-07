@@ -112,7 +112,9 @@ A message refused by the server (daily quota, sticker not owned or not allowed i
 
 ## Content and collections (in-game banners and other media)
 
-The console area «محتوا و کالکشن‌ها» holds **contents** and **collections**. A content is one media item (image, sprite, mp4 video, audio) with one file per size (`small`, `medium`, `large`, `default`), each named by its sha256. A collection is an id the admin chooses (`banner_small_1`, `amusement_park`) with an ordered list of contents, a rotation (`random` or `sequential`), an offline policy and `cacheSeconds`. A small, medium and large banner are simply three collections. Billboards are one use case.
+The console area «محتوا و کالکشن‌ها» holds **contents** (shown as «محتواها») and **collections** (shown as «جایگاه‌ها», with the hint «هر جایگاه یک کالکشن از محتواهاست؛ بازی با آیدی جایگاه آن را می‌گیرد»). A content is one media item (image, sprite, mp4 video, audio) with one file per size (`small`, `medium`, `large`, `default`), each named by its sha256. Every content has a server id `contentId` (a UUID), a unique `title` the admin sets (`teaser_game_start`, `ad_tea`) and a display text `label`. A collection is an id the admin chooses with an ordered list of contents, a rotation (`random` or `sequential`), an offline policy and `cacheSeconds`.
+
+A position in the game is a collection: `billboard_1`, the first splash, the main menu banner, `billboard_hemmat`. A slot that shows one thing, like the game-start teaser, is a collection with one item. A small, medium and large banner are simply three collections. Billboards are one use case.
 
 `client.Media` (`NakamaFarsi.Sdk.Media.MediaClient`) reads them and keeps a disk cache. `NakamaFarsiRunner` sets it up with `persistentDataPath/NakamaMedia`, the platform and `Application.version`; outside the runner call `client.UseMedia(new MediaOptions { Root = … })`.
 
@@ -121,17 +123,21 @@ var media = client.Media;
 var item = await media.GetCollectionItemAsync("banner_small_1");                        // publication_collection_item, admin rotation
 var rnd = await media.GetCollectionItemAsync("banner_small_1", CollectionItemMode.Random);  // also First, Sequential, At(i)
 var all = await media.GetCollectionAsync("amusement_park");                             // publication_collection_get, every live item
-var one = await media.GetContentAsync("cinematic_ch1");                                 // publication_content_get
+var one = await media.GetContentAsync("5b0c7a2e-1f4d-4c1b-9a51-0d7e3c2b8f10");          // publication_content_get by contentId (UUID)
+var named = await media.GetContentByTitleAsync("teaser_game_start");                    // same RPC by title
 var ids = await media.GetAllCollectionsAsync();                                         // publication_collections, ids with versions
 await media.ReportViewAsync("banner_small_1", item.ContentId);                          // publication_content_view (ReportViewsAsync: many, 20 per call)
 var click = await media.ReportClickAsync("banner_small_1", item.ContentId);             // publication_content_click, click.Action
+await media.ReportViewByTitleAsync("", "teaser_game_start");                             // view / click by title: ReportViewByTitle, ReportClickByTitle
 var local = await media.PickFromCollectionAsync("amusement_park", CollectionItemMode.Random); // GetCollection + pick on the phone
 media.GetCollectionItem("banner_small_1", r => { if (r.IsSuccess) … });                // callback style, on the main thread
 ```
 
+**Content id and title.** Every content call takes either the `contentId` or the `title`; answers carry both (`result.ContentId`, `result.Title`, `content.Label` for display). The SDK sends `contentId` when it has one and `title` otherwise. A `contentId` that is not a UUID fails with `INVALID_ID`. The cache keeps each content under its `contentId` and an alias for its `title`, so `GetContent` and `GetContentByTitle` share one cached copy; a renamed title drops the old alias.
+
 `CollectionItemMode.Default` (or no mode) uses the collection's rotation; `Sequential` is tracked per player on the server; `At(i)` is 0-based over the live items. `CollectionItemResult` has `Content`, `File`, `LocalPath`, `FileUrl`, `Index`, `Count`, `CollectionVersion` and `Source`: `Server`, `ServerUnchanged`, `Cache` (fresh copy, server skipped) or `OfflineCache`. When the file could not be downloaded, `LocalPath` is null and `FileError` says why. An empty collection gives `HasContent == false`.
 
-**Cache and versions.** Everything lives under `NakamaMedia/meta`: each collection with its `version`, the collection list with the global version, each content with its numeric version, and the last pick of each collection. `GetCollection`, `GetAllCollections` and `GetContent` send `knownVersion`; `GetCollectionItem` sends `known` (`{contentId: version}` of the cached contents), so the server answers `unchanged` with only the id and version when the picked content is already cached. On `unchanged` the SDK answers from the cache; if the cache was lost it asks again without versions. `COLLECTION_NOT_FOUND` and `CONTENT_NOT_AVAILABLE` remove the entry from the cache.
+**Cache and versions.** Everything lives under `NakamaMedia/meta`: each collection with its `version`, the collection list with the global version, each content with its numeric version, and the last pick of each collection. `GetCollection`, `GetAllCollections` and `GetContent` send `knownVersion`; `GetCollectionItem` sends `known` (`{contentId: version}` of the cached contents, keyed by `contentId`), so the server answers `unchanged` with only the id and version when the picked content is already cached. On `unchanged` the SDK answers from the cache; if the cache was lost it asks again without versions. `COLLECTION_NOT_FOUND` and `CONTENT_NOT_AVAILABLE` remove the entry from the cache.
 
 **Files.** Files are named by sha256: `NakamaMedia/<sha256>.<ext>` (extension from the mime). A file on disk with the expected size is never downloaded again; a new download is checked for size and sha256 and deleted when it does not match (`CONTENT_FILE_CORRUPT`). Relative URLs (`/v2/content/media/…`) are resolved against the Nakama server (`MediaClient.ServerBaseUrl`). Two calls for the same file share one download. `media.PruneCache(maxBytes)` deletes files no cached collection or content uses, and with a cap also the oldest files that are not the last shown ones.
 
@@ -158,7 +164,7 @@ Unreachable means a network error, a timeout, 408, 429 or 5xx. The policy comes 
 
 ### BannerBillboard (optional)
 
-Add **Nakama Farsi › Banner Billboard** to a GameObject and set `collectionId` (or `contentId` for one content). `pick` chooses how the item is picked: `ServerDefault` (admin rotation), `ServerRandom`, `ServerSequential`, `ServerFirst`, `ServerIndex` (with `index`), all through `GetCollectionItem`, or `LocalRandom` / `LocalSequential`, which load the whole collection with `GetCollection` and pick on the phone. On enable it loads (`refreshSeconds` > 0 refreshes on a timer) and shows the item:
+Add **Nakama Farsi › Banner Billboard** to a GameObject and set `collectionId`, the id of the position (or `contentId` / `contentTitle` for one content). `pick` chooses how the item is picked: `ServerDefault` (admin rotation), `ServerRandom`, `ServerSequential`, `ServerFirst`, `ServerIndex` (with `index`), all through `GetCollectionItem`, or `LocalRandom` / `LocalSequential`, which load the whole collection with `GetCollection` and pick on the phone. On enable it loads (`refreshSeconds` > 0 refreshes on a timer) and shows the item:
 
 - image or sprite: texture on `targetRenderer` (material slot `materialIndex`, property `textureProperty`, empty = `_BaseMap` when the material has it, else `_MainTex`, set with a MaterialPropertyBlock), sprite on `spriteRenderer`, `onTexture` / `onSprite` UnityEvents for UI (`Image.sprite`, `RawImage.texture`);
 - audio: clip on `audioSource` (plays when `playAudio`), `onAudio`;

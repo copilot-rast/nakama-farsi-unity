@@ -58,14 +58,14 @@ namespace NakamaFarsi.Sdk.Tests
                 return new JObject { ["size"] = size, ["url"] = url, ["sha256"] = sha, ["bytes"] = data.Length, ["mime"] = mime, ["width"] = 64, ["height"] = 32, ["exactSize"] = true };
             }
 
-            public JObject Content(string contentId, long version = 1, string kind = "image")
+            public JObject Content(string contentId, long version = 1, string kind = "image", string title = null)
             {
                 var file = File(contentId + "-" + version);
                 return new JObject
                 {
                     ["contentId"] = contentId,
-                    ["id"] = Guid.NewGuid().ToString(),
-                    ["title"] = contentId,
+                    ["title"] = title ?? contentId,
+                    ["label"] = "Label " + (title ?? contentId),
                     ["mediaClass"] = kind,
                     ["version"] = version,
                     ["file"] = file,
@@ -156,6 +156,114 @@ namespace NakamaFarsi.Sdk.Tests
             rig.Caller.Answers.Enqueue(new ApiException(new ApiError("CONTENT_NOT_AVAILABLE", 404, "not live")));
             await Assert.ThrowsAsync<ApiException>(() => rig.Client.GetContentAsync("cinematic_ch1"));
             Assert.Null(rig.Client.Cache.GetContent("cinematic_ch1"));
+        }
+
+        private const string TeaId = "5b0c7a2e-1f4d-4c1b-9a51-0d7e3c2b8f10";
+
+        [Fact]
+        public async Task ContentByTitleSendsTheTitleAndIsCachedUnderBothKeys()
+        {
+            var rig = new Rig();
+            var c = rig.Content(TeaId, 3, title: "teaser_game_start");
+            rig.Caller.Answers.Enqueue(new JObject { ["contentId"] = TeaId, ["title"] = "teaser_game_start", ["version"] = 3, ["unchanged"] = false, ["content"] = c }.ToString());
+            var first = await rig.Client.GetContentByTitleAsync("teaser_game_start");
+            Assert.Equal("teaser_game_start", (string)rig.Payload(0)["title"]);
+            Assert.Null(rig.Payload(0)["contentId"]);
+            Assert.Null(rig.Payload(0)["knownVersion"]);
+            Assert.Equal(TeaId, first.ContentId);
+            Assert.Equal("teaser_game_start", first.Title);
+            Assert.Equal("Label teaser_game_start", first.Content.Label);
+            Assert.Equal(TeaId, rig.Client.Cache.GetContentByTitle("teaser_game_start").Content.ContentId);
+            Assert.Equal("teaser_game_start", rig.Client.Cache.GetContent(TeaId).Content.Title);
+
+            rig.Caller.Answers.Enqueue(new JObject { ["contentId"] = TeaId, ["title"] = "teaser_game_start", ["version"] = 3, ["unchanged"] = true }.ToString());
+            var byTitle = await rig.Client.GetContentByTitleAsync("teaser_game_start");
+            Assert.Equal(3, (int)rig.Payload(1)["knownVersion"]);
+            Assert.Equal(ContentSource.ServerUnchanged, byTitle.Source);
+
+            rig.Caller.Answers.Enqueue(new JObject { ["contentId"] = TeaId, ["title"] = "teaser_game_start", ["version"] = 3, ["unchanged"] = true }.ToString());
+            var byId = await rig.Client.GetContentAsync(TeaId);
+            Assert.Equal(TeaId, (string)rig.Payload(2)["contentId"]);
+            Assert.Null(rig.Payload(2)["title"]);
+            Assert.Equal(3, (int)rig.Payload(2)["knownVersion"]);
+            Assert.Equal(ContentSource.ServerUnchanged, byId.Source);
+            Assert.Single(rig.Downloader.Urls);
+
+            rig.NetworkDown();
+            var offline = await rig.Client.GetContentByTitleAsync("teaser_game_start");
+            Assert.Equal(ContentSource.OfflineCache, offline.Source);
+
+            rig.Caller.Answers.Enqueue(new ApiException(new ApiError("CONTENT_NOT_AVAILABLE", 404, "not live")));
+            await Assert.ThrowsAsync<ApiException>(() => rig.Client.GetContentByTitleAsync("teaser_game_start"));
+            Assert.Null(rig.Client.Cache.GetContentByTitle("teaser_game_start"));
+            Assert.Null(rig.Client.Cache.GetContent(TeaId));
+        }
+
+        [Fact]
+        public async Task RenamedTitleDropsTheOldAliasAndUnknownTitleIsNotCached()
+        {
+            var rig = new Rig();
+            rig.Caller.Answers.Enqueue(new JObject { ["contentId"] = TeaId, ["version"] = 1, ["unchanged"] = false, ["content"] = rig.Content(TeaId, 1, title: "ad_tea") }.ToString());
+            await rig.Client.GetContentAsync(TeaId);
+            rig.Caller.Answers.Enqueue(new JObject { ["contentId"] = TeaId, ["version"] = 2, ["unchanged"] = false, ["content"] = rig.Content(TeaId, 2, title: "ad_tea_new") }.ToString());
+            await rig.Client.GetContentAsync(TeaId);
+            Assert.Null(rig.Client.Cache.GetContentByTitle("ad_tea"));
+            Assert.Equal(2, rig.Client.Cache.GetContentByTitle("ad_tea_new").Content.Version);
+            await Assert.ThrowsAsync<ApiException>(() => rig.Client.GetContentByTitleAsync(""));
+        }
+
+        [Fact]
+        public async Task CollectionItemCarriesContentIdAndTitleAndKnownIsKeyedByContentId()
+        {
+            var rig = new Rig();
+            rig.Item("billboard_1", rig.Content(TeaId, 3, title: "ad_tea"));
+            var r = await rig.Client.GetCollectionItemAsync("billboard_1");
+            Assert.Equal(TeaId, r.ContentId);
+            Assert.Equal("ad_tea", r.Title);
+            rig.SameItem("billboard_1", TeaId, 3);
+            await rig.Client.GetCollectionItemAsync("billboard_1");
+            Assert.Equal(3, (int)rig.Payload(1)["known"][TeaId]);
+            Assert.Null(rig.Payload(1)["known"]["ad_tea"]);
+        }
+
+        [Fact]
+        public async Task ViewsAndClicksSendContentIdOrTitle()
+        {
+            var rig = new Rig();
+            rig.Caller.Answers.Enqueue(new JObject
+            {
+                ["counted"] = new JArray(new JObject { ["collectionId"] = "billboard_1", ["contentId"] = TeaId, ["title"] = "ad_tea", ["unique"] = true }),
+                ["skipped"] = new JArray(new JObject { ["collectionId"] = "", ["contentId"] = "", ["title"] = "gone", ["reason"] = "not_available" }),
+                ["day"] = "2026-12-07",
+            }.ToString());
+            var report = await rig.Client.ReportViewsAsync(new[]
+            {
+                new ContentViewItem("billboard_1", TeaId, "ad_tea"),
+                ContentViewItem.ByTitle(null, "gone"),
+                new ContentViewItem("billboard_1", null),
+            });
+            var items = (JArray)rig.Payload(0)["items"];
+            Assert.Equal(2, items.Count);
+            Assert.Equal(TeaId, (string)items[0]["contentId"]);
+            Assert.Null(items[0]["title"]);
+            Assert.Equal("gone", (string)items[1]["title"]);
+            Assert.Null(items[1]["contentId"]);
+            Assert.Equal("", (string)items[1]["collectionId"]);
+            Assert.Equal("ad_tea", report.Counted.Single().Title);
+            Assert.Equal("gone", report.Skipped.Single().Title);
+
+            rig.Caller.Answers.Enqueue(new JObject { ["counted"] = true, ["contentId"] = TeaId, ["title"] = "ad_tea", ["action"] = new JObject { ["type"] = "url", ["url"] = "https://example.com" } }.ToString());
+            var click = await rig.Client.ReportClickByTitleAsync("billboard_1", "ad_tea");
+            Assert.Equal("publication_content_click", rig.Caller.Calls[1].Id);
+            Assert.Equal("ad_tea", (string)rig.Payload(1)["title"]);
+            Assert.Null(rig.Payload(1)["contentId"]);
+            Assert.Equal(TeaId, click.ContentId);
+            Assert.Equal("ad_tea", click.Title);
+
+            rig.Caller.Answers.Enqueue(new JObject { ["counted"] = true, ["contentId"] = TeaId, ["title"] = "ad_tea" }.ToString());
+            await rig.Client.ReportClickAsync("billboard_1", TeaId);
+            Assert.Equal(TeaId, (string)rig.Payload(2)["contentId"]);
+            Assert.Null(rig.Payload(2)["title"]);
         }
 
         [Fact]

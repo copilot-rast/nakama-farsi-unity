@@ -25,6 +25,8 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         public string ContentId => Content?.ContentId;
 
+        public string Title => Content?.Title;
+
         public bool IsLocal => !string.IsNullOrEmpty(LocalPath) && System.IO.File.Exists(LocalPath);
 
         public string Url => IsLocal ? LocalUrl : HttpUrl;
@@ -97,7 +99,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
             if (_texture == null || _texture.width != width || _texture.height != height)
             {
                 ReleaseTexture();
-                _texture = new RenderTexture(width, height, 0) { name = "BannerVideo " + video.ContentId };
+                _texture = new RenderTexture(width, height, 0) { name = "BannerVideo " + (video.Title ?? video.ContentId) };
                 _texture.Create();
             }
 

@@ -45,6 +45,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         [SerializeField] private string collectionId;
         [SerializeField] private string contentId;
+        [SerializeField] private string contentTitle;
         [SerializeField] private BannerPick pick = BannerPick.ServerDefault;
         [SerializeField, Min(0)] private int index;
         [SerializeField] private bool loadOnEnable = true;
@@ -96,6 +97,12 @@ namespace NakamaFarsi.Sdk.Unity.Media
         {
             get => contentId;
             set => contentId = value;
+        }
+
+        public string ContentTitle
+        {
+            get => contentTitle;
+            set => contentTitle = value;
         }
 
         public BannerPick Pick
@@ -178,7 +185,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
             {
                 var item = _pendingView;
                 _pendingView = null;
-                ResolveClient()?.ReportView(item.CollectionId, item.ContentId);
+                ResolveClient()?.ReportViews(new[] { item });
             }
 
             if (refreshSeconds > 0f && _nextRefresh > 0f && Time.unscaledTime >= _nextRefresh)
@@ -227,9 +234,9 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            if (!string.IsNullOrEmpty(contentId))
+            if (!string.IsNullOrEmpty(contentId) || !string.IsNullOrEmpty(contentTitle))
             {
-                client.GetContent(contentId, r =>
+                Action<ApiResult<ContentResult>> loaded = r =>
                 {
                     if (id != _request || this == null)
                     {
@@ -243,11 +250,20 @@ namespace NakamaFarsi.Sdk.Unity.Media
                     }
 
                     Show(r.Data);
-                });
+                };
+                if (!string.IsNullOrEmpty(contentId))
+                {
+                    client.GetContent(contentId, loaded);
+                }
+                else
+                {
+                    client.GetContentByTitle(contentTitle, loaded);
+                }
+
                 return;
             }
 
-            Fail(ApiError.Invalid("collectionId", "set collectionId or contentId"));
+            Fail(ApiError.Invalid("collectionId", "set collectionId, contentId or contentTitle"));
         }
 
         public void Show(CollectionItemResult result)
@@ -290,7 +306,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 return;
             }
 
-            client.ReportClick(shownIn, content.ContentId, r =>
+            Action<ApiResult<ContentClickResult>> clicked = r =>
             {
                 var action = r.IsSuccess && r.Data?.Action != null ? r.Data.Action : content.Action;
                 if (r.IsSuccess)
@@ -299,7 +315,15 @@ namespace NakamaFarsi.Sdk.Unity.Media
                 }
 
                 RunAction(action);
-            });
+            };
+            if (!string.IsNullOrEmpty(content.ContentId))
+            {
+                client.ReportClick(shownIn, content.ContentId, clicked);
+            }
+            else
+            {
+                client.ReportClickByTitle(shownIn, content.Title, clicked);
+            }
         }
 
         public void Clear()
@@ -457,7 +481,7 @@ namespace NakamaFarsi.Sdk.Unity.Media
 
         private void MarkShown(MediaContent content)
         {
-            _pendingView = new ContentViewItem(_shownCollectionId, content.ContentId);
+            _pendingView = new ContentViewItem(_shownCollectionId, content.ContentId, content.Title);
             Shown?.Invoke(this);
         }
 
