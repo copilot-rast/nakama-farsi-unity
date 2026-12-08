@@ -19,6 +19,12 @@
       "publication"
     ]
   },
+  "ACCOUNT_HAS_SHAD": {
+    "status": 409,
+    "modules": [
+      "publication"
+    ]
+  },
   "ACCOUNT_NOT_FOUND": {
     "status": 404,
     "modules": [
@@ -1294,6 +1300,12 @@
       "economy"
     ]
   },
+  "COLLECTION_NOT_FOUND": {
+    "status": 404,
+    "modules": [
+      "publication"
+    ]
+  },
   "COMMENT_MESSAGE_REQUIRED": {
     "status": 400,
     "modules": [
@@ -1325,6 +1337,12 @@
       "publication"
     ]
   },
+  "COMMS_PEER_RATE_LIMITED": {
+    "status": 429,
+    "modules": [
+      "base"
+    ]
+  },
   "COMMS_PROVIDER_REQUIRED": {
     "status": 400,
     "modules": [
@@ -1333,6 +1351,12 @@
   },
   "COMMS_TOKEN_RATE_LIMITED": {
     "status": 429,
+    "modules": [
+      "base"
+    ]
+  },
+  "COMMS_UNAVAILABLE": {
+    "status": 503,
     "modules": [
       "base"
     ]
@@ -1402,6 +1426,24 @@
     "modules": [
       "assets",
       "content"
+    ]
+  },
+  "CONTENT_NOT_AVAILABLE": {
+    "status": 404,
+    "modules": [
+      "publication"
+    ]
+  },
+  "CONTENT_NOT_FOUND": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "CONTENT_UNAVAILABLE": {
+    "status": 503,
+    "modules": [
+      "publication"
     ]
   },
   "COUNTRY_NOT_AVAILABLE": {
@@ -1773,6 +1815,12 @@
       "economy"
     ]
   },
+  "DUPLICATE_ITEM": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "DUPLICATE_KEY": {
     "status": 400,
     "modules": [
@@ -1984,17 +2032,30 @@
       "base"
     ]
   },
+  "FILE_NOT_UPLOADED": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "FILE_REQUIRED": {
     "status": 400,
     "modules": [
       "base",
-      "economy"
+      "economy",
+      "publication"
     ]
   },
   "FILE_TOO_LARGE": {
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "FILE_TYPE_MISMATCH": {
+    "status": 400,
+    "modules": [
+      "publication"
     ]
   },
   "FREERIDE_KEY_REQUIRED": {
@@ -2179,10 +2240,22 @@
       "publication"
     ]
   },
+  "GROUP_TASK_PERIOD": {
+    "status": 400,
+    "modules": [
+      "economy"
+    ]
+  },
   "GROUP_TASK_REPEAT": {
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "HANDOFF_FILE_NOT_FOUND": {
+    "status": 404,
+    "modules": [
+      "base"
     ]
   },
   "HANDOUT_AUTOMATIC": {
@@ -2225,6 +2298,12 @@
     "status": 413,
     "modules": [
       "insights"
+    ]
+  },
+  "HELICOPTERS_OFF": {
+    "status": 403,
+    "modules": [
+      "pp"
     ]
   },
   "IDS_REQUIRED": {
@@ -2365,6 +2444,12 @@
     ]
   },
   "INVALID_BRANCH": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
+  "INVALID_CARD": {
     "status": 400,
     "modules": [
       "base"
@@ -2572,6 +2657,12 @@
       "economy"
     ]
   },
+  "INVALID_FILE": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "INVALID_FILTER": {
     "status": 400,
     "modules": [
@@ -2643,6 +2734,12 @@
       "publication"
     ]
   },
+  "INVALID_INDEX": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "INVALID_INFINITY_RANGE": {
     "status": 400,
     "modules": [
@@ -2665,6 +2762,12 @@
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "INVALID_ITEMS": {
+    "status": 400,
+    "modules": [
+      "publication"
     ]
   },
   "INVALID_ITEM_TYPE": {
@@ -2757,6 +2860,12 @@
     "modules": [
       "base",
       "economy"
+    ]
+  },
+  "INVALID_LINK_ID": {
+    "status": 400,
+    "modules": [
+      "publication"
     ]
   },
   "INVALID_LINK_TYPE": {
@@ -2871,6 +2980,12 @@
     "status": 400,
     "modules": [
       "pp"
+    ]
+  },
+  "INVALID_MODE": {
+    "status": 400,
+    "modules": [
+      "publication"
     ]
   },
   "INVALID_MODULE": {
@@ -3067,6 +3182,12 @@
       "publication"
     ]
   },
+  "INVALID_QUERY": {
+    "status": 400,
+    "modules": [
+      "assets"
+    ]
+  },
   "INVALID_QUIET_HOURS": {
     "status": 400,
     "modules": [
@@ -3211,6 +3332,12 @@
       "publication"
     ]
   },
+  "INVALID_SERVER_MODE": {
+    "status": 400,
+    "modules": [
+      "base"
+    ]
+  },
   "INVALID_SERVICE_ACCOUNT": {
     "status": 400,
     "modules": [
@@ -3240,6 +3367,12 @@
     "status": 400,
     "modules": [
       "economy"
+    ]
+  },
+  "INVALID_SIZE": {
+    "status": 400,
+    "modules": [
+      "publication"
     ]
   },
   "INVALID_SKU": {
@@ -3392,6 +3525,12 @@
       "publication"
     ]
   },
+  "INVALID_TITLE": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "INVALID_TOKEN": {
     "status": 400,
     "modules": [
@@ -3455,6 +3594,7 @@
   "INVALID_USER": {
     "status": 400,
     "modules": [
+      "base",
       "blockworld"
     ]
   },
@@ -3887,6 +4027,48 @@
       "economy"
     ]
   },
+  "MEDIA_CLASS_MISMATCH": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "MEDIA_INVALID": {
+    "status": 400,
+    "modules": [
+      "content"
+    ]
+  },
+  "MEDIA_NOT_FOUND": {
+    "status": 404,
+    "modules": [
+      "content"
+    ]
+  },
+  "MEDIA_SIZE_MISMATCH": {
+    "status": 409,
+    "modules": [
+      "content"
+    ]
+  },
+  "MEDIA_TOO_LARGE": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "MEDIA_TYPE_MISMATCH": {
+    "status": 400,
+    "modules": [
+      "content"
+    ]
+  },
+  "MEDIA_TYPE_NOT_ALLOWED": {
+    "status": 400,
+    "modules": [
+      "content"
+    ]
+  },
   "MESSAGE_BLOCKED": {
     "status": 400,
     "modules": [
@@ -4264,6 +4446,24 @@
     "modules": [
       "assets",
       "content"
+    ]
+  },
+  "PACK_ADDRESSES_INVALID": {
+    "status": 400,
+    "modules": [
+      "assets"
+    ]
+  },
+  "PACK_ADDRESSES_TOO_LARGE": {
+    "status": 400,
+    "modules": [
+      "assets"
+    ]
+  },
+  "PACK_ADDRESSES_TOO_MANY": {
+    "status": 400,
+    "modules": [
+      "assets"
     ]
   },
   "PACK_ASSEMBLING": {
@@ -5457,7 +5657,8 @@
   "REPORT_NOT_FOUND": {
     "status": 404,
     "modules": [
-      "base"
+      "base",
+      "publication"
     ]
   },
   "REPORT_TITLE_NOT_FOUND": {
@@ -6286,6 +6487,72 @@
       "publication"
     ]
   },
+  "SSO_BAD_REQUEST": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_DISABLED": {
+    "status": 503,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_LINK_EXPIRED": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_LINK_NOT_ALLOWED": {
+    "status": 403,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_LINK_NOT_FOUND": {
+    "status": 404,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_MERCHANT_LOGIN_FAILED": {
+    "status": 503,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_NOT_CONFIGURED": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_PROVIDER_ERROR": {
+    "status": 502,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_REPORT_BAD_REQUEST": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_ROLES_REQUIRED": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "SSO_ROLE_NOT_ALLOWED": {
+    "status": 403,
+    "modules": [
+      "publication"
+    ]
+  },
   "STAGE_ALREADY_WON": {
     "status": 403,
     "modules": [
@@ -6505,6 +6772,12 @@
   },
   "TASK_AND_GROUP": {
     "status": 400,
+    "modules": [
+      "economy"
+    ]
+  },
+  "TASK_EXPIRED": {
+    "status": 409,
     "modules": [
       "economy"
     ]
@@ -6748,6 +7021,12 @@
       "economy"
     ]
   },
+  "TOO_MANY_CONTENTS": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
   "TOO_MANY_CURRENCIES": {
     "status": 400,
     "modules": [
@@ -6778,6 +7057,12 @@
       "campaign"
     ]
   },
+  "TOO_MANY_HELICOPTERS": {
+    "status": 400,
+    "modules": [
+      "pp"
+    ]
+  },
   "TOO_MANY_IDS": {
     "status": 400,
     "modules": [
@@ -6802,6 +7087,12 @@
     ]
   },
   "TOO_MANY_KEYWORDS": {
+    "status": 400,
+    "modules": [
+      "publication"
+    ]
+  },
+  "TOO_MANY_KNOWN": {
     "status": 400,
     "modules": [
       "publication"
@@ -6836,6 +7127,12 @@
     "status": 409,
     "modules": [
       "base"
+    ]
+  },
+  "TOO_MANY_PARTS": {
+    "status": 400,
+    "modules": [
+      "pp"
     ]
   },
   "TOO_MANY_PREFS": {

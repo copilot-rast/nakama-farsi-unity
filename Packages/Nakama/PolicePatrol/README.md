@@ -43,6 +43,8 @@ New in 0.9:
 - Stage results: `StageResult.CarWear`; send the drive with `CarWearFields.Build(distanceKm, offroadKm, brakeKm, condition)`. `StageProvider.Start` can fail with `StageErrorCodes.CarNeedsService` / `CarInService`.
 - Guide sample: `Tests~/UnityCheck/Guide/Section13.cs`.
 
+New in 0.9.7: helicopters in the server economy. `HelicopterProvider.List` (`pp_heli_list`) and `HelicopterProvider.Adopt` (`pp_heli_adopt`, once per player) in `PolicePatrol.Sdk.Helicopters`; buy, gem unlock, fit and paint go through `InventoryProvider` (`Buy`, `UnlockWithGem`, `Select`, `Fit`, `ResetPaint`). Details in `CHANGELOG.md` and the Unity guide, section 14.
+
 New in 0.9.6: content and collections (console «محتوا و کالکشن‌ها»; in-game banners are one use case). `ContentProvider.GetContent(contentId)`, `GetContentByTitle(title)`, `GetCollection`, `GetCollectionItem(collectionId, CollectionItemMode)`, `PickFromCollection`, `GetAllCollections`, `ReportView` / `ReportViews`, `ReportClick` (each with a by-title form), `EnsureFile`, `PruneCache` (namespace `PolicePatrol.Sdk.Content`) over the core `MediaClient`. Each position in the game is a collection (console «جایگاه‌ها»); a content has a UUID `contentId`, a unique `title` and a display `label`. Disk cache by sha256, versions, `offline_allowed` / `force_online` on the collection, and the optional `BannerBillboard` component with `IBannerVideoPlayer` for the game's own video player. Details and video examples (`GlobalVideoPlayerService.PlayUrl`, `VideoStream`, `VideoFileResolver`): `Farsi/README.md` › Content and collections. `BannerBillboard` and the other Unity media helpers compile in `Farsi/Tests~/UnityCompileCheck` (real Unity modules), not in `UnityCheck` (stubs).
 
 ## Payments: reward pending and consume

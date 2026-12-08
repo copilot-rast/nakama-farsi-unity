@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.7 — 2026-12-08 (package `com.nakamafarsi.unity` 3.23.0-nf.14)
+
+Helicopters are items in the server economy, like cars. Nothing was removed.
+
+- `HelicopterProvider.List([helicopterKey], onComplete)` over `pp_heli_list`: every helicopter (`HelicopterView`) with owned, starter, equipped, coin price, unlock level, `CanUnlockEarly` and the gem `UnlockPrices`, the fitted paint, slots (`HelicopterSlot`: level, max level, the installed part, the `Next` level with its price and `Requires`, all parts with `Parameters`) and the final stats (`speed`, `maneuver`, `bodyPower`, `antiBullet` with base, bonus and total).
+- `HelicopterProvider.Adopt(entries, selected, onComplete)` over `pp_heli_adopt`: sends once what the phone already has (`HelicopterAdoptEntry`: helicopter id, level per slot, paint, extra part ids). The server grants inside the console's limits, answers `Granted`, `Skipped` with a reason (`NOT_FOR_SALE`, `LEVEL_TOO_LOW`, `VALUE_CAP`, `ITEM_NOT_FOUND`) and `AlreadyAdopted` on a second call; `TOO_MANY_HELICOPTERS`, `TOO_MANY_PARTS`, `HELICOPTERS_OFF` keep their code.
+- Shortcuts over `InventoryProvider`: `Buy` (helicopter, upgrade level or paint), `UnlockWithGem` (`inventoryx_unlock`), `Select` (equip the helicopter), `Fit` (equip a level or paint), `ResetPaint` (unequip a paint to go back to the free default).
+- `ItemTypes.Helicopter` / `HelicopterPart`, `ItemKinds.Helicopter` / `HelicopterPart`, `HelicopterSlots` (`helicopterspeed`, `helicoptermaneuver`, `helicopterbody`, `antibullet`, `colorbody`, with aliases), `HelicopterStats`, `HelicopterErrorCodes`, `InventoryErrorCodes.PartHelicopterNotOwned`.
+- Tests `HelicopterTests`; the guide sample (section 14) compiles in `UnityCheck/Guide/Section14.cs`.
+
 ## 0.9.6 — 2026-12-07 (package `com.nakamafarsi.unity` 3.23.0-nf.13)
 
 Content and collections (console «محتوا و کالکشن‌ها»), with in-game banners as one use case. Nothing was removed.

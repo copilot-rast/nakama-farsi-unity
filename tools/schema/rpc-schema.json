@@ -17,39 +17,39 @@
   "sources": [
     {
       "name": "nakama-farsi",
-      "commit": "c2e2d1b5"
+      "commit": "e3977ecb"
     },
     {
       "name": "pp",
-      "commit": "1ee511df1"
+      "commit": "e7ab80f21"
     },
     {
       "name": "combatrace",
-      "commit": "cbcfbd1e"
+      "commit": "96b0caf5"
     },
     {
       "name": "rakhtkan",
-      "commit": "23a7a5e39"
+      "commit": "9dc3b35b7"
     },
     {
       "name": "soltan",
-      "commit": "b2c464b9"
+      "commit": "3a3aad21"
     },
     {
       "name": "finteen",
-      "commit": "bf6d008d"
+      "commit": "86d3432a"
     },
     {
       "name": "viralvanguard",
-      "commit": "f9a30d56"
+      "commit": "bbcb5147"
     },
     {
       "name": "machineirani",
-      "commit": "87649dc8"
+      "commit": "6898f72c"
     },
     {
       "name": "mench",
-      "commit": "1fb42e1b"
+      "commit": "9bef3e8e"
     }
   ],
   "rpcs": [
@@ -9630,6 +9630,60 @@
       ]
     },
     {
+      "id": "comms_peer",
+      "module": "base",
+      "handler": "rpcCommsPeer",
+      "source": "integrations/base/commslinks.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "space": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "COMMS_PEER_RATE_LIMITED",
+        "COMMS_UNAVAILABLE",
+        "INVALID_USER",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "combatrace",
+        "finteen",
+        "machineirani",
+        "mench",
+        "nakama-farsi",
+        "pp",
+        "rakhtkan",
+        "soltan",
+        "viralvanguard"
+      ]
+    },
+    {
       "id": "comms_user_token",
       "module": "base",
       "handler": "rpcCommsUserToken",
@@ -12686,6 +12740,12 @@
                   "type": "object"
                 },
                 "storeFinalToman": {},
+                "subscriptionMethods": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "tagDiscountPercent": {
                   "type": "integer"
                 },
@@ -18820,6 +18880,7 @@
         "PRIZE_ALREADY_CLAIMED",
         "PRIZE_ALREADY_OWNED",
         "PRIZE_OWNER_MISMATCH",
+        "TASK_EXPIRED",
         "TASK_HAS_NO_PRIZE",
         "TASK_NOT_COMPLETED",
         "TASK_NOT_FOUND"
@@ -19202,6 +19263,7 @@
         "PRIZE_ALREADY_CLAIMED",
         "PRIZE_ALREADY_OWNED",
         "PRIZE_OWNER_MISMATCH",
+        "TASK_EXPIRED",
         "TASK_HAS_NO_PRIZE",
         "TASK_NOT_COMPLETED",
         "TASK_NOT_FOUND"
@@ -19274,6 +19336,18 @@
               "orderMode": {
                 "type": "string"
               },
+              "period": {
+                "type": "null"
+              },
+              "periodEndsAt": {
+                "type": "null"
+              },
+              "periodStartsAt": {
+                "type": "null"
+              },
+              "periodUnclaimed": {
+                "type": "string"
+              },
               "reason": {
                 "type": "string"
               },
@@ -19284,6 +19358,10 @@
               "tasks": {},
               "total": {
                 "type": "integer"
+              },
+              "unclaimed": {
+                "items": {},
+                "type": "array"
               }
             },
             "type": "object"
@@ -19376,6 +19454,18 @@
               "orderMode": {
                 "type": "string"
               },
+              "period": {
+                "type": "null"
+              },
+              "periodEndsAt": {
+                "type": "null"
+              },
+              "periodStartsAt": {
+                "type": "null"
+              },
+              "periodUnclaimed": {
+                "type": "string"
+              },
               "reason": {
                 "type": "string"
               },
@@ -19386,6 +19476,10 @@
               "tasks": {},
               "total": {
                 "type": "integer"
+              },
+              "unclaimed": {
+                "items": {},
+                "type": "array"
               }
             },
             "type": "object"
@@ -19486,6 +19580,18 @@
                   "type": "boolean"
                 },
                 "orderMode": {
+                  "type": "string"
+                },
+                "period": {
+                  "type": "null"
+                },
+                "periodEndsAt": {
+                  "type": "null"
+                },
+                "periodStartsAt": {
+                  "type": "null"
+                },
+                "periodUnclaimed": {
                   "type": "string"
                 },
                 "reason": {
@@ -19635,6 +19741,90 @@
                 },
                 "total": {
                   "type": "integer"
+                },
+                "unclaimed": {
+                  "items": {
+                    "properties": {
+                      "categoryKey": {},
+                      "children": {
+                        "items": {
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "claimId": {
+                        "type": "string"
+                      },
+                      "claimable": {},
+                      "claimedAt": {},
+                      "completedAt": {},
+                      "completions": {},
+                      "condition": {},
+                      "dependsOn": {
+                        "items": {
+                          "properties": {
+                            "done": {
+                              "type": "integer"
+                            },
+                            "id": {},
+                            "key": {},
+                            "name": {}
+                          },
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "description": {},
+                      "error": {
+                        "type": "string"
+                      },
+                      "expiresAt": {},
+                      "grantMode": {},
+                      "groupId": {
+                        "type": "string"
+                      },
+                      "groupKey": {},
+                      "iconUrl": {},
+                      "id": {},
+                      "isActive": {
+                        "type": "boolean"
+                      },
+                      "key": {},
+                      "maxCompletions": {},
+                      "metric": {},
+                      "name": {},
+                      "nextAt": {},
+                      "parentId": {
+                        "type": "string"
+                      },
+                      "parentKey": {},
+                      "pending": {},
+                      "periodEndsAt": {},
+                      "prize": {},
+                      "progress": {},
+                      "reason": {},
+                      "repeat": {},
+                      "repeatMinutes": {},
+                      "scope": {},
+                      "state": {},
+                      "status": {
+                        "type": "string"
+                      },
+                      "tags": {},
+                      "target": {},
+                      "value": {},
+                      "valueMax": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "valueMin": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
                 }
               },
               "type": "object"
@@ -19778,6 +19968,12 @@
             "type": "array"
           },
           "lang": {
+            "type": "string"
+          },
+          "monthCalendar": {
+            "type": "string"
+          },
+          "now": {
             "type": "string"
           },
           "ready": {
@@ -20113,6 +20309,131 @@
             "type": "string"
           },
           "room": {}
+        },
+        "type": "object"
+      },
+      "errors": [],
+      "projects": [
+        "rakhtkan"
+      ]
+    },
+    {
+      "id": "flickkick_presenter",
+      "module": "flickkick",
+      "handler": "rpcPresenter",
+      "source": "integrations/flickkick/presenter.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {},
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "animations": {},
+          "enabled": {
+            "type": "boolean"
+          },
+          "events": {},
+          "lang": {
+            "type": "string"
+          },
+          "lines": {
+            "additionalProperties": {
+              "items": {
+                "properties": {
+                  "animation": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "soundUrl": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "weight": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "notModified": {
+            "type": "boolean"
+          },
+          "presenter": {
+            "properties": {
+              "avatarUrl": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "settings": {
+            "properties": {
+              "avoidRepeat": {},
+              "maxQueue": {},
+              "showText": {},
+              "volume": {}
+            },
+            "type": "object"
+          },
+          "states": {
+            "items": {
+              "properties": {
+                "conditions": {
+                  "items": {
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "op": {
+                        "type": "string"
+                      },
+                      "value": {}
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "version": {
+            "type": "string"
+          }
         },
         "type": "object"
       },
@@ -22689,6 +23010,265 @@
       ]
     },
     {
+      "id": "pp_heli_adopt",
+      "module": "pp",
+      "handler": "rpcHeliAdopt",
+      "source": "integrations/pp/heli.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {
+          "helicopters": {
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "levels": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "paint": {
+                  "type": "string"
+                },
+                "parts": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "selected": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "adopted": {
+            "type": "boolean"
+          },
+          "alreadyAdopted": {
+            "type": "boolean"
+          },
+          "equipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "granted": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "price": {}
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "helicopters": {
+            "items": {
+              "properties": {
+                "canUnlockEarly": {
+                  "type": "boolean"
+                },
+                "equipped": {
+                  "type": "boolean"
+                },
+                "forSale": {
+                  "type": "boolean"
+                },
+                "gameId": {
+                  "type": "string"
+                },
+                "itemId": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {},
+                "owned": {
+                  "type": "boolean"
+                },
+                "paint": {
+                  "type": "string"
+                },
+                "paintDefault": {
+                  "type": "boolean"
+                },
+                "price": {},
+                "slots": {
+                  "items": {},
+                  "type": "array"
+                },
+                "starter": {
+                  "type": "boolean"
+                },
+                "stats": {},
+                "unlockLevel": {
+                  "type": "integer"
+                },
+                "unlockPrices": {},
+                "unlocked": {
+                  "type": "boolean"
+                },
+                "unlockedEarly": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "string"
+          },
+          "serverTime": {
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "value": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "HELICOPTERS_OFF",
+        "ITEM_NOT_FOUND",
+        "TOO_MANY_HELICOPTERS",
+        "TOO_MANY_PARTS"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "pp_heli_list",
+      "module": "pp",
+      "handler": "rpcHeliList",
+      "source": "integrations/pp/heli.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {
+          "helicopterKey": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "adopted": {
+            "type": "boolean"
+          },
+          "helicopters": {
+            "items": {
+              "properties": {
+                "canUnlockEarly": {
+                  "type": "boolean"
+                },
+                "equipped": {
+                  "type": "boolean"
+                },
+                "forSale": {
+                  "type": "boolean"
+                },
+                "gameId": {
+                  "type": "string"
+                },
+                "itemId": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {},
+                "owned": {
+                  "type": "boolean"
+                },
+                "paint": {
+                  "type": "string"
+                },
+                "paintDefault": {
+                  "type": "boolean"
+                },
+                "price": {},
+                "slots": {
+                  "items": {},
+                  "type": "array"
+                },
+                "starter": {
+                  "type": "boolean"
+                },
+                "stats": {},
+                "unlockLevel": {
+                  "type": "integer"
+                },
+                "unlockPrices": {},
+                "unlocked": {
+                  "type": "boolean"
+                },
+                "unlockedEarly": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "selected": {
+            "type": "string"
+          },
+          "serverTime": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "HELICOPTERS_OFF",
+        "ITEM_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
       "id": "pp_local_state",
       "module": "pp",
       "handler": "rpcLocalState",
@@ -23729,6 +24309,856 @@
         "rakhtkan",
         "soltan",
         "viralvanguard"
+      ]
+    },
+    {
+      "id": "publication_collection_get",
+      "module": "publication",
+      "handler": "rpcCollectionGet",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "collectionId": {
+            "type": "string"
+          },
+          "knownVersion": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "collection": {
+            "properties": {
+              "cacheSeconds": {
+                "type": "integer"
+              },
+              "collectionId": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "items": {
+                  "properties": {
+                    "action": {
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "type": {},
+                        "url": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "contentId": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "file": {},
+                    "files": {
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "mediaClass": {
+                      "type": "string"
+                    },
+                    "sprite": {
+                      "properties": {
+                        "pivotX": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "pivotY": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "pixelsPerUnit": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "video": {
+                      "properties": {
+                        "aspect": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "autoplay": {
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "loop": {
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "muted": {
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "playOnVisible": {
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "playbackSpeed": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "restartOnShow": {
+                          "nullable": true,
+                          "type": "boolean"
+                        },
+                        "volume": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "mediaClass": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "offlinePolicy": {
+                "type": "string"
+              },
+              "rotation": {
+                "type": "string"
+              },
+              "sizeClass": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "collectionId": {
+            "type": "string"
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "COLLECTION_NOT_FOUND",
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "publication_collection_item",
+      "module": "publication",
+      "handler": "rpcCollectionItem",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "collectionId": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "known": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "collectionId": {
+            "type": "string"
+          },
+          "collectionVersion": {
+            "type": "string"
+          },
+          "content": {
+            "properties": {
+              "action": {
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "contentId": {
+                "type": "string"
+              },
+              "endsAt": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "file": {},
+              "files": {
+                "properties": {},
+                "type": "object"
+              },
+              "label": {
+                "type": "string"
+              },
+              "mediaClass": {
+                "type": "string"
+              },
+              "sprite": {
+                "properties": {
+                  "pivotX": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "pivotY": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "pixelsPerUnit": {
+                    "nullable": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "title": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "video": {
+                "properties": {
+                  "aspect": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "autoplay": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "loop": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "muted": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "playOnVisible": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "playbackSpeed": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "restartOnShow": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "volume": {
+                    "nullable": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "contentId": {
+            "type": "null"
+          },
+          "contentVersion": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "title": {
+            "type": "null"
+          },
+          "unchanged": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "COLLECTION_NOT_FOUND",
+        "INVALID_INDEX",
+        "INVALID_MODE",
+        "TOO_MANY_KNOWN",
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "publication_collections",
+      "module": "publication",
+      "handler": "rpcCollections",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "knownVersion": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "collections": {
+            "items": {
+              "properties": {
+                "cacheSeconds": {
+                  "type": "integer"
+                },
+                "collectionId": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "items": {
+                  "items": {
+                    "properties": {
+                      "action": {
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "type": {},
+                          "url": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "contentId": {
+                        "type": "string"
+                      },
+                      "endsAt": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "file": {},
+                      "files": {
+                        "properties": {},
+                        "type": "object"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "mediaClass": {
+                        "type": "string"
+                      },
+                      "sprite": {
+                        "properties": {
+                          "pivotX": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "pivotY": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "pixelsPerUnit": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "video": {
+                        "properties": {
+                          "aspect": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "autoplay": {
+                            "nullable": true,
+                            "type": "boolean"
+                          },
+                          "loop": {
+                            "nullable": true,
+                            "type": "boolean"
+                          },
+                          "muted": {
+                            "nullable": true,
+                            "type": "boolean"
+                          },
+                          "playOnVisible": {
+                            "nullable": true,
+                            "type": "boolean"
+                          },
+                          "playbackSpeed": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "restartOnShow": {
+                            "nullable": true,
+                            "type": "boolean"
+                          },
+                          "volume": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "mediaClass": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "offlinePolicy": {
+                  "type": "string"
+                },
+                "rotation": {
+                  "type": "string"
+                },
+                "sizeClass": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "publication_content_click",
+      "module": "publication",
+      "handler": "rpcContentClick",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "collectionId": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "action": {},
+          "contentId": {
+            "type": "string"
+          },
+          "counted": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "CONTENT_NOT_AVAILABLE",
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "publication_content_get",
+      "module": "publication",
+      "handler": "rpcContentGet",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "contentId": {
+            "type": "string"
+          },
+          "knownVersion": {
+            "type": "integer"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "content": {
+            "properties": {
+              "action": {
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {},
+                  "url": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "contentId": {
+                "type": "string"
+              },
+              "endsAt": {
+                "format": "date-time",
+                "nullable": true,
+                "type": "string"
+              },
+              "file": {},
+              "files": {
+                "properties": {},
+                "type": "object"
+              },
+              "label": {
+                "type": "string"
+              },
+              "mediaClass": {
+                "type": "string"
+              },
+              "sprite": {
+                "properties": {
+                  "pivotX": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "pivotY": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "pixelsPerUnit": {
+                    "nullable": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "title": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "video": {
+                "properties": {
+                  "aspect": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "autoplay": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "loop": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "muted": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "playOnVisible": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "playbackSpeed": {
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "restartOnShow": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "volume": {
+                    "nullable": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "CONTENT_NOT_AVAILABLE",
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "publication_content_view",
+      "module": "publication",
+      "handler": "rpcContentView",
+      "source": "integrations/publication/media.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "items": {
+            "items": {
+              "properties": {
+                "collectionId": {
+                  "type": "string"
+                },
+                "contentId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "counted": {
+            "items": {
+              "properties": {
+                "collectionId": {
+                  "type": "string"
+                },
+                "contentId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "unique": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "day": {
+            "type": "string"
+          },
+          "skipped": {
+            "items": {
+              "properties": {
+                "collectionId": {},
+                "contentId": {},
+                "reason": {
+                  "type": "string"
+                },
+                "title": {}
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "CONTENT_NOT_AVAILABLE",
+        "INVALID_ITEMS",
+        "TOO_MANY_REQUESTS",
+        "USER_NOT_FOUND"
+      ],
+      "projects": [
+        "pp"
       ]
     },
     {
@@ -25295,6 +26725,128 @@
         "rakhtkan",
         "soltan",
         "viralvanguard"
+      ]
+    },
+    {
+      "id": "publication_shad_login",
+      "module": "publication",
+      "handler": "rpcShadLogin",
+      "source": "integrations/publication/shad.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {
+          "link": {
+            "type": "boolean"
+          },
+          "ssoLinkId": {
+            "type": "string"
+          },
+          "userHash": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "expiresAt": {},
+          "linked": {
+            "type": "boolean"
+          },
+          "loginKey": {
+            "type": "string"
+          },
+          "profile": {
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "token": {},
+          "userId": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "ACCOUNT_DISABLED",
+        "ACCOUNT_HAS_SHAD",
+        "SSO_BAD_REQUEST",
+        "SSO_DISABLED",
+        "SSO_LINK_EXPIRED",
+        "SSO_LINK_NOT_ALLOWED",
+        "SSO_NOT_CONFIGURED",
+        "SSO_PROVIDER_ERROR",
+        "SSO_ROLE_NOT_ALLOWED"
+      ],
+      "projects": [
+        "nakama-farsi",
+        "pp",
+        "rakhtkan"
+      ]
+    },
+    {
+      "id": "publication_shad_status",
+      "module": "publication",
+      "handler": "rpcShadStatus",
+      "source": "integrations/publication/shad.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "codeModeFormat": "code",
+      "request": {
+        "properties": {},
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "profile": {
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "lastName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [],
+      "projects": [
+        "nakama-farsi",
+        "pp",
+        "rakhtkan"
       ]
     },
     {

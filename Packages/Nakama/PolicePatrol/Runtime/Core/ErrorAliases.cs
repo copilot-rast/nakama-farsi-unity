@@ -58,6 +58,7 @@ namespace PolicePatrol.Sdk
             ["REQUEST_ID_REUSED"] = "INVENTORY_REQUEST_ID_REUSED",
             ["ANALYTICS_BUSY"] = "INVENTORY_BUSY_TRY_AGAIN",
             ["PART_VEHICLE_NOT_OWNED"] = "INVENTORY_PART_VEHICLE_NOT_OWNED",
+            ["PART_HELICOPTER_NOT_OWNED"] = "INVENTORY_PART_HELICOPTER_NOT_OWNED",
         };
 
         public static readonly IReadOnlyDictionary<string, string> Stages = new Dictionary<string, string>(StringComparer.Ordinal)

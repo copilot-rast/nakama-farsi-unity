@@ -217,6 +217,7 @@ namespace NakamaFarsi.Sdk.Generated
         public const string CombatraceMissions = "combatrace_missions";
         public const string CombatraceProfile = "combatrace_profile";
         public const string CombatraceTaskClaim = "combatrace_task_claim";
+        public const string CommsPeer = "comms_peer";
         public const string CommsUserToken = "comms_user_token";
         public const string ContentCatalog = "content_catalog";
         public const string CupGet = "cup_get";
@@ -311,6 +312,7 @@ namespace NakamaFarsi.Sdk.Generated
         public const string FlickkickFriendCancel = "flickkick_friend_cancel";
         public const string FlickkickFriendCreate = "flickkick_friend_create";
         public const string FlickkickFriendJoin = "flickkick_friend_join";
+        public const string FlickkickPresenter = "flickkick_presenter";
         public const string InsightsConfig = "insights_config";
         public const string InsightsHeatmap = "insights_heatmap";
         public const string InsightsSend = "insights_send";
@@ -332,6 +334,8 @@ namespace NakamaFarsi.Sdk.Generated
         public const string PpCarAdopt = "pp_car_adopt";
         public const string PpCarCondition = "pp_car_condition";
         public const string PpCarReport = "pp_car_report";
+        public const string PpHeliAdopt = "pp_heli_adopt";
+        public const string PpHeliList = "pp_heli_list";
         public const string PpLocalState = "pp_local_state";
         public const string PpServiceFinish = "pp_service_finish";
         public const string PpServiceStart = "pp_service_start";
@@ -351,6 +355,12 @@ namespace NakamaFarsi.Sdk.Generated
         public const string PublicationBannerClick = "publication_banner_click";
         public const string PublicationBannerView = "publication_banner_view";
         public const string PublicationBanners = "publication_banners";
+        public const string PublicationCollectionGet = "publication_collection_get";
+        public const string PublicationCollectionItem = "publication_collection_item";
+        public const string PublicationCollections = "publication_collections";
+        public const string PublicationContentClick = "publication_content_click";
+        public const string PublicationContentGet = "publication_content_get";
+        public const string PublicationContentView = "publication_content_view";
         public const string PublicationFaqList = "publication_faq_list";
         public const string PublicationInbox = "publication_inbox";
         public const string PublicationInboxClaim = "publication_inbox_claim";
@@ -374,6 +384,8 @@ namespace NakamaFarsi.Sdk.Generated
         public const string PublicationPushDevices = "publication_push_devices";
         public const string PublicationPushRegister = "publication_push_register";
         public const string PublicationPushUnregister = "publication_push_unregister";
+        public const string PublicationShadLogin = "publication_shad_login";
+        public const string PublicationShadStatus = "publication_shad_status";
         public const string PublicationSponsorClick = "publication_sponsor_click";
         public const string PublicationSponsorView = "publication_sponsor_view";
         public const string PublicationSponsors = "publication_sponsors";
@@ -1210,6 +1222,12 @@ namespace NakamaFarsi.Sdk.Generated
         {
             request = request ?? new BaseUsersGetRequest();
             return RpcInvoke.CallAsync<BaseUsersGetResponse>(_c, RpcIds.BaseUsersGet, request, ReadCall, ct);
+        }
+
+        public Task<CommsPeerResponse> CommsPeerAsync(CommsPeerRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new CommsPeerRequest();
+            return RpcInvoke.CallAsync<CommsPeerResponse>(_c, RpcIds.CommsPeer, request, WriteCall, ct);
         }
 
         public Task<CommsUserTokenResponse> CommsUserTokenAsync(CommsUserTokenRequest request = null, CancellationToken ct = default)
@@ -2533,6 +2551,12 @@ namespace NakamaFarsi.Sdk.Generated
             request = request ?? new FlickkickFriendJoinRequest();
             return RpcInvoke.CallAsync<FlickkickFriendJoinResponse>(_c, RpcIds.FlickkickFriendJoin, request, WriteCall, ct);
         }
+
+        public Task<FlickkickPresenterResponse> PresenterAsync(FlickkickPresenterRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new FlickkickPresenterRequest();
+            return RpcInvoke.CallAsync<FlickkickPresenterResponse>(_c, RpcIds.FlickkickPresenter, request, WriteCall, ct);
+        }
     }
 
     public sealed partial class InsightsRpcs
@@ -2785,6 +2809,18 @@ namespace NakamaFarsi.Sdk.Generated
             return RpcInvoke.CallAsync<PpCarReportResponse>(_c, RpcIds.PpCarReport, request, WriteCall, ct);
         }
 
+        public Task<PpHeliAdoptResponse> HeliAdoptAsync(PpHeliAdoptRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PpHeliAdoptRequest();
+            return RpcInvoke.CallAsync<PpHeliAdoptResponse>(_c, RpcIds.PpHeliAdopt, request, WriteCall, ct);
+        }
+
+        public Task<PpHeliListResponse> HeliListAsync(PpHeliListRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PpHeliListRequest();
+            return RpcInvoke.CallAsync<PpHeliListResponse>(_c, RpcIds.PpHeliList, request, ReadCall, ct);
+        }
+
         public Task<PpLocalStateResponse> LocalStateAsync(PpLocalStateRequest request = null, CancellationToken ct = default)
         {
             request = request ?? new PpLocalStateRequest();
@@ -2936,6 +2972,72 @@ namespace NakamaFarsi.Sdk.Generated
             }
 
             return RpcInvoke.CallAsync<PublicationBannersResponse>(_c, RpcIds.PublicationBanners, request, ReadCall, ct);
+        }
+
+        public Task<PublicationCollectionGetResponse> CollectionGetAsync(PublicationCollectionGetRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationCollectionGetRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationCollectionGetResponse>(_c, RpcIds.PublicationCollectionGet, request, ReadCall, ct);
+        }
+
+        public Task<PublicationCollectionItemResponse> CollectionItemAsync(PublicationCollectionItemRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationCollectionItemRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationCollectionItemResponse>(_c, RpcIds.PublicationCollectionItem, request, WriteCall, ct);
+        }
+
+        public Task<PublicationCollectionsResponse> CollectionsAsync(PublicationCollectionsRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationCollectionsRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationCollectionsResponse>(_c, RpcIds.PublicationCollections, request, WriteCall, ct);
+        }
+
+        public Task<PublicationContentClickResponse> ContentClickAsync(PublicationContentClickRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationContentClickRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationContentClickResponse>(_c, RpcIds.PublicationContentClick, request, WriteCall, ct);
+        }
+
+        public Task<PublicationContentGetResponse> ContentGetAsync(PublicationContentGetRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationContentGetRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationContentGetResponse>(_c, RpcIds.PublicationContentGet, request, ReadCall, ct);
+        }
+
+        public Task<PublicationContentViewResponse> ContentViewAsync(PublicationContentViewRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationContentViewRequest();
+            if (request.Lang == null)
+            {
+                request.Lang = _c.Language;
+            }
+
+            return RpcInvoke.CallAsync<PublicationContentViewResponse>(_c, RpcIds.PublicationContentView, request, WriteCall, ct);
         }
 
         public Task<PublicationFaqListResponse> FaqListAsync(PublicationFaqListRequest request = null, CancellationToken ct = default)
@@ -3124,6 +3226,18 @@ namespace NakamaFarsi.Sdk.Generated
         {
             request = request ?? new PublicationPushUnregisterRequest();
             return RpcInvoke.CallAsync<PublicationPushUnregisterResponse>(_c, RpcIds.PublicationPushUnregister, request, WriteCall, ct);
+        }
+
+        public Task<PublicationShadLoginResponse> ShadLoginAsync(PublicationShadLoginRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationShadLoginRequest();
+            return RpcInvoke.CallAsync<PublicationShadLoginResponse>(_c, RpcIds.PublicationShadLogin, request, WriteCall, ct);
+        }
+
+        public Task<PublicationShadStatusResponse> ShadStatusAsync(PublicationShadStatusRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PublicationShadStatusRequest();
+            return RpcInvoke.CallAsync<PublicationShadStatusResponse>(_c, RpcIds.PublicationShadStatus, request, ReadCall, ct);
         }
 
         public Task<PublicationSponsorClickResponse> SponsorClickAsync(PublicationSponsorClickRequest request = null, CancellationToken ct = default)
@@ -11455,6 +11569,36 @@ namespace NakamaFarsi.Sdk.Generated
         public IDictionary<string, JToken> Extra { get; set; }
     }
 
+    public sealed class CommsPeerRequest
+    {
+        [JsonProperty("userId")]
+        public string UserId { get; set; }
+    }
+
+    public sealed class CommsPeerResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("conversationId")]
+        public string ConversationId { get; set; }
+
+        [JsonProperty("enabled")]
+        public bool? Enabled { get; set; }
+
+        [JsonProperty("linked")]
+        public bool? Linked { get; set; }
+
+        [JsonProperty("reason")]
+        public string Reason { get; set; }
+
+        [JsonProperty("space")]
+        public string Space { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
     public sealed class CommsUserTokenRequest
     {
     }
@@ -14490,6 +14634,9 @@ namespace NakamaFarsi.Sdk.Generated
 
             [JsonProperty("storeFinalToman")]
             public JToken StoreFinalToman { get; set; }
+
+            [JsonProperty("subscriptionMethods")]
+            public List<string> SubscriptionMethods { get; set; }
 
             [JsonProperty("tagDiscountPercent")]
             public long? TagDiscountPercent { get; set; }
@@ -20669,6 +20816,18 @@ namespace NakamaFarsi.Sdk.Generated
             [JsonProperty("orderMode")]
             public string OrderMode { get; set; }
 
+            [JsonProperty("period")]
+            public JToken Period { get; set; }
+
+            [JsonProperty("periodEndsAt")]
+            public JToken PeriodEndsAt { get; set; }
+
+            [JsonProperty("periodStartsAt")]
+            public JToken PeriodStartsAt { get; set; }
+
+            [JsonProperty("periodUnclaimed")]
+            public string PeriodUnclaimed { get; set; }
+
             [JsonProperty("reason")]
             public string Reason { get; set; }
 
@@ -20683,6 +20842,9 @@ namespace NakamaFarsi.Sdk.Generated
 
             [JsonProperty("total")]
             public long? Total { get; set; }
+
+            [JsonProperty("unclaimed")]
+            public List<JToken> Unclaimed { get; set; }
 
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
@@ -20768,6 +20930,18 @@ namespace NakamaFarsi.Sdk.Generated
             [JsonProperty("orderMode")]
             public string OrderMode { get; set; }
 
+            [JsonProperty("period")]
+            public JToken Period { get; set; }
+
+            [JsonProperty("periodEndsAt")]
+            public JToken PeriodEndsAt { get; set; }
+
+            [JsonProperty("periodStartsAt")]
+            public JToken PeriodStartsAt { get; set; }
+
+            [JsonProperty("periodUnclaimed")]
+            public string PeriodUnclaimed { get; set; }
+
             [JsonProperty("reason")]
             public string Reason { get; set; }
 
@@ -20782,6 +20956,9 @@ namespace NakamaFarsi.Sdk.Generated
 
             [JsonProperty("total")]
             public long? Total { get; set; }
+
+            [JsonProperty("unclaimed")]
+            public List<JToken> Unclaimed { get; set; }
 
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
@@ -20810,6 +20987,12 @@ namespace NakamaFarsi.Sdk.Generated
 
         [JsonProperty("lang")]
         public string Lang { get; set; }
+
+        [JsonProperty("monthCalendar")]
+        public string MonthCalendar { get; set; }
+
+        [JsonProperty("now")]
+        public string Now { get; set; }
 
         [JsonProperty("ready")]
         public long? Ready { get; set; }
@@ -20873,6 +21056,18 @@ namespace NakamaFarsi.Sdk.Generated
             [JsonProperty("orderMode")]
             public string OrderMode { get; set; }
 
+            [JsonProperty("period")]
+            public JToken Period { get; set; }
+
+            [JsonProperty("periodEndsAt")]
+            public JToken PeriodEndsAt { get; set; }
+
+            [JsonProperty("periodStartsAt")]
+            public JToken PeriodStartsAt { get; set; }
+
+            [JsonProperty("periodUnclaimed")]
+            public string PeriodUnclaimed { get; set; }
+
             [JsonProperty("reason")]
             public string Reason { get; set; }
 
@@ -20887,6 +21082,9 @@ namespace NakamaFarsi.Sdk.Generated
 
             [JsonProperty("total")]
             public long? Total { get; set; }
+
+            [JsonProperty("unclaimed")]
+            public List<UnclaimedItem> Unclaimed { get; set; }
 
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
@@ -21047,6 +21245,150 @@ namespace NakamaFarsi.Sdk.Generated
 
                     [JsonProperty("name")]
                     public string Name { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+            }
+
+            public sealed class UnclaimedItem
+            {
+                [JsonProperty("categoryKey")]
+                public JToken CategoryKey { get; set; }
+
+                [JsonProperty("children")]
+                public List<JObject> Children { get; set; }
+
+                [JsonProperty("claimId")]
+                public string ClaimId { get; set; }
+
+                [JsonProperty("claimable")]
+                public JToken Claimable { get; set; }
+
+                [JsonProperty("claimedAt")]
+                public JToken ClaimedAt { get; set; }
+
+                [JsonProperty("completedAt")]
+                public JToken CompletedAt { get; set; }
+
+                [JsonProperty("completions")]
+                public JToken Completions { get; set; }
+
+                [JsonProperty("condition")]
+                public JToken Condition { get; set; }
+
+                [JsonProperty("dependsOn")]
+                public List<DependsOnItem> DependsOn { get; set; }
+
+                [JsonProperty("description")]
+                public JToken Description { get; set; }
+
+                [JsonProperty("error")]
+                public string Error { get; set; }
+
+                [JsonProperty("expiresAt")]
+                public JToken ExpiresAt { get; set; }
+
+                [JsonProperty("grantMode")]
+                public JToken GrantMode { get; set; }
+
+                [JsonProperty("groupId")]
+                public string GroupId { get; set; }
+
+                [JsonProperty("groupKey")]
+                public JToken GroupKey { get; set; }
+
+                [JsonProperty("iconUrl")]
+                public JToken IconUrl { get; set; }
+
+                [JsonProperty("id")]
+                public JToken Id { get; set; }
+
+                [JsonProperty("isActive")]
+                public bool? IsActive { get; set; }
+
+                [JsonProperty("key")]
+                public JToken Key { get; set; }
+
+                [JsonProperty("maxCompletions")]
+                public JToken MaxCompletions { get; set; }
+
+                [JsonProperty("metric")]
+                public JToken Metric { get; set; }
+
+                [JsonProperty("name")]
+                public JToken Name { get; set; }
+
+                [JsonProperty("nextAt")]
+                public JToken NextAt { get; set; }
+
+                [JsonProperty("parentId")]
+                public string ParentId { get; set; }
+
+                [JsonProperty("parentKey")]
+                public JToken ParentKey { get; set; }
+
+                [JsonProperty("pending")]
+                public JToken Pending { get; set; }
+
+                [JsonProperty("periodEndsAt")]
+                public JToken PeriodEndsAt { get; set; }
+
+                [JsonProperty("prize")]
+                public JToken Prize { get; set; }
+
+                [JsonProperty("progress")]
+                public JToken Progress { get; set; }
+
+                [JsonProperty("reason")]
+                public JToken Reason { get; set; }
+
+                [JsonProperty("repeat")]
+                public JToken Repeat { get; set; }
+
+                [JsonProperty("repeatMinutes")]
+                public JToken RepeatMinutes { get; set; }
+
+                [JsonProperty("scope")]
+                public JToken Scope { get; set; }
+
+                [JsonProperty("state")]
+                public JToken State { get; set; }
+
+                [JsonProperty("status")]
+                public string Status { get; set; }
+
+                [JsonProperty("tags")]
+                public JToken Tags { get; set; }
+
+                [JsonProperty("target")]
+                public JToken Target { get; set; }
+
+                [JsonProperty("value")]
+                public JToken Value { get; set; }
+
+                [JsonProperty("valueMax")]
+                public double? ValueMax { get; set; }
+
+                [JsonProperty("valueMin")]
+                public double? ValueMin { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+
+                public sealed class DependsOnItem
+                {
+                    [JsonProperty("done")]
+                    public long? Done { get; set; }
+
+                    [JsonProperty("id")]
+                    public JToken Id { get; set; }
+
+                    [JsonProperty("key")]
+                    public JToken Key { get; set; }
+
+                    [JsonProperty("name")]
+                    public JToken Name { get; set; }
 
                     [JsonExtensionData]
                     public IDictionary<string, JToken> Extra { get; set; }
@@ -21521,6 +21863,124 @@ namespace NakamaFarsi.Sdk.Generated
 
         [JsonExtensionData]
         public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class FlickkickPresenterRequest
+    {
+    }
+
+    public sealed class FlickkickPresenterResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("animations")]
+        public JToken Animations { get; set; }
+
+        [JsonProperty("enabled")]
+        public bool? Enabled { get; set; }
+
+        [JsonProperty("events")]
+        public JToken Events { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("lines")]
+        public JObject Lines { get; set; }
+
+        [JsonProperty("notModified")]
+        public bool? NotModified { get; set; }
+
+        [JsonProperty("presenter")]
+        public PresenterData Presenter { get; set; }
+
+        [JsonProperty("reason")]
+        public string Reason { get; set; }
+
+        [JsonProperty("settings")]
+        public SettingsData Settings { get; set; }
+
+        [JsonProperty("states")]
+        public List<StatesItem> States { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class PresenterData
+        {
+            [JsonProperty("avatarUrl")]
+            public string AvatarUrl { get; set; }
+
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+
+        public sealed class SettingsData
+        {
+            [JsonProperty("avoidRepeat")]
+            public JToken AvoidRepeat { get; set; }
+
+            [JsonProperty("maxQueue")]
+            public JToken MaxQueue { get; set; }
+
+            [JsonProperty("showText")]
+            public JToken ShowText { get; set; }
+
+            [JsonProperty("volume")]
+            public JToken Volume { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+
+        public sealed class StatesItem
+        {
+            [JsonProperty("conditions")]
+            public List<ConditionsItem> Conditions { get; set; }
+
+            [JsonProperty("event")]
+            public string Event { get; set; }
+
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonProperty("priority")]
+            public long? Priority { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+
+            public sealed class ConditionsItem
+            {
+                [JsonProperty("field")]
+                public string Field { get; set; }
+
+                [JsonProperty("op")]
+                public string Op { get; set; }
+
+                [JsonProperty("value")]
+                public JToken Value { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+        }
     }
 
     public sealed class InsightsConfigRequest
@@ -24010,6 +24470,249 @@ namespace NakamaFarsi.Sdk.Generated
         }
     }
 
+    public sealed class PpHeliAdoptRequest
+    {
+        [JsonProperty("helicopters")]
+        public List<HelicoptersItem> Helicopters { get; set; }
+
+        [JsonProperty("selected")]
+        public string Selected { get; set; }
+
+        public sealed class HelicoptersItem
+        {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("levels")]
+            public JObject Levels { get; set; }
+
+            [JsonProperty("paint")]
+            public string Paint { get; set; }
+
+            [JsonProperty("parts")]
+            public List<string> Parts { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PpHeliAdoptResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("adopted")]
+        public bool? Adopted { get; set; }
+
+        [JsonProperty("alreadyAdopted")]
+        public bool? AlreadyAdopted { get; set; }
+
+        [JsonProperty("equipped")]
+        public List<string> Equipped { get; set; }
+
+        [JsonProperty("granted")]
+        public List<GrantedItem> Granted { get; set; }
+
+        [JsonProperty("helicopters")]
+        public List<HelicoptersItem> Helicopters { get; set; }
+
+        [JsonProperty("mode")]
+        public string Mode { get; set; }
+
+        [JsonProperty("selected")]
+        public string Selected { get; set; }
+
+        [JsonProperty("serverTime")]
+        public string ServerTime { get; set; }
+
+        [JsonProperty("skipped")]
+        public List<SkippedItem> Skipped { get; set; }
+
+        [JsonProperty("value")]
+        public long? Value { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class GrantedItem
+        {
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("kind")]
+            public string Kind { get; set; }
+
+            [JsonProperty("parent")]
+            public string Parent { get; set; }
+
+            [JsonProperty("price")]
+            public JToken Price { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+
+        public sealed class HelicoptersItem
+        {
+            [JsonProperty("canUnlockEarly")]
+            public bool? CanUnlockEarly { get; set; }
+
+            [JsonProperty("equipped")]
+            public bool? Equipped { get; set; }
+
+            [JsonProperty("forSale")]
+            public bool? ForSale { get; set; }
+
+            [JsonProperty("gameId")]
+            public string GameId { get; set; }
+
+            [JsonProperty("itemId")]
+            public string ItemId { get; set; }
+
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("name")]
+            public JToken Name { get; set; }
+
+            [JsonProperty("owned")]
+            public bool? Owned { get; set; }
+
+            [JsonProperty("paint")]
+            public string Paint { get; set; }
+
+            [JsonProperty("paintDefault")]
+            public bool? PaintDefault { get; set; }
+
+            [JsonProperty("price")]
+            public JToken Price { get; set; }
+
+            [JsonProperty("slots")]
+            public List<JToken> Slots { get; set; }
+
+            [JsonProperty("starter")]
+            public bool? Starter { get; set; }
+
+            [JsonProperty("stats")]
+            public JToken Stats { get; set; }
+
+            [JsonProperty("unlockLevel")]
+            public long? UnlockLevel { get; set; }
+
+            [JsonProperty("unlockPrices")]
+            public JToken UnlockPrices { get; set; }
+
+            [JsonProperty("unlocked")]
+            public bool? Unlocked { get; set; }
+
+            [JsonProperty("unlockedEarly")]
+            public bool? UnlockedEarly { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+
+        public sealed class SkippedItem
+        {
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("reason")]
+            public string Reason { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PpHeliListRequest
+    {
+        [JsonProperty("helicopterKey")]
+        public string HelicopterKey { get; set; }
+    }
+
+    public sealed class PpHeliListResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("adopted")]
+        public bool? Adopted { get; set; }
+
+        [JsonProperty("helicopters")]
+        public List<HelicoptersItem> Helicopters { get; set; }
+
+        [JsonProperty("selected")]
+        public string Selected { get; set; }
+
+        [JsonProperty("serverTime")]
+        public string ServerTime { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class HelicoptersItem
+        {
+            [JsonProperty("canUnlockEarly")]
+            public bool? CanUnlockEarly { get; set; }
+
+            [JsonProperty("equipped")]
+            public bool? Equipped { get; set; }
+
+            [JsonProperty("forSale")]
+            public bool? ForSale { get; set; }
+
+            [JsonProperty("gameId")]
+            public string GameId { get; set; }
+
+            [JsonProperty("itemId")]
+            public string ItemId { get; set; }
+
+            [JsonProperty("key")]
+            public string Key { get; set; }
+
+            [JsonProperty("name")]
+            public JToken Name { get; set; }
+
+            [JsonProperty("owned")]
+            public bool? Owned { get; set; }
+
+            [JsonProperty("paint")]
+            public string Paint { get; set; }
+
+            [JsonProperty("paintDefault")]
+            public bool? PaintDefault { get; set; }
+
+            [JsonProperty("price")]
+            public JToken Price { get; set; }
+
+            [JsonProperty("slots")]
+            public List<JToken> Slots { get; set; }
+
+            [JsonProperty("starter")]
+            public bool? Starter { get; set; }
+
+            [JsonProperty("stats")]
+            public JToken Stats { get; set; }
+
+            [JsonProperty("unlockLevel")]
+            public long? UnlockLevel { get; set; }
+
+            [JsonProperty("unlockPrices")]
+            public JToken UnlockPrices { get; set; }
+
+            [JsonProperty("unlocked")]
+            public bool? Unlocked { get; set; }
+
+            [JsonProperty("unlockedEarly")]
+            public bool? UnlockedEarly { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
     public sealed class PpLocalStateRequest
     {
         [JsonProperty("balances")]
@@ -25025,6 +25728,792 @@ namespace NakamaFarsi.Sdk.Generated
 
             [JsonProperty("sponsor")]
             public JToken Sponsor { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PublicationCollectionGetRequest
+    {
+        [JsonProperty("collectionId")]
+        public string CollectionId { get; set; }
+
+        [JsonProperty("knownVersion")]
+        public string KnownVersion { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+    }
+
+    public sealed class PublicationCollectionGetResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("collection")]
+        public CollectionData Collection { get; set; }
+
+        [JsonProperty("collectionId")]
+        public string CollectionId { get; set; }
+
+        [JsonProperty("unchanged")]
+        public bool? Unchanged { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class CollectionData
+        {
+            [JsonProperty("cacheSeconds")]
+            public long? CacheSeconds { get; set; }
+
+            [JsonProperty("collectionId")]
+            public string CollectionId { get; set; }
+
+            [JsonProperty("count")]
+            public long? Count { get; set; }
+
+            [JsonProperty("items")]
+            public List<ItemsItem> Items { get; set; }
+
+            [JsonProperty("mediaClass")]
+            public string MediaClass { get; set; }
+
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonProperty("offlinePolicy")]
+            public string OfflinePolicy { get; set; }
+
+            [JsonProperty("rotation")]
+            public string Rotation { get; set; }
+
+            [JsonProperty("sizeClass")]
+            public string SizeClass { get; set; }
+
+            [JsonProperty("version")]
+            public string Version { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+
+            public sealed class ItemsItem
+            {
+                [JsonProperty("action")]
+                public ActionData Action { get; set; }
+
+                [JsonProperty("contentId")]
+                public string ContentId { get; set; }
+
+                [JsonProperty("endsAt")]
+                public string EndsAt { get; set; }
+
+                [JsonProperty("file")]
+                public JToken File { get; set; }
+
+                [JsonProperty("files")]
+                public JObject Files { get; set; }
+
+                [JsonProperty("label")]
+                public string Label { get; set; }
+
+                [JsonProperty("mediaClass")]
+                public string MediaClass { get; set; }
+
+                [JsonProperty("sprite")]
+                public SpriteData Sprite { get; set; }
+
+                [JsonProperty("title")]
+                public string Title { get; set; }
+
+                [JsonProperty("version")]
+                public long? Version { get; set; }
+
+                [JsonProperty("video")]
+                public VideoData Video { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+
+                public sealed class ActionData
+                {
+                    [JsonProperty("label")]
+                    public string Label { get; set; }
+
+                    [JsonProperty("type")]
+                    public JToken Type { get; set; }
+
+                    [JsonProperty("url")]
+                    public string Url { get; set; }
+
+                    [JsonProperty("value")]
+                    public string Value { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+
+                public sealed class SpriteData
+                {
+                    [JsonProperty("pivotX")]
+                    public double? PivotX { get; set; }
+
+                    [JsonProperty("pivotY")]
+                    public double? PivotY { get; set; }
+
+                    [JsonProperty("pixelsPerUnit")]
+                    public double? PixelsPerUnit { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+
+                public sealed class VideoData
+                {
+                    [JsonProperty("aspect")]
+                    public string Aspect { get; set; }
+
+                    [JsonProperty("autoplay")]
+                    public bool? Autoplay { get; set; }
+
+                    [JsonProperty("loop")]
+                    public bool? Loop { get; set; }
+
+                    [JsonProperty("muted")]
+                    public bool? Muted { get; set; }
+
+                    [JsonProperty("playOnVisible")]
+                    public bool? PlayOnVisible { get; set; }
+
+                    [JsonProperty("playbackSpeed")]
+                    public double? PlaybackSpeed { get; set; }
+
+                    [JsonProperty("restartOnShow")]
+                    public bool? RestartOnShow { get; set; }
+
+                    [JsonProperty("volume")]
+                    public double? Volume { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+            }
+        }
+    }
+
+    public sealed class PublicationCollectionItemRequest
+    {
+        [JsonProperty("collectionId")]
+        public string CollectionId { get; set; }
+
+        [JsonProperty("index")]
+        public long? Index { get; set; }
+
+        [JsonProperty("known")]
+        public JObject Known { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("mode")]
+        public string Mode { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+    }
+
+    public sealed class PublicationCollectionItemResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("collectionId")]
+        public string CollectionId { get; set; }
+
+        [JsonProperty("collectionVersion")]
+        public string CollectionVersion { get; set; }
+
+        [JsonProperty("content")]
+        public ContentData Content { get; set; }
+
+        [JsonProperty("contentId")]
+        public JToken ContentId { get; set; }
+
+        [JsonProperty("contentVersion")]
+        public long? ContentVersion { get; set; }
+
+        [JsonProperty("count")]
+        public long? Count { get; set; }
+
+        [JsonProperty("index")]
+        public long? Index { get; set; }
+
+        [JsonProperty("mode")]
+        public string Mode { get; set; }
+
+        [JsonProperty("title")]
+        public JToken Title { get; set; }
+
+        [JsonProperty("unchanged")]
+        public bool? Unchanged { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class ContentData
+        {
+            [JsonProperty("action")]
+            public ActionData Action { get; set; }
+
+            [JsonProperty("contentId")]
+            public string ContentId { get; set; }
+
+            [JsonProperty("endsAt")]
+            public string EndsAt { get; set; }
+
+            [JsonProperty("file")]
+            public JToken File { get; set; }
+
+            [JsonProperty("files")]
+            public JObject Files { get; set; }
+
+            [JsonProperty("label")]
+            public string Label { get; set; }
+
+            [JsonProperty("mediaClass")]
+            public string MediaClass { get; set; }
+
+            [JsonProperty("sprite")]
+            public SpriteData Sprite { get; set; }
+
+            [JsonProperty("title")]
+            public string Title { get; set; }
+
+            [JsonProperty("version")]
+            public long? Version { get; set; }
+
+            [JsonProperty("video")]
+            public VideoData Video { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+
+            public sealed class ActionData
+            {
+                [JsonProperty("label")]
+                public string Label { get; set; }
+
+                [JsonProperty("type")]
+                public string Type { get; set; }
+
+                [JsonProperty("url")]
+                public string Url { get; set; }
+
+                [JsonProperty("value")]
+                public string Value { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+
+            public sealed class SpriteData
+            {
+                [JsonProperty("pivotX")]
+                public double? PivotX { get; set; }
+
+                [JsonProperty("pivotY")]
+                public double? PivotY { get; set; }
+
+                [JsonProperty("pixelsPerUnit")]
+                public double? PixelsPerUnit { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+
+            public sealed class VideoData
+            {
+                [JsonProperty("aspect")]
+                public string Aspect { get; set; }
+
+                [JsonProperty("autoplay")]
+                public bool? Autoplay { get; set; }
+
+                [JsonProperty("loop")]
+                public bool? Loop { get; set; }
+
+                [JsonProperty("muted")]
+                public bool? Muted { get; set; }
+
+                [JsonProperty("playOnVisible")]
+                public bool? PlayOnVisible { get; set; }
+
+                [JsonProperty("playbackSpeed")]
+                public double? PlaybackSpeed { get; set; }
+
+                [JsonProperty("restartOnShow")]
+                public bool? RestartOnShow { get; set; }
+
+                [JsonProperty("volume")]
+                public double? Volume { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+        }
+    }
+
+    public sealed class PublicationCollectionsRequest
+    {
+        [JsonProperty("knownVersion")]
+        public string KnownVersion { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+    }
+
+    public sealed class PublicationCollectionsResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("collections")]
+        public List<CollectionsItem> Collections { get; set; }
+
+        [JsonProperty("unchanged")]
+        public bool? Unchanged { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class CollectionsItem
+        {
+            [JsonProperty("cacheSeconds")]
+            public long? CacheSeconds { get; set; }
+
+            [JsonProperty("collectionId")]
+            public string CollectionId { get; set; }
+
+            [JsonProperty("count")]
+            public long? Count { get; set; }
+
+            [JsonProperty("items")]
+            public List<ItemsItem> Items { get; set; }
+
+            [JsonProperty("mediaClass")]
+            public string MediaClass { get; set; }
+
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonProperty("offlinePolicy")]
+            public string OfflinePolicy { get; set; }
+
+            [JsonProperty("rotation")]
+            public string Rotation { get; set; }
+
+            [JsonProperty("sizeClass")]
+            public string SizeClass { get; set; }
+
+            [JsonProperty("version")]
+            public string Version { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+
+            public sealed class ItemsItem
+            {
+                [JsonProperty("action")]
+                public ActionData Action { get; set; }
+
+                [JsonProperty("contentId")]
+                public string ContentId { get; set; }
+
+                [JsonProperty("endsAt")]
+                public string EndsAt { get; set; }
+
+                [JsonProperty("file")]
+                public JToken File { get; set; }
+
+                [JsonProperty("files")]
+                public JObject Files { get; set; }
+
+                [JsonProperty("label")]
+                public string Label { get; set; }
+
+                [JsonProperty("mediaClass")]
+                public string MediaClass { get; set; }
+
+                [JsonProperty("sprite")]
+                public SpriteData Sprite { get; set; }
+
+                [JsonProperty("title")]
+                public string Title { get; set; }
+
+                [JsonProperty("version")]
+                public long? Version { get; set; }
+
+                [JsonProperty("video")]
+                public VideoData Video { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+
+                public sealed class ActionData
+                {
+                    [JsonProperty("label")]
+                    public string Label { get; set; }
+
+                    [JsonProperty("type")]
+                    public JToken Type { get; set; }
+
+                    [JsonProperty("url")]
+                    public string Url { get; set; }
+
+                    [JsonProperty("value")]
+                    public string Value { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+
+                public sealed class SpriteData
+                {
+                    [JsonProperty("pivotX")]
+                    public double? PivotX { get; set; }
+
+                    [JsonProperty("pivotY")]
+                    public double? PivotY { get; set; }
+
+                    [JsonProperty("pixelsPerUnit")]
+                    public double? PixelsPerUnit { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+
+                public sealed class VideoData
+                {
+                    [JsonProperty("aspect")]
+                    public string Aspect { get; set; }
+
+                    [JsonProperty("autoplay")]
+                    public bool? Autoplay { get; set; }
+
+                    [JsonProperty("loop")]
+                    public bool? Loop { get; set; }
+
+                    [JsonProperty("muted")]
+                    public bool? Muted { get; set; }
+
+                    [JsonProperty("playOnVisible")]
+                    public bool? PlayOnVisible { get; set; }
+
+                    [JsonProperty("playbackSpeed")]
+                    public double? PlaybackSpeed { get; set; }
+
+                    [JsonProperty("restartOnShow")]
+                    public bool? RestartOnShow { get; set; }
+
+                    [JsonProperty("volume")]
+                    public double? Volume { get; set; }
+
+                    [JsonExtensionData]
+                    public IDictionary<string, JToken> Extra { get; set; }
+                }
+            }
+        }
+    }
+
+    public sealed class PublicationContentClickRequest
+    {
+        [JsonProperty("collectionId")]
+        public string CollectionId { get; set; }
+
+        [JsonProperty("contentId")]
+        public string ContentId { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+    }
+
+    public sealed class PublicationContentClickResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("action")]
+        public JToken Action { get; set; }
+
+        [JsonProperty("contentId")]
+        public string ContentId { get; set; }
+
+        [JsonProperty("counted")]
+        public bool? Counted { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class PublicationContentGetRequest
+    {
+        [JsonProperty("contentId")]
+        public string ContentId { get; set; }
+
+        [JsonProperty("knownVersion")]
+        public long? KnownVersion { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+    }
+
+    public sealed class PublicationContentGetResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("content")]
+        public ContentData Content { get; set; }
+
+        [JsonProperty("contentId")]
+        public string ContentId { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("unchanged")]
+        public bool? Unchanged { get; set; }
+
+        [JsonProperty("version")]
+        public long? Version { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class ContentData
+        {
+            [JsonProperty("action")]
+            public ActionData Action { get; set; }
+
+            [JsonProperty("contentId")]
+            public string ContentId { get; set; }
+
+            [JsonProperty("endsAt")]
+            public string EndsAt { get; set; }
+
+            [JsonProperty("file")]
+            public JToken File { get; set; }
+
+            [JsonProperty("files")]
+            public JObject Files { get; set; }
+
+            [JsonProperty("label")]
+            public string Label { get; set; }
+
+            [JsonProperty("mediaClass")]
+            public string MediaClass { get; set; }
+
+            [JsonProperty("sprite")]
+            public SpriteData Sprite { get; set; }
+
+            [JsonProperty("title")]
+            public string Title { get; set; }
+
+            [JsonProperty("version")]
+            public long? Version { get; set; }
+
+            [JsonProperty("video")]
+            public VideoData Video { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+
+            public sealed class ActionData
+            {
+                [JsonProperty("label")]
+                public string Label { get; set; }
+
+                [JsonProperty("type")]
+                public JToken Type { get; set; }
+
+                [JsonProperty("url")]
+                public string Url { get; set; }
+
+                [JsonProperty("value")]
+                public string Value { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+
+            public sealed class SpriteData
+            {
+                [JsonProperty("pivotX")]
+                public double? PivotX { get; set; }
+
+                [JsonProperty("pivotY")]
+                public double? PivotY { get; set; }
+
+                [JsonProperty("pixelsPerUnit")]
+                public double? PixelsPerUnit { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+
+            public sealed class VideoData
+            {
+                [JsonProperty("aspect")]
+                public string Aspect { get; set; }
+
+                [JsonProperty("autoplay")]
+                public bool? Autoplay { get; set; }
+
+                [JsonProperty("loop")]
+                public bool? Loop { get; set; }
+
+                [JsonProperty("muted")]
+                public bool? Muted { get; set; }
+
+                [JsonProperty("playOnVisible")]
+                public bool? PlayOnVisible { get; set; }
+
+                [JsonProperty("playbackSpeed")]
+                public double? PlaybackSpeed { get; set; }
+
+                [JsonProperty("restartOnShow")]
+                public bool? RestartOnShow { get; set; }
+
+                [JsonProperty("volume")]
+                public double? Volume { get; set; }
+
+                [JsonExtensionData]
+                public IDictionary<string, JToken> Extra { get; set; }
+            }
+        }
+    }
+
+    public sealed class PublicationContentViewRequest
+    {
+        [JsonProperty("items")]
+        public List<ItemsItem> Items { get; set; }
+
+        [JsonProperty("lang")]
+        public string Lang { get; set; }
+
+        [JsonProperty("platform")]
+        public string Platform { get; set; }
+
+        [JsonProperty("version")]
+        public string Version { get; set; }
+
+        public sealed class ItemsItem
+        {
+            [JsonProperty("collectionId")]
+            public string CollectionId { get; set; }
+
+            [JsonProperty("contentId")]
+            public string ContentId { get; set; }
+
+            [JsonProperty("title")]
+            public string Title { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PublicationContentViewResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("counted")]
+        public List<CountedItem> Counted { get; set; }
+
+        [JsonProperty("day")]
+        public string Day { get; set; }
+
+        [JsonProperty("skipped")]
+        public List<SkippedItem> Skipped { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class CountedItem
+        {
+            [JsonProperty("collectionId")]
+            public string CollectionId { get; set; }
+
+            [JsonProperty("contentId")]
+            public string ContentId { get; set; }
+
+            [JsonProperty("title")]
+            public string Title { get; set; }
+
+            [JsonProperty("unique")]
+            public bool? Unique { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+
+        public sealed class SkippedItem
+        {
+            [JsonProperty("collectionId")]
+            public JToken CollectionId { get; set; }
+
+            [JsonProperty("contentId")]
+            public JToken ContentId { get; set; }
+
+            [JsonProperty("reason")]
+            public string Reason { get; set; }
+
+            [JsonProperty("title")]
+            public JToken Title { get; set; }
 
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
@@ -26138,6 +27627,106 @@ namespace NakamaFarsi.Sdk.Generated
 
         [JsonExtensionData]
         public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class PublicationShadLoginRequest
+    {
+        [JsonProperty("link")]
+        public bool? Link { get; set; }
+
+        [JsonProperty("ssoLinkId")]
+        public string SsoLinkId { get; set; }
+
+        [JsonProperty("userHash")]
+        public string UserHash { get; set; }
+    }
+
+    public sealed class PublicationShadLoginResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("created")]
+        public bool? Created { get; set; }
+
+        [JsonProperty("displayName")]
+        public string DisplayName { get; set; }
+
+        [JsonProperty("expiresAt")]
+        public JToken ExpiresAt { get; set; }
+
+        [JsonProperty("linked")]
+        public bool? Linked { get; set; }
+
+        [JsonProperty("loginKey")]
+        public string LoginKey { get; set; }
+
+        [JsonProperty("profile")]
+        public ProfileData Profile { get; set; }
+
+        [JsonProperty("token")]
+        public JToken Token { get; set; }
+
+        [JsonProperty("userId")]
+        public string UserId { get; set; }
+
+        [JsonProperty("username")]
+        public string Username { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class ProfileData
+        {
+            [JsonProperty("firstName")]
+            public string FirstName { get; set; }
+
+            [JsonProperty("lastName")]
+            public string LastName { get; set; }
+
+            [JsonProperty("role")]
+            public string Role { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PublicationShadStatusRequest
+    {
+    }
+
+    public sealed class PublicationShadStatusResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("enabled")]
+        public bool? Enabled { get; set; }
+
+        [JsonProperty("linked")]
+        public bool? Linked { get; set; }
+
+        [JsonProperty("profile")]
+        public ProfileData Profile { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class ProfileData
+        {
+            [JsonProperty("firstName")]
+            public string FirstName { get; set; }
+
+            [JsonProperty("lastName")]
+            public string LastName { get; set; }
+
+            [JsonProperty("role")]
+            public string Role { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
     }
 
     public sealed class PublicationSponsorClickRequest
