@@ -20,7 +20,7 @@ namespace PolicePatrol.Sdk.Tests
 
         private static readonly string Heli = "{\"key\":\"as-350\",\"gameId\":\"AS-350\",\"itemId\":\"i-1\",\"name\":{\"fa\":\"AS-350\",\"en\":\"AS-350\"},\"owned\":true,\"starter\":true,\"equipped\":true,\"forSale\":false,\"price\":null,"
             + "\"unlockLevel\":0,\"unlocked\":true,\"unlockedEarly\":false,\"canUnlockEarly\":false,\"unlockPrices\":[],\"paint\":\"p-red\",\"paintDefault\":false,"
-            + "\"slots\":[{\"key\":\"helicopterspeed\",\"name\":\"HelicopterSpeed\",\"title\":\"Speed\",\"group\":\"Upgrade\",\"paint\":false,\"level\":1,\"maxLevel\":3,\"installed\":\"d1f7126a-f0f1-4e96-a505-cd5ab6deca1a\",\"installedLevel\":1,\"default\":\"\",\"next\":" + Part2 + ",\"parts\":[" + Part1 + "," + Part2 + "]},"
+            + "\"slots\":[{\"key\":\"helicopterspeed\",\"name\":\"HelicopterSpeed\",\"title\":\"Speed\",\"label\":{\"fa\":\"سرعت\",\"en\":\"Speed\"},\"group\":\"Upgrade\",\"paint\":false,\"level\":1,\"maxLevel\":3,\"installed\":\"d1f7126a-f0f1-4e96-a505-cd5ab6deca1a\",\"installedLevel\":1,\"default\":\"\",\"next\":" + Part2 + ",\"parts\":[" + Part1 + "," + Part2 + "]},"
             + "{\"key\":\"colorbody\",\"name\":\"ColorBody\",\"title\":\"Color\",\"group\":\"Customization\",\"paint\":true,\"level\":0,\"maxLevel\":0,\"installed\":\"p-red\",\"installedLevel\":0,\"default\":\"p-white\",\"next\":null,\"parts\":[" + White + "," + Red + "]}],"
             + "\"stats\":{\"speed\":{\"base\":200,\"bonus\":10,\"total\":210},\"maneuver\":{\"base\":1,\"bonus\":0,\"total\":1}}}";
 
@@ -48,6 +48,8 @@ namespace PolicePatrol.Sdk.Tests
             Assert.Equal(1, speed.Level);
             Assert.Equal(3, speed.MaxLevel);
             Assert.False(speed.IsMaxed);
+            Assert.Equal("سرعت", speed.Label.Get("fa"));
+            Assert.Equal("Color", heli.PaintSlot.Label.Get("fa"));
             Assert.Equal(60000, speed.Next.Price.Amount);
             Assert.Equal("coin", speed.Next.Price.CurrencyId);
             Assert.Equal("d1f7126a-f0f1-4e96-a505-cd5ab6deca1a", speed.Next.Requires);

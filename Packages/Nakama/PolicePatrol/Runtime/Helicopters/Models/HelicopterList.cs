@@ -40,6 +40,8 @@ namespace PolicePatrol.Sdk.Helicopters
         HelicopterPart Next,
         HelicopterPart[] Parts)
     {
+        public HelicopterText Label { get; init; }
+
         public bool IsMaxed => !Paint && MaxLevel > 0 && Level >= MaxLevel;
 
         public HelicopterPart Find(string partKey) => Parts?.FirstOrDefault(p => p.Key == partKey || p.ServerKey == partKey);

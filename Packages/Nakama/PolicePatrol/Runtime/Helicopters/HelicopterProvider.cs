@@ -152,7 +152,10 @@ namespace PolicePatrol.Sdk.Helicopters
                     J.Int(s, "installedLevel"),
                     Blank(c.Items.ToGame(J.Str(s, "default"))),
                     s?["next"] is JObject n ? Part(c, n) : null,
-                    parts);
+                    parts)
+                {
+                    Label = s?["label"] is JObject l ? Text(l) : Text(s?["title"]),
+                };
             });
             var stats = (t["stats"] as JObject)?.Properties().Where(x => x.Value is JObject)
                 .ToDictionary(x => x.Name, x => new HelicopterStat(J.Num(x.Value, "base"), J.Num(x.Value, "bonus"), J.Num(x.Value, "total")), StringComparer.Ordinal)
