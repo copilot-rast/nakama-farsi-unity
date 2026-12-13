@@ -21,7 +21,7 @@
     },
     {
       "name": "pp",
-      "commit": "2a3545867"
+      "commit": "001c76bff"
     },
     {
       "name": "combatrace",
@@ -24064,6 +24064,73 @@
       ],
       "projects": [
         "rakhtkan"
+      ]
+    },
+    {
+      "id": "prefs_get",
+      "module": "prefs",
+      "handler": "rpcGet",
+      "source": "integrations/prefs/module.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {},
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "settings": {}
+        },
+        "type": "object"
+      },
+      "errors": [
+        "PREFS_SYNC_OFF"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "prefs_save",
+      "module": "prefs",
+      "handler": "rpcSave",
+      "source": "integrations/prefs/module.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {
+          "changes": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "expectedRevision": {
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "settings": {}
+        },
+        "type": "object"
+      },
+      "errors": [
+        "INVALID_JSON",
+        "PREFS_CHANGES_REQUIRED",
+        "PREFS_INVALID_REVISION",
+        "PREFS_REVISION_REQUIRED",
+        "PREFS_SYNC_OFF"
+      ],
+      "projects": [
+        "pp"
       ]
     },
     {

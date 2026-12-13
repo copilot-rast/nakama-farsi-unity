@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.8 — 2026-12-13 (package `com.nakamafarsi.unity` 3.23.0-nf.15)
+
+Player settings (graphics quality, volumes, steering, helicopter controls, HUD and general switches) are stored per account on the server, so a second phone restores them. Nothing was removed.
+
+- `SettingsProvider.Get(onComplete)` over `prefs_get`: `SettingsSnapshot` with `Revision` and `Settings` (`SettingsValues`, `null` with revision 0 when the account has no record yet; `Exists` tells them apart). A reply without the snapshot object fails with `INVALID_RESPONSE`.
+- `SettingsProvider.Save(SettingsSaveRequest, onComplete)` over `prefs_save`: `ExpectedRevision` 0 creates the record only if it is absent and must carry all 12 fields (`SettingsChanges.Defaults()` for reset, `SettingsChanges.From(values)` for a full copy); later saves send only the changed fields. The answer is the full stored snapshot with the new revision. Unknown fields stored by newer clients are kept and readable in `SettingsValues.Extra`.
+- Errors: `PREFS_REVISION_CONFLICT` (nothing changed; `SettingsProvider.Latest(error)` is the newest snapshot), validation codes with the key in `ApiError.Field` (`PREFS_INVALID_TYPE`, `PREFS_OUT_OF_RANGE`, `PREFS_INVALID_VALUE`, `PREFS_NULL_VALUE`, `PREFS_UNKNOWN_FIELD`, `PREFS_FIELD_MISSING`, …), `PREFS_SYNC_OFF`, `UNAUTHORIZED`, `NETWORK_ERROR`; `RetryAfterSeconds` is kept. Helpers `IsConflict`, `IsValidation`, `IsSessionExpired`, `IsSyncOff`, `IsRetryable`.
+- Tests `SettingsTests`, `SettingsLiveTests` (local server, `NF_IT_URL`); the guide sample (section 15) compiles in `UnityCheck/Guide/Section15.cs`.
+
 ## 0.9.7 — 2026-12-08 (package `com.nakamafarsi.unity` 3.23.0-nf.14)
 
 Helicopters are items in the server economy, like cars. Nothing was removed.

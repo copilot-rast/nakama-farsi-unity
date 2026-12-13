@@ -2787,6 +2787,7 @@
       "economy",
       "inventoryx",
       "prediction",
+      "prefs",
       "publication"
     ]
   },
@@ -4893,10 +4894,82 @@
       "economy"
     ]
   },
+  "PREFS_CHANGES_REQUIRED": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_FIELD_MISSING": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_INVALID_REVISION": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_INVALID_TYPE": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_INVALID_VALUE": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_NULL_VALUE": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_OUT_OF_RANGE": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
   "PREFS_REQUIRED": {
     "status": 400,
     "modules": [
       "publication"
+    ]
+  },
+  "PREFS_REVISION_CONFLICT": {
+    "status": 409,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_REVISION_REQUIRED": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_SYNC_OFF": {
+    "status": 403,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_TOO_LARGE": {
+    "status": 400,
+    "modules": [
+      "prefs"
+    ]
+  },
+  "PREFS_UNKNOWN_FIELD": {
+    "status": 400,
+    "modules": [
+      "prefs"
     ]
   },
   "PRICE_CHANGED": {

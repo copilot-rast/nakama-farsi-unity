@@ -3,6 +3,11 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.15] - 2026-12-13
+### Added
+- Police Patrol layer 0.9.8: player settings sync. `PolicePatrol.Sdk.Settings.SettingsProvider` with `Get` (`prefs_get`: `{"revision":0,"settings":null}` when nothing is stored) and `Save(SettingsSaveRequest, …)` (`prefs_save`: `expectedRevision` 0 creates only if absent, later saves are partial patches; the answer is the full snapshot with its new revision). Typed models `SettingsSnapshot`, `SettingsValues`, `SettingsChanges` (nullable fields: `0` and `false` are sent, unset fields are left out), `SettingsKeys`, `SettingsQuality`, `SettingsSteering`, `SettingsHelicopterControls`, `SettingsErrorCodes`, and the helpers `Latest` (the snapshot carried by a conflict), `IsConflict`, `IsValidation`, `IsSessionExpired`, `IsSyncOff`, `IsRetryable`.
+- Wrappers regenerated (364 RPCs from 9 projects): `prefs_get`, `prefs_save` (pp branch `pp-settings`). No public member was removed.
+
 ## [3.23.0-nf.14] - 2026-12-08
 ### Added
 - Police Patrol layer 0.9.7: helicopters in the server economy. `PolicePatrol.Sdk.Helicopters.HelicopterProvider` with `List` (`pp_heli_list`: every helicopter with price, level and gem unlock, slots with levels, the next level and its price, paints, final stats) and `Adopt` (`pp_heli_adopt`: the one-time move of the helicopters, levels and paint saved on the phone, inside the console's limits). Buying, gem unlock, fitting and the default paint go through the existing inventory calls (`Buy`, `UnlockWithGem`, `Fit`, `Select`, `ResetPaint`). `ItemTypes.Helicopter`, `ItemTypes.HelicopterPart`, `ItemKinds.Helicopter`, `ItemKinds.HelicopterPart`, `HelicopterSlots`, `HelicopterStats`, `HelicopterErrorCodes`, and `PART_HELICOPTER_NOT_OWNED` → `InventoryErrorCodes.PartHelicopterNotOwned`.

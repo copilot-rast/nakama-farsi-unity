@@ -30,6 +30,7 @@ namespace NakamaFarsi.Sdk.Generated
             Ledger = new LedgerRpcs(caller);
             Pp = new PpRpcs(caller);
             Prediction = new PredictionRpcs(caller);
+            Prefs = new PrefsRpcs(caller);
             Publication = new PublicationRpcs(caller);
             Quiz = new QuizRpcs(caller);
             Shopx = new ShopxRpcs(caller);
@@ -75,6 +76,8 @@ namespace NakamaFarsi.Sdk.Generated
         public PpRpcs Pp { get; }
 
         public PredictionRpcs Prediction { get; }
+
+        public PrefsRpcs Prefs { get; }
 
         public PublicationRpcs Publication { get; }
 
@@ -352,6 +355,8 @@ namespace NakamaFarsi.Sdk.Generated
         public const string PredictionQuestionEvents = "prediction_question_events";
         public const string PredictionResults = "prediction_results";
         public const string PredictionSubmit = "prediction_submit";
+        public const string PrefsGet = "prefs_get";
+        public const string PrefsSave = "prefs_save";
         public const string PublicationBannerClick = "publication_banner_click";
         public const string PublicationBannerView = "publication_banner_view";
         public const string PublicationBanners = "publication_banners";
@@ -2927,6 +2932,30 @@ namespace NakamaFarsi.Sdk.Generated
         {
             request = request ?? new PredictionSubmitRequest();
             return RpcInvoke.CallAsync<PredictionSubmitResponse>(_c, RpcIds.PredictionSubmit, request, WriteCall, ct);
+        }
+    }
+
+    public sealed partial class PrefsRpcs
+    {
+        private static readonly RpcCallOptions ReadCall = new RpcCallOptions { ReadOnly = true };
+        private static readonly RpcCallOptions WriteCall = new RpcCallOptions();
+        private readonly IRpcCaller _c;
+
+        public PrefsRpcs(IRpcCaller caller)
+        {
+            _c = caller;
+        }
+
+        public Task<PrefsGetResponse> GetAsync(PrefsGetRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PrefsGetRequest();
+            return RpcInvoke.CallAsync<PrefsGetResponse>(_c, RpcIds.PrefsGet, request, ReadCall, ct);
+        }
+
+        public Task<PrefsSaveResponse> SaveAsync(PrefsSaveRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PrefsSaveRequest();
+            return RpcInvoke.CallAsync<PrefsSaveResponse>(_c, RpcIds.PrefsSave, request, WriteCall, ct);
         }
     }
 
@@ -25540,6 +25569,49 @@ namespace NakamaFarsi.Sdk.Generated
     {
         [JsonIgnore]
         public JObject Raw { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class PrefsGetRequest
+    {
+    }
+
+    public sealed class PrefsGetResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("revision")]
+        public long? Revision { get; set; }
+
+        [JsonProperty("settings")]
+        public JToken Settings { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+    }
+
+    public sealed class PrefsSaveRequest
+    {
+        [JsonProperty("changes")]
+        public JObject Changes { get; set; }
+
+        [JsonProperty("expectedRevision")]
+        public long? ExpectedRevision { get; set; }
+    }
+
+    public sealed class PrefsSaveResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("revision")]
+        public long? Revision { get; set; }
+
+        [JsonProperty("settings")]
+        public JToken Settings { get; set; }
 
         [JsonExtensionData]
         public IDictionary<string, JToken> Extra { get; set; }
