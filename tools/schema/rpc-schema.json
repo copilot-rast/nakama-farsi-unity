@@ -21,7 +21,7 @@
     },
     {
       "name": "pp",
-      "commit": "001c76bff"
+      "commit": "8c6d2ef03"
     },
     {
       "name": "combatrace",
@@ -22043,6 +22043,110 @@
         "type": "object"
       },
       "errors": [],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "pp_avatar_get",
+      "module": "pp",
+      "handler": "rpcAvatarGet",
+      "source": "integrations/pp/avatar.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "avatarAssetId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "avatarAssetId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "userId": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "storedAssetId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "AVATAR_INVALID_USER",
+        "AVATAR_PUBLIC_OFF",
+        "AVATAR_TOO_MANY_IDS"
+      ],
+      "projects": [
+        "pp"
+      ]
+    },
+    {
+      "id": "pp_avatar_set",
+      "module": "pp",
+      "handler": "rpcAvatarSet",
+      "source": "integrations/pp/avatar.go",
+      "auth": "session",
+      "errorFormat": "envelope",
+      "request": {
+        "properties": {
+          "avatarAssetId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "properties": {
+          "avatarAssetId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "errors": [
+        "AVATAR_CHANGES_OFF",
+        "AVATAR_GUEST_NOT_ALLOWED",
+        "AVATAR_NOT_AVAILABLE",
+        "AVATAR_NOT_FOUND"
+      ],
       "projects": [
         "pp"
       ]

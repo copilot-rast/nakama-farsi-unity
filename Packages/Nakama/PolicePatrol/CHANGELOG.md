@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.9 — 2026-12-15 (package `com.nakamafarsi.unity` 3.23.0-nf.16)
+
+The player picks a portrait from the Avatar AssetCards; the choice is stored per account on the server, so a second phone and other players see it. Nothing was removed.
+
+- `CurrentUser.AvatarId` is now filled from `account_me.avatarAssetId` (`null` when nothing is chosen). `AvatarUrl` is unchanged.
+- `ProfileProvider.GetAvatar(onComplete)` over `pp_avatar_get`: `AvatarSelection` with `AvatarId`, `Status` (`none`, `active`, `retired`), `StoredAvatarId`, `UpdatedAt`; `HasAvatar`, `IsRetired`.
+- `ProfileProvider.SetAvatar(avatarId, onComplete)` over `pp_avatar_set`: blank or `null` clears; repeating the same id answers `Changed = false`. `ClearAvatar(onComplete)` clears.
+- `ProfileProvider.GetAvatars(userIds, onComplete)`: up to 100 players, `PublicAvatar[]`. `GetPublic` now reads `social_profile` and fills `PublicProfile.AvatarId`.
+- Errors in `AvatarErrorCodes`: `AVATAR_INVALID_ID`, `AVATAR_NOT_FOUND`, `AVATAR_NOT_AVAILABLE`, `AVATAR_GUEST_NOT_ALLOWED`, `AVATAR_CHANGES_OFF`, `AVATAR_PUBLIC_OFF`, `AVATAR_INVALID_USER`, `AVATAR_TOO_MANY_IDS`; helpers `IsUnavailableAvatar`, `IsSessionExpired`.
+- Tests `AvatarTests`, `AvatarLiveTests` (local server, `NF_IT_URL`, `NF_IT_AVATAR_ID`); the guide sample compiles in `UnityCheck/Guide/Section6Avatar.cs`.
+
 ## 0.9.8 — 2026-12-13 (package `com.nakamafarsi.unity` 3.23.0-nf.15)
 
 Player settings (graphics quality, volumes, steering, helicopter controls, HUD and general switches) are stored per account on the server, so a second phone restores them. Nothing was removed.

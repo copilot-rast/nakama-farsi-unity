@@ -3,6 +3,11 @@ All notable changes to this project are documented below.
 
 The format is based on [keep a changelog](http://keepachangelog.com/) and this project uses [semantic versioning](http://semver.org/).
 
+## [3.23.0-nf.16] - 2026-12-15
+### Added
+- Police Patrol layer 0.9.9: player avatar (selected portrait card). `ProfileProvider.GetAvatar` and `ProfileProvider.GetAvatars(userIds)` (`pp_avatar_get`), `ProfileProvider.SetAvatar(avatarId)` and `ClearAvatar` (`pp_avatar_set`), `CurrentUser.AvatarId` filled from `account_me.avatarAssetId`, `GetPublic` reads `social_profile` and fills `AvatarId`. Models `AvatarSelection`, `PublicAvatar`, `AvatarStatus`, `AvatarErrorCodes`.
+- Wrappers regenerated: `pp_avatar_get`, `pp_avatar_set` (pp branch `pp-avatar`). No public member was removed.
+
 ## [3.23.0-nf.15] - 2026-12-13
 ### Added
 - Police Patrol layer 0.9.8: player settings sync. `PolicePatrol.Sdk.Settings.SettingsProvider` with `Get` (`prefs_get`: `{"revision":0,"settings":null}` when nothing is stored) and `Save(SettingsSaveRequest, …)` (`prefs_save`: `expectedRevision` 0 creates only if absent, later saves are partial patches; the answer is the full snapshot with its new revision). Typed models `SettingsSnapshot`, `SettingsValues`, `SettingsChanges` (nullable fields: `0` and `false` are sent, unset fields are left out), `SettingsKeys`, `SettingsQuality`, `SettingsSteering`, `SettingsHelicopterControls`, `SettingsErrorCodes`, and the helpers `Latest` (the snapshot carried by a conflict), `IsConflict`, `IsValidation`, `IsSessionExpired`, `IsSyncOff`, `IsRetryable`.

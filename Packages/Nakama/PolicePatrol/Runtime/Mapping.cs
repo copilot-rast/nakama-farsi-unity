@@ -42,7 +42,7 @@ namespace PolicePatrol.Sdk
                 null,
                 null,
                 null,
-                null,
+                J.Str(me, "avatarAssetId"),
                 J.Str(me, "location"),
                 me,
                 created,

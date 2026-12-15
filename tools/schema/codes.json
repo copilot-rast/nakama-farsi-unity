@@ -561,10 +561,34 @@
       "economy"
     ]
   },
+  "AVATAR_CHANGES_OFF": {
+    "status": 403,
+    "modules": [
+      "pp"
+    ]
+  },
   "AVATAR_DISABLED": {
     "status": 409,
     "modules": [
       "economy"
+    ]
+  },
+  "AVATAR_GUEST_NOT_ALLOWED": {
+    "status": 403,
+    "modules": [
+      "pp"
+    ]
+  },
+  "AVATAR_INVALID_ID": {
+    "status": 400,
+    "modules": [
+      "pp"
+    ]
+  },
+  "AVATAR_INVALID_USER": {
+    "status": 400,
+    "modules": [
+      "pp"
     ]
   },
   "AVATAR_ITEM_FREE": {
@@ -603,6 +627,12 @@
       "economy"
     ]
   },
+  "AVATAR_NOT_AVAILABLE": {
+    "status": 403,
+    "modules": [
+      "pp"
+    ]
+  },
   "AVATAR_NOT_EQUIPPED": {
     "status": 409,
     "modules": [
@@ -612,7 +642,8 @@
   "AVATAR_NOT_FOUND": {
     "status": 404,
     "modules": [
-      "economy"
+      "economy",
+      "pp"
     ]
   },
   "AVATAR_PRICE_REQUIRED": {
@@ -627,10 +658,22 @@
       "economy"
     ]
   },
+  "AVATAR_PUBLIC_OFF": {
+    "status": 403,
+    "modules": [
+      "pp"
+    ]
+  },
   "AVATAR_SLOT_FULL": {
     "status": 409,
     "modules": [
       "economy"
+    ]
+  },
+  "AVATAR_TOO_MANY_IDS": {
+    "status": 400,
+    "modules": [
+      "pp"
     ]
   },
   "AVATAR_TYPE_NOT_ALLOWED": {

@@ -331,6 +331,8 @@ namespace NakamaFarsi.Sdk.Generated
         public const string LeaderboardxWinners = "leaderboardx_winners";
         public const string LedgerKinds = "ledger_kinds";
         public const string LedgerList = "ledger_list";
+        public const string PpAvatarGet = "pp_avatar_get";
+        public const string PpAvatarSet = "pp_avatar_set";
         public const string PpBackupList = "pp_backup_list";
         public const string PpBackupRefund = "pp_backup_refund";
         public const string PpBackupUse = "pp_backup_use";
@@ -2761,6 +2763,18 @@ namespace NakamaFarsi.Sdk.Generated
         public PpRpcs(IRpcCaller caller)
         {
             _c = caller;
+        }
+
+        public Task<PpAvatarGetResponse> AvatarGetAsync(PpAvatarGetRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PpAvatarGetRequest();
+            return RpcInvoke.CallAsync<PpAvatarGetResponse>(_c, RpcIds.PpAvatarGet, request, ReadCall, ct);
+        }
+
+        public Task<PpAvatarSetResponse> AvatarSetAsync(PpAvatarSetRequest request = null, CancellationToken ct = default)
+        {
+            request = request ?? new PpAvatarSetRequest();
+            return RpcInvoke.CallAsync<PpAvatarSetResponse>(_c, RpcIds.PpAvatarSet, request, WriteCall, ct);
         }
 
         public Task<PpBackupListResponse> BackupListAsync(PpBackupListRequest request = null, CancellationToken ct = default)
@@ -23510,6 +23524,72 @@ namespace NakamaFarsi.Sdk.Generated
             [JsonExtensionData]
             public IDictionary<string, JToken> Extra { get; set; }
         }
+    }
+
+    public sealed class PpAvatarGetRequest
+    {
+        [JsonProperty("userIds")]
+        public List<string> UserIds { get; set; }
+    }
+
+    public sealed class PpAvatarGetResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("avatarAssetId")]
+        public string AvatarAssetId { get; set; }
+
+        [JsonProperty("items")]
+        public List<ItemsItem> Items { get; set; }
+
+        [JsonProperty("status")]
+        public string Status { get; set; }
+
+        [JsonProperty("storedAssetId")]
+        public string StoredAssetId { get; set; }
+
+        [JsonProperty("updatedAt")]
+        public string UpdatedAt { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
+
+        public sealed class ItemsItem
+        {
+            [JsonProperty("avatarAssetId")]
+            public string AvatarAssetId { get; set; }
+
+            [JsonProperty("userId")]
+            public string UserId { get; set; }
+
+            [JsonExtensionData]
+            public IDictionary<string, JToken> Extra { get; set; }
+        }
+    }
+
+    public sealed class PpAvatarSetRequest
+    {
+        [JsonProperty("avatarAssetId")]
+        public string AvatarAssetId { get; set; }
+    }
+
+    public sealed class PpAvatarSetResponse : IRawResponse
+    {
+        [JsonIgnore]
+        public JObject Raw { get; set; }
+
+        [JsonProperty("avatarAssetId")]
+        public string AvatarAssetId { get; set; }
+
+        [JsonProperty("changed")]
+        public bool? Changed { get; set; }
+
+        [JsonProperty("updatedAt")]
+        public string UpdatedAt { get; set; }
+
+        [JsonExtensionData]
+        public IDictionary<string, JToken> Extra { get; set; }
     }
 
     public sealed class PpBackupListRequest

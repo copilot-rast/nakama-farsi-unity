@@ -43,6 +43,8 @@ New in 0.9:
 - Stage results: `StageResult.CarWear`; send the drive with `CarWearFields.Build(distanceKm, offroadKm, brakeKm, condition)`. `StageProvider.Start` can fail with `StageErrorCodes.CarNeedsService` / `CarInService`.
 - Guide sample: `Tests~/UnityCheck/Guide/Section13.cs`.
 
+New in 0.9.9: player avatar. `ProfileProvider.SetAvatar` / `ClearAvatar` (`pp_avatar_set`), `GetAvatar` / `GetAvatars` (`pp_avatar_get`), `CurrentUser.AvatarId` from `account_me.avatarAssetId`, `PublicProfile.AvatarId` from `social_profile`. Details in `CHANGELOG.md` and the Unity guide, section 17 of the assets page.
+
 New in 0.9.8: player settings sync. `SettingsProvider.Get` (`prefs_get`) and `SettingsProvider.Save` (`prefs_save`, revisions: 0 creates once, later saves are partial patches, a stale revision answers `PREFS_REVISION_CONFLICT` with the latest snapshot) in `PolicePatrol.Sdk.Settings`. Details in `CHANGELOG.md` and the Unity guide, section 15.
 
 New in 0.9.7: helicopters in the server economy. `HelicopterProvider.List` (`pp_heli_list`) and `HelicopterProvider.Adopt` (`pp_heli_adopt`, once per player) in `PolicePatrol.Sdk.Helicopters`; buy, gem unlock, fit and paint go through `InventoryProvider` (`Buy`, `UnlockWithGem`, `Select`, `Fit`, `ResetPaint`). Details in `CHANGELOG.md` and the Unity guide, section 14.
